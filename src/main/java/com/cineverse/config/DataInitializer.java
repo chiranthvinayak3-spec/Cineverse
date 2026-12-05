@@ -87,11 +87,11 @@ public class DataInitializer implements CommandLineRunner {
             return;
         }
 
-        // 12 Latest 2026 Indian & Global Cinema Releases with real official posters & movie-specific trailers
+        // 16 Latest 2026/2027 Indian Regional & Global Cinema Releases with full Cast & Crew
         List<Movie> movies = movieRepository.saveAll(List.of(
                 createMovie("Ramayana: Part 1",
                         "Nitesh Tiwari's epic mythological spectacle based on the Valmiki Ramayana, featuring music by A.R. Rahman and Hans Zimmer.",
-                        "Ranbir Kapoor, Yash, Sai Pallavi, Sunny Deol, Ravi Dubey",
+                        "Ranbir Kapoor (Lord Rama), Yash (Ravana), Sai Pallavi (Sita), Sunny Deol (Hanuman), Ravi Dubey (Lakshmana), A. R. Rahman (Music), Hans Zimmer (Music)",
                         "Nitesh Tiwari", 185, "Mythology / Epic", "Hindi", "UA", 9.4,
                         LocalDate.of(2026, 11, 5),
                         "https://upload.wikimedia.org/wikipedia/en/4/48/Ramayana_Part_1_%28poster%29.jpg",
@@ -101,7 +101,7 @@ public class DataInitializer implements CommandLineRunner {
 
                 createMovie("Dhurandhar: The Revenge",
                         "An undercover Indian intelligence operative returns deeper inside the underworld syndicate in this high-octane spy-action sequel.",
-                        "Ranveer Singh, Akshaye Khanna, Sanjay Dutt, R. Madhavan, Arjun Rampal",
+                        "Ranveer Singh (Lead), Akshaye Khanna (Antagonist), Sanjay Dutt (Officer), R. Madhavan (Chief), Arjun Rampal (Agent), Shashwat Sachdev (Music)",
                         "Aditya Dhar", 168, "Action / Spy Thriller", "Hindi", "UA", 9.1,
                         LocalDate.of(2026, 3, 19),
                         "https://upload.wikimedia.org/wikipedia/en/c/c8/Dhurandhar-_The_Revenge_poster.jpg",
@@ -111,17 +111,57 @@ public class DataInitializer implements CommandLineRunner {
 
                 createMovie("Avengers: Doomsday",
                         "Earth's Mightiest Heroes reunite across fractured realities to confront Doctor Doom in an unprecedented multiversal showdown.",
-                        "Robert Downey Jr., Pedro Pascal, Chris Evans, Anthony Mackie",
-                        "Anthony Russo", 174, "Sci-Fi / Action", "English", "UA", 9.2,
+                        "Robert Downey Jr. (Doctor Doom), Pedro Pascal (Reed Richards), Chris Evans (Steve Rogers), Anthony Mackie (Captain America), Alan Silvestri (Music), Kevin Feige (Producer)",
+                        "Anthony Russo, Joe Russo", 174, "Sci-Fi / Action", "English", "UA", 9.2,
                         LocalDate.of(2026, 12, 4),
                         "https://upload.wikimedia.org/wikipedia/en/e/ee/Avengers_Doomsday_poster.jpg",
                         "https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1400&q=80",
                         "https://www.youtube.com/embed/Wb8Tq_HD4E8",
                         MovieStatus.NOW_SHOWING, true, true),
 
+                createMovie("Kantara: Chapter 1",
+                        "A prequel set during the Kadamba dynasty exploring the divine origins of Panjurli Daiva and the sacred coastal forests of Karnataka.",
+                        "Rishab Shetty (Lead), Jayaram (King), Rukmini Vasanth (Lead), Gulshan Devaiah (Antagonist), B. Ajaneesh Loknath (Music), Vijay Kiragandur (Producer)",
+                        "Rishab Shetty", 162, "Action / Folklore", "Kannada", "UA", 9.3,
+                        LocalDate.of(2026, 10, 2),
+                        "https://upload.wikimedia.org/wikipedia/en/6/69/Kantara-_Chapter_1_poster.jpg",
+                        "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1400&q=80",
+                        "https://www.youtube.com/embed/TMQUFhWm8C0",
+                        MovieStatus.NOW_SHOWING, true, true),
+
+                createMovie("Toxic: A Fairy Tale for Grown-Ups",
+                        "A stylish psychological gangster drama set across the sun-drenched underworld of Goa.",
+                        "Yash (Lead), Kiara Advani (Lead), Nayanthara (Lead), Huma Qureshi (Cast), Tara Sutaria (Cast), Venkat K. Narayana (Producer)",
+                        "Geetu Mohandas", 160, "Crime / Action", "Kannada", "A", 9.0,
+                        LocalDate.of(2026, 8, 26),
+                        "https://upload.wikimedia.org/wikipedia/en/0/0b/Toxic-_A_Fairy_Tale_for_Grown-Ups_poster.jpg",
+                        "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1400&q=80",
+                        "https://www.youtube.com/embed/sJwaiRN-rvc",
+                        MovieStatus.NOW_SHOWING, true, false),
+
+                createMovie("L2: Empuraan",
+                        "The high-stakes Malayalam action sequel following Stephen Nedumpally's global syndicate and political reckoning.",
+                        "Mohanlal (Stephen Nedumpally), Prithviraj Sukumaran (Zayed Masood), Tovino Thomas (Jathin), Manju Warrier (Priyadarshini), Deepak Dev (Music)",
+                        "Prithviraj Sukumaran", 179, "Action / Thriller", "Malayalam", "UA", 8.9,
+                        LocalDate.of(2026, 3, 27),
+                        "https://upload.wikimedia.org/wikipedia/en/3/35/L2_-_Empuraan_poster.jpg",
+                        "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1400&q=80",
+                        "https://www.youtube.com/embed/PGqltBCo6cU",
+                        MovieStatus.NOW_SHOWING, true, false),
+
+                createMovie("Coolie",
+                        "A retired port union leader confronts a ruthless gold-smuggling cartel in Lokesh Kanagaraj's high-voltage Tamil action thriller.",
+                        "Rajinikanth (Deva), Nagarjuna (Simon), Upendra (Cast), Shruti Haasan (Preethi), Anirudh Ravichander (Music)",
+                        "Lokesh Kanagaraj", 164, "Action / Thriller", "Tamil", "UA", 9.0,
+                        LocalDate.of(2026, 8, 14),
+                        "https://upload.wikimedia.org/wikipedia/en/a/a8/Coolie_%282025_film%29_poster.jpg",
+                        "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=1400&q=80",
+                        "https://www.youtube.com/embed/l8qlUDRSaTU",
+                        MovieStatus.NOW_SHOWING, true, false),
+
                 createMovie("The Odyssey",
                         "Christopher Nolan's grand mythic action epic adapting Homer's Odyssey across treacherous ancient seas.",
-                        "Matt Damon, Tom Holland, Anne Hathaway, Zendaya, Robert Pattinson",
+                        "Matt Damon (Odysseus), Tom Holland (Telemachus), Anne Hathaway (Penelope), Zendaya (Athena), Robert Pattinson (Cast), Ludwig Goransson (Music)",
                         "Christopher Nolan", 178, "Epic / Adventure", "English", "UA", 9.3,
                         LocalDate.of(2026, 7, 17),
                         "https://upload.wikimedia.org/wikipedia/en/9/90/The_Odyssey_%282026_film%29_poster.jpg",
@@ -131,7 +171,7 @@ public class DataInitializer implements CommandLineRunner {
 
                 createMovie("Peddi",
                         "A fierce rural sports-action drama starring Ram Charan as a determined village champion fighting systemic odds.",
-                        "Ram Charan, Janhvi Kapoor, Shiva Rajkumar, Jagapathi Babu",
+                        "Ram Charan (Lead), Janhvi Kapoor (Lead), Shiva Rajkumar (Cast), Jagapathi Babu (Cast), A. R. Rahman (Music)",
                         "Buchi Babu Sana", 162, "Action / Drama", "Telugu", "UA", 8.9,
                         LocalDate.of(2026, 10, 16),
                         "https://upload.wikimedia.org/wikipedia/en/2/26/Peddi_Poster.jpg",
@@ -141,7 +181,7 @@ public class DataInitializer implements CommandLineRunner {
 
                 createMovie("The RajaSaab",
                         "A horror-comedy fantasy entertainer set inside an ancestral haunted palace filled with royal secrets and spectral twists.",
-                        "Prabhas, Nidhhi Agerwal, Malavika Mohanan, Sanjay Dutt",
+                        "Prabhas (Lead), Nidhhi Agerwal (Cast), Malavika Mohanan (Cast), Sanjay Dutt (Cast), Thaman S (Music)",
                         "Maruthi", 156, "Horror / Fantasy", "Telugu", "UA", 8.5,
                         LocalDate.of(2026, 1, 9),
                         "https://upload.wikimedia.org/wikipedia/en/9/9e/The_RajaSaab_poster.jpg",
@@ -151,7 +191,7 @@ public class DataInitializer implements CommandLineRunner {
 
                 createMovie("Border 2",
                         "Inspired by true events of courage on the western front, celebrating brotherhood and sacrifice in the Indian armed forces.",
-                        "Sunny Deol, Varun Dhawan, Diljit Dosanjh, Ahan Shetty",
+                        "Sunny Deol (Lead), Varun Dhawan (Lead), Diljit Dosanjh (Lead), Ahan Shetty (Cast), Mithoon (Music)",
                         "Anurag Singh", 165, "War / Action", "Hindi", "UA", 8.8,
                         LocalDate.of(2026, 1, 23),
                         "https://upload.wikimedia.org/wikipedia/en/2/26/Border_2_Poster.jpg",
@@ -161,7 +201,7 @@ public class DataInitializer implements CommandLineRunner {
 
                 createMovie("Spider-Man: Brand New Day",
                         "Peter Parker navigates a solitary new chapter in New York City while confronting a dangerous syndicate of street-level villains.",
-                        "Tom Holland, Zendaya, Sadie Sink, Jon Bernthal",
+                        "Tom Holland (Spider-Man), Zendaya (MJ), Sadie Sink (Cast), Jon Bernthal (Punisher), Amy Pascal (Producer)",
                         "Destin Daniel Cretton", 148, "Action / Sci-Fi", "English", "UA", 8.9,
                         LocalDate.of(2026, 7, 31),
                         "https://upload.wikimedia.org/wikipedia/en/9/9a/Spider-Man_Brand_New_Day_poster.jpg",
@@ -171,7 +211,7 @@ public class DataInitializer implements CommandLineRunner {
 
                 createMovie("Supergirl",
                         "Kara Zor-El embarks on a cosmic journey of vengeance and survival across the galaxy in this DC Studios 2026 spectacle.",
-                        "Milly Alcock, Matthias Schoenaerts, Jason Momoa",
+                        "Milly Alcock (Supergirl), Matthias Schoenaerts (Krem), Jason Momoa (Lobo), James Gunn (Producer)",
                         "Craig Gillespie", 140, "Sci-Fi / Action", "English", "UA", 8.6,
                         LocalDate.of(2026, 6, 26),
                         "https://upload.wikimedia.org/wikipedia/en/5/58/Supergirl_%282026_film%29_poster.jpg",
@@ -179,19 +219,19 @@ public class DataInitializer implements CommandLineRunner {
                         "https://www.youtube.com/embed/Wb8Tq_HD4E8",
                         MovieStatus.NOW_SHOWING, false, false),
 
-                createMovie("Toy Story 5",
-                        "Woody, Buzz Lightyear, and the gang face a brand-new era of smart tablets and digital playtime.",
-                        "Tom Hanks, Tim Allen, Joan Cusack",
-                        "Andrew Stanton", 108, "Animation / Family", "English", "U", 8.7,
-                        LocalDate.of(2026, 6, 19),
-                        "https://upload.wikimedia.org/wikipedia/en/0/08/Toy_Story_5_poster.jpg",
-                        "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=1400&q=80",
-                        "https://www.youtube.com/embed/62bIsvRcPv0",
-                        MovieStatus.NOW_SHOWING, false, false),
+                createMovie("Dragon",
+                        "A reckless college dropout fakes his way into a high-paying corporate empire before a past rival forces him to confront everything.",
+                        "Pradeep Ranganathan (Ragavan), Anupama Parameswaran (Keerthi), Kayadu Lohar (Pallavi), Mysskin (Principal), Leon James (Music)",
+                        "Ashwath Marimuthu", 155, "Comedy / Drama", "Tamil", "UA", 8.8,
+                        LocalDate.of(2026, 2, 21),
+                        "https://upload.wikimedia.org/wikipedia/en/0/0f/Dragon_2025_poster.jpg",
+                        "https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=1400&q=80",
+                        "https://www.youtube.com/embed/Gca0IGBvzT4",
+                        MovieStatus.NOW_SHOWING, true, false),
 
                 createMovie("Dune: Part Three",
                         "Paul Atreides faces the consequences of his galactic empire as Fremen prophecy and political intrigue collide on Arrakis.",
-                        "Timothée Chalamet, Zendaya, Florence Pugh, Jason Momoa",
+                        "Timothée Chalamet (Paul Atreides), Zendaya (Chani), Florence Pugh (Princess Irulan), Jason Momoa (Duncan Idaho), Hans Zimmer (Music)",
                         "Denis Villeneuve", 172, "Sci-Fi / Epic", "English", "UA", 9.3,
                         LocalDate.of(2026, 12, 18),
                         "https://upload.wikimedia.org/wikipedia/en/7/7b/Dune_Part_Three_poster.jpg",
@@ -201,7 +241,7 @@ public class DataInitializer implements CommandLineRunner {
 
                 createMovie("King",
                         "Shah Rukh Khan headlines Siddharth Anand's sleek underworld action thriller arriving this Christmas Eve.",
-                        "Shah Rukh Khan, Suhana Khan, Deepika Padukone, Abhishek Bachchan",
+                        "Shah Rukh Khan (Lead), Suhana Khan (Lead), Deepika Padukone (Cast), Abhishek Bachchan (Antagonist), Anirudh Ravichander (Music)",
                         "Siddharth Anand", 160, "Action / Thriller", "Hindi", "UA", 9.0,
                         LocalDate.of(2026, 12, 24),
                         "https://upload.wikimedia.org/wikipedia/en/f/fd/King_%28Hindi_film%29.jpg",
@@ -209,19 +249,9 @@ public class DataInitializer implements CommandLineRunner {
                         "https://www.youtube.com/embed/Uu2QK9Z9X5E",
                         MovieStatus.UPCOMING, true, false),
 
-                createMovie("Dragon",
-                        "A reckless college dropout fakes his way into a high-paying corporate empire before a past rival forces him to confront everything.",
-                        "Pradeep Ranganathan, Anupama Parameswaran, Kayadu Lohar, Mysskin",
-                        "Ashwath Marimuthu", 155, "Comedy / Drama", "Tamil", "UA", 8.8,
-                        LocalDate.of(2026, 2, 21),
-                        "https://upload.wikimedia.org/wikipedia/en/0/0f/Dragon_2025_poster.jpg",
-                        "https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=1400&q=80",
-                        "https://www.youtube.com/embed/Gca0IGBvzT4",
-                        MovieStatus.NOW_SHOWING, true, false),
-
                 createMovie("Varanasi",
                         "S. S. Rajamouli's grand globe-trotting action-adventure epic set across ancient mysteries and modern frontiers.",
-                        "Mahesh Babu, Priyanka Chopra, Prithviraj Sukumaran",
+                        "Mahesh Babu (Lead), Priyanka Chopra (Lead), Prithviraj Sukumaran (Antagonist), M. M. Keeravani (Music)",
                         "S. S. Rajamouli", 180, "Action / Adventure", "Telugu", "UA", 9.5,
                         LocalDate.of(2027, 4, 14),
                         "https://upload.wikimedia.org/wikipedia/en/2/20/Varanasi_%282027_film%29_poster.jpg",
@@ -272,8 +302,8 @@ public class DataInitializer implements CommandLineRunner {
         LocalDate tomorrow = today.plusDays(1);
         LocalDate dayAfter = today.plusDays(2);
 
-        // Schedule rich showtimes for all 10 NOW_SHOWING movies across global & Indian theatres
-        for (int i = 0; i < 10; i++) {
+        // Schedule rich showtimes for all 14 NOW_SHOWING movies across global & Indian theatres
+        for (int i = 0; i < 14; i++) {
             Movie m = movies.get(i);
             Screen s1 = screens.get(i % screens.size());
             Screen s2 = screens.get((i + 2) % screens.size());
@@ -285,14 +315,6 @@ public class DataInitializer implements CommandLineRunner {
             createShow(m, s3, tomorrow, LocalTime.of(16, 0), BigDecimal.valueOf(1.10));
             createShow(m, s1, dayAfter, LocalTime.of(19, 15), BigDecimal.ONE);
         }
-
-        // Schedule shows for Dragon (index 12) across Chennai, Bengaluru, Hyderabad, Dubai
-        Movie dragon = movies.get(12);
-        createShow(dragon, screens.get(4), today, LocalTime.of(11, 30), BigDecimal.ONE);
-        createShow(dragon, screens.get(4), today, LocalTime.of(19, 0), BigDecimal.valueOf(1.10));
-        createShow(dragon, screens.get(0), today, LocalTime.of(17, 15), BigDecimal.ONE);
-        createShow(dragon, screens.get(3), tomorrow, LocalTime.of(14, 0), BigDecimal.ONE);
-        createShow(dragon, screens.get(8), tomorrow, LocalTime.of(20, 30), BigDecimal.ONE);
     }
 
     private Theatre createTheatre(String name, String city, String address, double lat, double lng) {

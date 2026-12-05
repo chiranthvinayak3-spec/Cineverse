@@ -1,5 +1,7 @@
 let allShows = [];
 let currentMovie = null;
+let publicConfig = { googleMapsApiKey: '' };
+let movieTheatres = [];
 
 // Verified Wikipedia / Wikimedia Commons portraits for fast loading
 const WIKI_PORTRAITS = {
@@ -33,11 +35,26 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   try {
-    currentMovie = await CineverseAPI.request(`/api/movies/${id}`);
+    const [movie, shows, theatres, cfg] = await Promise.all([
+      CineverseAPI.request(`/api/movies/${id}`),
+      CineverseAPI.request(`/api/movies/${id}/shows`),
+      CineverseAPI.request('/api/theatres'),
+      CineverseAPI.request('/api/config/public').catch(() => ({ googleMapsApiKey: '' }))
+    ]);
+    currentMovie = movie;
+    allShows = shows;
+    publicConfig = cfg;
+
     renderMovie(currentMovie);
-    allShows = await CineverseAPI.request(`/api/movies/${id}/shows`);
     populateShowFilters(allShows);
     renderShows(allShows);
+
+    // Filter theatres that are screening this movie (or all theatres if upcoming)
+    const showTheatreIds = new Set(allShows.map(s => s.theatreId));
+    movieTheatres = showTheatreIds.size > 0
+      ? theatres.filter(t => showTheatreIds.has(t.id))
+      : theatres;
+    renderMovieMap(movieTheatres);
   } catch (err) {
     CineverseAPI.toast(err.message, 'error');
   }
@@ -84,12 +101,22 @@ async function renderCastAndCrew(director, castStr) {
   const grid = document.getElementById('cast-crew-grid');
   const people = [];
   if (director) {
-    people.push({ name: director.trim(), role: 'Director' });
+    director.split(',').forEach(d => {
+      const clean = d.trim();
+      if (clean) people.push({ name: clean, role: 'Director' });
+    });
   }
   if (castStr) {
-    castStr.split(',').forEach(n => {
-      const clean = n.trim();
-      if (clean) people.push({ name: clean, role: 'Cast' });
+    castStr.split(',').forEach(entry => {
+      const raw = entry.trim();
+      if (!raw) return;
+      // Support optional "Name (Role)" format e.g. "A. R. Rahman (Music)"
+      const match = raw.match(/^(.+?)\s*\(([^)]+)\)$/);
+      if (match) {
+        people.push({ name: match[1].trim(), role: match[2].trim() });
+      } else {
+        people.push({ name: raw, role: 'Cast' });
+      }
     });
   }
 
@@ -98,18 +125,17 @@ async function renderCastAndCrew(director, castStr) {
     const cachedUrl = WIKI_PORTRAITS[p.name] || '';
     return `
       <div style="text-align:center;padding:0.75rem;border-radius:12px;background:var(--bg-glass);border:1px solid var(--border-glass);">
-        <div style="width:78px;height:78px;margin:0 auto 0.55rem;border-radius:50%;overflow:hidden;border:2px solid rgba(34,211,238,0.45);background:linear-gradient(135deg,#1e3a8a,#581c87);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.2rem;color:#e0f2fe;">
+        <div style="width:78px;height:78px;margin:0 auto 0.55rem;border-radius:50%;overflow:hidden;border:2px solid rgba(16,185,129,0.55);background:linear-gradient(135deg,#064e3b,#090d0b);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.2rem;color:#d1fae5;">
           ${cachedUrl
             ? `<img id="person-img-${idx}" src="${cachedUrl}" alt="${CineverseAPI.escapeHtml(p.name)}" style="width:100%;height:100%;object-fit:cover;" onerror="this.outerHTML='${initials}'" />`
             : `<span id="person-slot-${idx}">${initials}</span>`}
         </div>
         <div style="font-weight:700;font-size:0.86rem;line-height:1.25;">${CineverseAPI.escapeHtml(p.name)}</div>
-        <div style="font-size:0.74rem;color:var(--accent-cyan);margin-top:0.2rem;">${p.role}</div>
+        <div style="font-size:0.74rem;color:var(--accent-cyan);margin-top:0.2rem;">${CineverseAPI.escapeHtml(p.role)}</div>
       </div>
     `;
   }).join('');
 
-  // Live Wikipedia lookup for any cast/director not in WIKI_PORTRAITS
   people.forEach(async (p, idx) => {
     if (WIKI_PORTRAITS[p.name]) return;
     try {
@@ -125,6 +151,80 @@ async function renderCastAndCrew(director, castStr) {
       }
     } catch {}
   });
+}
+
+function renderMovieMap(theatres) {
+  const withCoords = theatres.filter(t => t.latitude != null && t.longitude != null);
+  const sub = document.getElementById('movie-map-subtitle');
+  if (!withCoords.length) {
+    document.getElementById('movie-theatre-map').style.display = 'none';
+    return;
+  }
+  if (publicConfig.googleMapsApiKey) {
+    sub.textContent = `Google Maps — Theatres screening ${currentMovie.title}`;
+    if (window.google && window.google.maps) {
+      initMovieGoogleMap(withCoords);
+    } else {
+      window.__initMovieGMap = () => initMovieGoogleMap(withCoords);
+      const s = document.createElement('script');
+      s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(publicConfig.googleMapsApiKey)}&callback=__initMovieGMap`;
+      s.async = true;
+      s.onerror = () => initMovieLeafletMap(withCoords);
+      document.head.appendChild(s);
+    }
+  } else {
+    sub.textContent = `Interactive Map — Theatres screening ${currentMovie.title}`;
+    initMovieLeafletMap(withCoords);
+  }
+}
+
+function initMovieGoogleMap(theatres) {
+  const container = document.getElementById('movie-theatre-map');
+  const map = new google.maps.Map(container, {
+    center: { lat: theatres[0].latitude, lng: theatres[0].longitude },
+    zoom: theatres.length === 1 ? 13 : 4,
+    styles: [
+      { elementType: 'geometry', stylers: [{ color: '#070c09' }] },
+      { elementType: 'labels.text.fill', stylers: [{ color: '#86efac' }] },
+      { elementType: 'labels.text.stroke', stylers: [{ color: '#030504' }] },
+      { featureType: 'road', elementType: 'geometry', stylers: [{ color: '#14261c' }] },
+      { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#020403' }] }
+    ]
+  });
+  const bounds = new google.maps.LatLngBounds();
+  theatres.forEach(t => {
+    const pos = { lat: t.latitude, lng: t.longitude };
+    bounds.extend(pos);
+    const marker = new google.maps.Marker({ position: pos, map, title: t.name });
+    const dirUrl = `https://www.google.com/maps/dir/?api=1&destination=${t.latitude},${t.longitude}`;
+    const info = new google.maps.InfoWindow({
+      content: `<div style="color:#111;font-family:sans-serif;max-width:220px;">
+        <strong>${CineverseAPI.escapeHtml(t.name)}</strong><br/>
+        <span>${CineverseAPI.escapeHtml(t.address)}</span><br/>
+        <a href="${dirUrl}" target="_blank" style="color:#059669;font-weight:700;">Get Directions ↗</a>
+      </div>`
+    });
+    marker.addListener('click', () => info.open(map, marker));
+  });
+  if (theatres.length > 1) map.fitBounds(bounds);
+}
+
+function initMovieLeafletMap(theatres) {
+  const container = document.getElementById('movie-theatre-map');
+  const map = L.map(container).setView([theatres[0].latitude, theatres[0].longitude], theatres.length === 1 ? 13 : 4);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    attribution: '&copy; OpenStreetMap &copy; CARTO',
+    maxZoom: 19
+  }).addTo(map);
+  const bounds = [];
+  theatres.forEach(t => {
+    bounds.push([t.latitude, t.longitude]);
+    const dirUrl = `https://www.google.com/maps/dir/?api=1&destination=${t.latitude},${t.longitude}`;
+    L.marker([t.latitude, t.longitude])
+      .addTo(map)
+      .bindPopup(`<strong>${CineverseAPI.escapeHtml(t.name)}</strong><br/>${CineverseAPI.escapeHtml(t.city)}<br/><a href="${dirUrl}" target="_blank">Directions (Google Maps) ↗</a>`);
+  });
+  if (bounds.length > 1) map.fitBounds(bounds, { padding: [30, 30] });
 }
 
 function populateShowFilters(shows) {

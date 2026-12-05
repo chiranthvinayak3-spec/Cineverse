@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Movie Details — CINEVERSE</title>
   <link rel="icon" type="image/svg+xml" href="/images/cineverse-logo.svg" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="/css/styles.css" />
 </head>
 <body>
@@ -57,7 +58,11 @@
         </div>
       </div>
 
-      <div id="comfort-tip" class="glass-card" style="margin-bottom:1.25rem;display:none;border-color:rgba(34,197,94,0.4);background:rgba(34,197,94,0.08);"></div>
+      <div id="comfort-tip" class="glass-card" style="margin-bottom:1.25rem;display:none;border-color:rgba(16,185,129,0.45);background:rgba(16,185,129,0.08);"></div>
+      <div style="margin-bottom:1.25rem;">
+        <div style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:0.5rem;" id="movie-map-subtitle">Theatres screening this movie on Map</div>
+        <div id="movie-theatre-map" class="glass-card" style="height:310px;padding:0;overflow:hidden;"></div>
+      </div>
       <div id="shows-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:1rem;"></div>
     </section>
   </main>
@@ -77,6 +82,7 @@
     </div>
   </div>
 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="/js/api.js"></script>
   <script src="/js/movie.js"></script>
 </body>
