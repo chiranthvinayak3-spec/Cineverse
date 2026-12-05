@@ -1,17 +1,17 @@
 :root {
-  --bg-primary: #040608;
-  --bg-secondary: #090d12;
-  --bg-card: rgba(12, 18, 22, 0.78);
-  --bg-glass: rgba(16, 185, 129, 0.05);
-  --border-glass: rgba(16, 185, 129, 0.22);
+  --bg-primary: #030504;
+  --bg-secondary: #070c09;
+  --bg-card: rgba(9, 16, 12, 0.85);
+  --bg-glass: rgba(16, 185, 129, 0.06);
+  --border-glass: rgba(34, 197, 94, 0.26);
   --text-primary: #f8fafc;
   --text-secondary: #94a3b8;
   --text-muted: #64748b;
   --accent-blue: #10b981;
-  --accent-violet: #ef4444;
-  --accent-cyan: #22c55e;
-  --gradient-brand: linear-gradient(135deg, #10b981 0%, #ef4444 100%);
-  --gradient-hero: linear-gradient(180deg, rgba(4,6,8,0.22) 0%, rgba(4,6,8,0.86) 65%, #040608 100%);
+  --accent-violet: #16a34a;
+  --accent-cyan: #4ade80;
+  --gradient-brand: linear-gradient(135deg, #10b981 0%, #059669 55%, #22c55e 100%);
+  --gradient-hero: linear-gradient(180deg, rgba(3,5,4,0.22) 0%, rgba(3,5,4,0.88) 65%, #030504 100%);
   --status-green: #10b981;
   --status-red: #ef4444;
   --status-blue: #3b82f6;
@@ -20,7 +20,7 @@
   --radius-sm: 8px;
   --radius-md: 14px;
   --radius-lg: 20px;
-  --shadow-glow: 0 10px 36px -8px rgba(16, 185, 129, 0.42), 0 0 18px rgba(239, 68, 68, 0.22);
+  --shadow-glow: 0 10px 36px -8px rgba(16, 185, 129, 0.48), 0 0 22px rgba(34, 197, 94, 0.22);
 }
 
 [data-theme="cyber"] {
@@ -54,10 +54,10 @@
 html, body {
   background-color: var(--bg-primary);
   background-image:
-    radial-gradient(circle at 15% 15%, rgba(6, 182, 212, 0.08), transparent 35%),
-    radial-gradient(circle at 85% 20%, rgba(139, 92, 246, 0.1), transparent 40%),
-    linear-gradient(rgba(59, 130, 246, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(59, 130, 246, 0.03) 1px, transparent 1px);
+    radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.10), transparent 36%),
+    radial-gradient(circle at 85% 20%, rgba(34, 197, 94, 0.08), transparent 40%),
+    linear-gradient(rgba(16, 185, 129, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(16, 185, 129, 0.04) 1px, transparent 1px);
   background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
   color: var(--text-primary);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;

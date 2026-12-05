@@ -91,7 +91,7 @@ class CineverseAuditorium3D {
     overhead.position.set(6, 16, 12);
     this.scene.add(overhead);
 
-    this.rimLight = new THREE.PointLight(0xef4444, 1.1, 32);
+    this.rimLight = new THREE.PointLight(0x10b981, 1.1, 32);
     this.rimLight.position.set(0, 9, 18);
     this.scene.add(this.rimLight);
   }
@@ -166,9 +166,9 @@ class CineverseAuditorium3D {
     screenCanvas.height = 450;
     const ctx = screenCanvas.getContext('2d');
     const grad = ctx.createLinearGradient(0, 0, 1024, 450);
-    grad.addColorStop(0, '#052e16');
-    grad.addColorStop(0.5, '#0f172a');
-    grad.addColorStop(1, '#450a0a');
+    grad.addColorStop(0, '#022c22');
+    grad.addColorStop(0.5, '#030706');
+    grad.addColorStop(1, '#064e3b');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 1024, 450);
     ctx.fillStyle = 'rgba(255,255,255,0.95)';
