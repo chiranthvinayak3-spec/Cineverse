@@ -1,3 +1,11 @@
+// Apply saved futuristic trend theme immediately
+(function initTheme() {
+  const saved = localStorage.getItem('cineverse_theme') || 'doomsday';
+  if (saved !== 'doomsday') {
+    document.documentElement.setAttribute('data-theme', saved);
+  }
+})();
+
 const CineverseAPI = {
   currentUser: null,
 

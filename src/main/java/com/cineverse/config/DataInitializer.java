@@ -207,6 +207,26 @@ public class DataInitializer implements CommandLineRunner {
                         "https://upload.wikimedia.org/wikipedia/en/f/fd/King_%28Hindi_film%29.jpg",
                         "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1400&q=80",
                         "https://www.youtube.com/embed/Uu2QK9Z9X5E",
+                        MovieStatus.UPCOMING, true, false),
+
+                createMovie("Dragon",
+                        "A reckless college dropout fakes his way into a high-paying corporate empire before a past rival forces him to confront everything.",
+                        "Pradeep Ranganathan, Anupama Parameswaran, Kayadu Lohar, Mysskin",
+                        "Ashwath Marimuthu", 155, "Comedy / Drama", "Tamil", "UA", 8.8,
+                        LocalDate.of(2026, 2, 21),
+                        "https://upload.wikimedia.org/wikipedia/en/0/0f/Dragon_2025_poster.jpg",
+                        "https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=1400&q=80",
+                        "https://www.youtube.com/embed/Gca0IGBvzT4",
+                        MovieStatus.NOW_SHOWING, true, false),
+
+                createMovie("Varanasi",
+                        "S. S. Rajamouli's grand globe-trotting action-adventure epic set across ancient mysteries and modern frontiers.",
+                        "Mahesh Babu, Priyanka Chopra, Prithviraj Sukumaran",
+                        "S. S. Rajamouli", 180, "Action / Adventure", "Telugu", "UA", 9.5,
+                        LocalDate.of(2027, 4, 14),
+                        "https://upload.wikimedia.org/wikipedia/en/2/20/Varanasi_%282027_film%29_poster.jpg",
+                        "https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=1400&q=80",
+                        "https://www.youtube.com/embed/jtW9E0cm5WQ",
                         MovieStatus.UPCOMING, true, false)
         ));
 
@@ -265,6 +285,14 @@ public class DataInitializer implements CommandLineRunner {
             createShow(m, s3, tomorrow, LocalTime.of(16, 0), BigDecimal.valueOf(1.10));
             createShow(m, s1, dayAfter, LocalTime.of(19, 15), BigDecimal.ONE);
         }
+
+        // Schedule shows for Dragon (index 12) across Chennai, Bengaluru, Hyderabad, Dubai
+        Movie dragon = movies.get(12);
+        createShow(dragon, screens.get(4), today, LocalTime.of(11, 30), BigDecimal.ONE);
+        createShow(dragon, screens.get(4), today, LocalTime.of(19, 0), BigDecimal.valueOf(1.10));
+        createShow(dragon, screens.get(0), today, LocalTime.of(17, 15), BigDecimal.ONE);
+        createShow(dragon, screens.get(3), tomorrow, LocalTime.of(14, 0), BigDecimal.ONE);
+        createShow(dragon, screens.get(8), tomorrow, LocalTime.of(20, 30), BigDecimal.ONE);
     }
 
     private Theatre createTheatre(String name, String city, String address, double lat, double lng) {

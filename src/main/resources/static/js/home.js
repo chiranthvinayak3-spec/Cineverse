@@ -7,6 +7,20 @@ let leafletMap = null;
 let googleMap = null;
 
 document.addEventListener('DOMContentLoaded', async () => {
+  const themeSel = document.getElementById('theme-selector');
+  if (themeSel) {
+    themeSel.value = localStorage.getItem('cineverse_theme') || 'doomsday';
+    themeSel.addEventListener('change', () => {
+      const val = themeSel.value;
+      localStorage.setItem('cineverse_theme', val);
+      if (val === 'doomsday') {
+        document.documentElement.removeAttribute('data-theme');
+      } else {
+        document.documentElement.setAttribute('data-theme', val);
+      }
+    });
+  }
+
   await CineverseAPI.loadCurrentUser();
   try {
     publicConfig = await CineverseAPI.request('/api/config/public');
