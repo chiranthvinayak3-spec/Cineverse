@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital QR Ticket — CINEVERSE</title>
+  <link rel="icon" type="image/svg+xml" href="/images/cineverse-logo.svg" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/" class="brand"><img src="/images/cineverse-logo.svg" alt="Cineverse Logo" class="brand-logo" /><span>CINEVERSE</span></a>
+    <div class="nav-links">
+      <a href="/" class="nav-link">Home</a>
+      <a href="/profile.html" class="nav-link">My Bookings</a>
+    </div>
+    <div class="nav-actions" id="nav-auth-slot"></div>
+  </nav>
+
+  <main class="container" style="max-width:680px;">
+    <div id="ticket-card" class="glass-card" style="padding:2rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px dashed var(--border-glass);padding-bottom:1rem;margin-bottom:1.25rem;flex-wrap:wrap;gap:0.8rem;">
+        <div>
+          <div style="font-size:0.78rem;color:#93c5fd;font-weight:700;letter-spacing:0.08em;">CINEVERSE 3D DIGITAL PASS</div>
+          <h1 id="t-movie" style="font-size:1.55rem;font-weight:800;">Loading Ticket...</h1>
+        </div>
+        <span id="t-status" class="badge badge-spacious">CONFIRMED</span>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 220px;gap:1.5rem;align-items:center;">
+        <div style="display:flex;flex-direction:column;gap:0.65rem;font-size:0.92rem;">
+          <div><span style="color:var(--text-secondary);">Booking Reference:</span> <strong id="t-ref" style="color:#93c5fd;">—</strong></div>
+          <div><span style="color:var(--text-secondary);">Theatre:</span> <strong id="t-theatre">—</strong></div>
+          <div><span style="color:var(--text-secondary);">Screen:</span> <strong id="t-screen">—</strong></div>
+          <div><span style="color:var(--text-secondary);">Date &amp; Time:</span> <strong id="t-datetime">—</strong></div>
+          <div><span style="color:var(--text-secondary);">Seats:</span> <strong id="t-seats" style="font-size:1.05rem;">—</strong></div>
+          <div><span style="color:var(--text-secondary);">Total Paid (Simulated):</span> <strong id="t-total">—</strong></div>
+          <div><span style="color:var(--text-secondary);">Check-in Status:</span> <strong id="t-used">—</strong></div>
+        </div>
+        <div style="text-align:center;background:#fff;padding:0.85rem;border-radius:12px;">
+          <img id="t-qr-img" src="" alt="Ticket QR Code" style="width:190px;height:190px;display:block;margin:0 auto;" />
+          <div style="color:#111;font-size:0.72rem;font-weight:700;margin-top:0.35rem;" id="t-qr-caption">SCAN AT ENTRY</div>
+        </div>
+      </div>
+
+      <div class="no-print" style="display:flex;gap:0.75rem;margin-top:1.75rem;padding-top:1.25rem;border-top:1px solid var(--border-glass);flex-wrap:wrap;">
+        <button id="print-ticket-btn" class="btn btn-primary">Print Ticket</button>
+        <button id="download-qr-btn" class="btn btn-outline">Download QR PNG</button>
+        <a href="/profile.html" class="btn btn-outline" style="margin-left:auto;">All My Bookings</a>
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/ticket.js"></script>
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cinema Auditorium — CINEVERSE</title>
+  <link rel="icon" type="image/svg+xml" href="/images/cineverse-logo.svg" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/" class="brand"><img src="/images/cineverse-logo.svg" alt="Cineverse Logo" class="brand-logo" /><span>CINEVERSE</span></a>
+    <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+      <span id="show-header-title" style="font-weight:700;font-size:0.95rem;">Loading Show...</span>
+      <span id="show-comfort-badge" class="badge"></span>
+    </div>
+    <div class="nav-actions" id="nav-auth-slot"></div>
+  </nav>
+
+  <div class="auditorium-layout">
+    <!-- Left: 3D Viewport -->
+    <section class="viewport-panel">
+      <div class="hud-top">
+        <div class="camera-toolbar">
+          <button class="btn btn-sm btn-outline" data-cam="reset">Reset</button>
+          <button class="btn btn-sm btn-outline" data-cam="front">Front</button>
+          <button class="btn btn-sm btn-outline" data-cam="top">Top</button>
+          <button class="btn btn-sm btn-outline" data-cam="iso">Isometric</button>
+        </div>
+        <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
+          <div id="hold-timer-pill" class="badge" style="display:none;background:rgba(59,130,246,0.25);border-color:#3b82f6;color:#bfdbfe;padding:0.4rem 0.8rem;">
+            Hold expires in: <strong id="hold-countdown" style="margin-left:4px;">05:00</strong>
+          </div>
+          <button id="preview-pov-btn" class="btn btn-sm btn-primary" disabled>Preview View From This Seat</button>
+          <button id="compare-seats-btn" class="btn btn-sm btn-outline" style="display:none;">Compare 2 Seats</button>
+        </div>
+      </div>
+
+      <div id="three-canvas-container"></div>
+
+      <!-- Virtual Seat View Overlay -->
+      <div id="pov-banner" class="pov-banner">
+        <div>
+          <div style="font-size:0.75rem;color:#c4b5fd;font-weight:700;text-transform:uppercase;">Simulated Seat Perspective (Not a real theatre photo)</div>
+          <div id="pov-metrics" style="font-size:0.9rem;font-weight:600;">Seat — • Angle: —° • Distance: —m</div>
+        </div>
+        <button id="exit-pov-btn" class="btn btn-sm btn-primary">Return to Seat Selection</button>
+      </div>
+
+      <div class="legend-bar">
+        <span class="legend-item"><span class="dot" style="background:var(--status-green);"></span> Available</span>
+        <span class="legend-item"><span class="dot" style="background:var(--status-blue);"></span> Selected by You</span>
+        <span class="legend-item"><span class="dot" style="background:var(--status-yellow);"></span> Temporarily Held</span>
+        <span class="legend-item"><span class="dot" style="background:var(--status-red);"></span> Booked</span>
+        <span class="legend-item"><span class="dot" style="background:var(--status-grey);"></span> Blocked</span>
+        <span style="margin-left:auto;color:var(--text-muted);">Drag to rotate • Scroll to zoom • Right-drag to pan</span>
+      </div>
+    </section>
+
+    <!-- Right: Booking, Recommendations, Group Booking -->
+    <aside class="sidebar-panel">
+      <!-- Selected Seats & Checkout -->
+      <div class="glass-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+          <h2 style="font-size:1.1rem;font-weight:700;">Your Seat Selection</h2>
+          <span id="max-seats-label" style="font-size:0.78rem;color:var(--text-secondary);">Max 6 seats</span>
+        </div>
+        <div id="selected-seats-list" style="color:var(--text-secondary);font-size:0.88rem;margin-bottom:0.9rem;">
+          Click any green seat in the 3D auditorium to select it.
+        </div>
+        <div id="price-breakdown" style="display:none;border-top:1px solid var(--border-glass);padding-top:0.75rem;margin-bottom:0.9rem;font-size:0.86rem;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:0.3rem;">
+            <span style="color:var(--text-secondary);">Tickets Subtotal</span>
+            <span id="sum-subtotal">₹0.00</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:0.3rem;">
+            <span style="color:var(--text-secondary);">Convenience Fee</span>
+            <span id="sum-fee">₹0.00</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:0.45rem;">
+            <span style="color:var(--text-secondary);">Taxes (18% GST)</span>
+            <span id="sum-tax">₹0.00</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-weight:800;font-size:1.05rem;border-top:1px solid var(--border-glass);padding-top:0.45rem;">
+            <span>Total</span>
+            <span id="sum-total">₹0.00</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:0.5rem;">
+          <button id="checkout-btn" class="btn btn-primary" style="flex:1;" disabled>Proceed to Checkout</button>
+          <button id="clear-selection-btn" class="btn btn-outline btn-sm" disabled>Clear</button>
+        </div>
+      </div>
+
+      <!-- Smart Seat Recommendation -->
+      <div class="glass-card">
+        <h3 style="font-size:1rem;font-weight:700;margin-bottom:0.6rem;">Smart Seat Recommendations</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;margin-bottom:0.6rem;">
+          <select id="rec-count" class="select">
+            <option value="1">1 Seat</option>
+            <option value="2" selected>2 Seats</option>
+            <option value="3">3 Seats</option>
+            <option value="4">4 Seats</option>
+          </select>
+          <select id="rec-area" class="select">
+            <option value="ANY">Any Area</option>
+            <option value="MIDDLE">Middle (Sweet Spot)</option>
+            <option value="BACK">Back / VIP</option>
+            <option value="FRONT">Front Rows</option>
+          </select>
+        </div>
+        <button id="get-rec-btn" class="btn btn-outline btn-sm" style="width:100%;margin-bottom:0.7rem;">Find Best Seats</button>
+        <div id="recommendations-list" style="display:flex;flex-direction:column;gap:0.6rem;font-size:0.82rem;"></div>
+      </div>
+
+      <!-- Group Booking -->
+      <div class="glass-card">
+        <h3 style="font-size:1rem;font-weight:700;margin-bottom:0.5rem;">Group Booking</h3>
+        <p style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:0.7rem;">Create an invite code or join friends for this showtime.</p>
+        <div style="display:flex;gap:0.4rem;margin-bottom:0.6rem;">
+          <button id="create-group-btn" class="btn btn-outline btn-sm" style="flex:1;">Create Group</button>
+        </div>
+        <div style="display:flex;gap:0.4rem;">
+          <input id="join-group-code" class="input" placeholder="Invite code (GRP-...)" style="padding:0.45rem 0.7rem;font-size:0.82rem;" />
+          <button id="join-group-btn" class="btn btn-primary btn-sm">Join</button>
+        </div>
+        <div id="active-group-panel" style="display:none;margin-top:0.8rem;padding-top:0.75rem;border-top:1px solid var(--border-glass);font-size:0.82rem;"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Hover Tooltip -->
+  <div id="seat-tooltip" class="seat-tooltip"></div>
+
+  <!-- Compare Two Seats Modal -->
+  <div id="compare-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+        <h3>Compare Simulated Seat Views</h3>
+        <button id="close-compare-btn" class="btn btn-sm btn-outline">Close</button>
+      </div>
+      <p style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:1rem;">Simulated geometric perspective comparison — not real theatre photographs.</p>
+      <div id="compare-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;"></div>
+    </div>
+  </div>
+
+  <!-- Checkout / Simulated Payment Modal -->
+  <div id="checkout-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+        <h3>Confirm Booking &amp; Payment</h3>
+        <button id="close-checkout-btn" class="btn btn-sm btn-outline">Cancel</button>
+      </div>
+      <div style="background:rgba(234,179,8,0.12);border:1px solid rgba(234,179,8,0.4);color:#fde047;padding:0.7rem;border-radius:8px;font-size:0.82rem;margin-bottom:1rem;">
+        <strong>SIMULATED PAYMENT GATEWAY (College Project Demo):</strong> No real financial transaction occurs.
+      </div>
+      <div id="checkout-summary" style="font-size:0.88rem;margin-bottom:1rem;display:flex;flex-direction:column;gap:0.35rem;"></div>
+      <label style="font-size:0.82rem;color:var(--text-secondary);display:block;margin-bottom:0.35rem;">Simulated Payment Method</label>
+      <select id="payment-method" class="select" style="margin-bottom:1.1rem;">
+        <option value="SIMULATED_UPI">Simulated UPI / QR</option>
+        <option value="SIMULATED_CARD">Simulated Credit / Debit Card</option>
+        <option value="SIMULATED_NETBANKING">Simulated NetBanking</option>
+      </select>
+      <button id="confirm-pay-btn" class="btn btn-primary" style="width:100%;">Complete Simulated Payment &amp; Generate QR Ticket</button>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/three@0.128.0/build/three.min.js"></script>
+  <script src="https://unpkg.com/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/auditorium3d.js"></script>
+  <script src="/js/auditorium.js"></script>
+</body>
+</html>

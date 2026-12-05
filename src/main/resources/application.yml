@@ -1,0 +1,46 @@
+spring:
+  application:
+    name: cineverse-3d
+
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/cineverse_3d?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.MySQLDialect
+
+  sql:
+    init:
+      mode: never
+
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        same-site: lax
+
+cineverse:
+  booking:
+    convenience-fee-per-ticket: ${CONVENIENCE_FEE:30.00}
+    tax-rate: ${TAX_RATE:0.18}
+    default-hold-minutes: ${DEFAULT_HOLD_MINUTES:5}
+    default-max-seats: ${DEFAULT_MAX_SEATS:6}
+  admin:
+    seed-enabled: ${SEED_DATA_ENABLED:true}
+    default-email: ${ADMIN_EMAIL:admin@cineverse3d.com}
+    default-password: ${ADMIN_PASSWORD:Admin@1234}
+  tmdb:
+    api-key: ${TMDB_API_KEY:}
+    region: ${TMDB_REGION:IN}
+  maps:
+    api-key: ${GOOGLE_MAPS_API_KEY:}

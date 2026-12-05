@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Profile &amp; Bookings — CINEVERSE</title>
+  <link rel="icon" type="image/svg+xml" href="/images/cineverse-logo.svg" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/" class="brand"><img src="/images/cineverse-logo.svg" alt="Cineverse Logo" class="brand-logo" /><span>CINEVERSE</span></a>
+    <div class="nav-links">
+      <a href="/" class="nav-link">Home</a>
+    </div>
+    <div class="nav-actions" id="nav-auth-slot"></div>
+  </nav>
+
+  <main class="container" style="display:grid;grid-template-columns:320px 1fr;gap:1.5rem;align-items:start;">
+    <section class="glass-card">
+      <h2 style="font-size:1.2rem;margin-bottom:1rem;">My Profile</h2>
+      <form id="profile-form" style="display:flex;flex-direction:column;gap:0.8rem;">
+        <div>
+          <label style="font-size:0.8rem;color:var(--text-secondary);">Full Name</label>
+          <input id="prof-name" class="input" required />
+        </div>
+        <div>
+          <label style="font-size:0.8rem;color:var(--text-secondary);">Email</label>
+          <input id="prof-email" class="input" disabled />
+        </div>
+        <div>
+          <label style="font-size:0.8rem;color:var(--text-secondary);">Phone</label>
+          <input id="prof-phone" class="input" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">Save Profile</button>
+      </form>
+    </section>
+
+    <div style="display:flex;flex-direction:column;gap:1.5rem;">
+      <section class="glass-card">
+        <h2 style="font-size:1.25rem;margin-bottom:1rem;">Booking History</h2>
+        <div id="bookings-list" style="display:flex;flex-direction:column;gap:0.9rem;"></div>
+      </section>
+
+      <section class="glass-card">
+        <h2 style="font-size:1.25rem;margin-bottom:1rem;">My Group Bookings</h2>
+        <div id="groups-list" style="display:flex;flex-direction:column;gap:0.75rem;"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/profile.js"></script>
+</body>
+</html>

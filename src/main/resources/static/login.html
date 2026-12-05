@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — CINEVERSE</title>
+  <link rel="icon" type="image/svg+xml" href="/images/cineverse-logo.svg" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/" class="brand"><img src="/images/cineverse-logo.svg" alt="Cineverse Logo" class="brand-logo" /><span>CINEVERSE</span></a>
+    <a href="/" class="btn btn-outline btn-sm">Back to Home</a>
+  </nav>
+
+  <main class="container" style="max-width:480px;padding-top:3.5rem;">
+    <div class="glass-card">
+      <div style="display:flex;gap:0.5rem;margin-bottom:1.5rem;">
+        <button id="tab-login" class="btn btn-primary" style="flex:1;">Sign In</button>
+        <button id="tab-register" class="btn btn-outline" style="flex:1;">Create Account</button>
+      </div>
+
+      <form id="login-form" style="display:flex;flex-direction:column;gap:0.95rem;">
+        <div>
+          <label style="font-size:0.84rem;color:var(--text-secondary);">Email Address</label>
+          <input id="login-email" class="input" type="email" required placeholder="you@example.com" />
+        </div>
+        <div>
+          <label style="font-size:0.84rem;color:var(--text-secondary);">Password</label>
+          <input id="login-password" class="input" type="password" required placeholder="••••••••" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="margin-top:0.4rem;">Sign In to Cineverse</button>
+        <div style="font-size:0.8rem;color:var(--text-muted);background:var(--bg-glass);padding:0.75rem;border-radius:8px;border:1px solid var(--border-glass);">
+          <strong>Demo Customer:</strong> alex@cineverse3d.com / Customer@1234<br/>
+          <strong>Demo Admin:</strong> admin@cineverse3d.com / Admin@1234
+        </div>
+      </form>
+
+      <form id="register-form" style="display:none;flex-direction:column;gap:0.95rem;">
+        <div>
+          <label style="font-size:0.84rem;color:var(--text-secondary);">Full Name</label>
+          <input id="reg-name" class="input" type="text" required minlength="2" placeholder="Jane Doe" />
+        </div>
+        <div>
+          <label style="font-size:0.84rem;color:var(--text-secondary);">Email Address</label>
+          <input id="reg-email" class="input" type="email" required placeholder="jane@example.com" />
+        </div>
+        <div>
+          <label style="font-size:0.84rem;color:var(--text-secondary);">Phone (Optional)</label>
+          <input id="reg-phone" class="input" type="tel" placeholder="+91 98765 43210" />
+        </div>
+        <div>
+          <label style="font-size:0.84rem;color:var(--text-secondary);">Password (min 6 chars)</label>
+          <input id="reg-password" class="input" type="password" required minlength="6" placeholder="••••••••" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="margin-top:0.4rem;">Create Account</button>
+      </form>
+    </div>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/login.js"></script>
+</body>
+</html>

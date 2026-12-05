@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CINEVERSE 3D — Beyond Booking. Experience Every Seat.</title>
+  <link rel="icon" type="image/svg+xml" href="/images/cineverse-logo.svg" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/" class="brand">
+      <img src="/images/cineverse-logo.svg" alt="Cineverse Logo" class="brand-logo" />
+      <span>CINEVERSE</span>
+    </a>
+    <div class="nav-links">
+      <span class="live-pill"><span class="live-dot"></span> 2026 LIVE</span>
+      <a href="#now-showing" class="nav-link active">Now Showing</a>
+      <a href="#trending" class="nav-link">Trending</a>
+      <a href="#upcoming" class="nav-link">Upcoming</a>
+      <a href="#theatres" class="nav-link">Theatres &amp; Map</a>
+      <a href="#demo-3d" class="nav-link">3D Experience</a>
+    </div>
+    <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">
+      <select id="city-selector" class="select" style="width:auto;padding:0.42rem 0.75rem;font-size:0.84rem;">
+        <option value="ALL">All Locations (Global)</option>
+      </select>
+      <button id="detect-location-btn" class="btn btn-outline btn-sm" title="Detect nearest city & theatres">📍 Near Me</button>
+      <div class="nav-actions" id="nav-auth-slot">
+        <a href="/login.html" class="btn btn-primary btn-sm">Sign In</a>
+      </div>
+    </div>
+  </nav>
+
+  <section id="hero-section" class="hero">
+    <div class="hero-content">
+      <div class="hero-tag" id="hero-tag">FEATURED IN 3D AUDITORIUM</div>
+      <h1 class="hero-title" id="hero-title">Loading Cinema Universe...</h1>
+      <div class="hero-meta" id="hero-meta"></div>
+      <p class="hero-desc" id="hero-desc">Beyond Booking. Experience Every Seat.</p>
+      <div style="display:flex;gap:0.8rem;flex-wrap:wrap;">
+        <a id="hero-book-btn" href="#now-showing" class="btn btn-primary">Book Tickets</a>
+        <button id="hero-next-btn" class="btn btn-outline">Next Featured</button>
+      </div>
+    </div>
+  </section>
+
+  <main class="container">
+    <!-- Search & Filters -->
+    <section class="glass-card" style="margin-bottom:2.2rem;">
+      <div class="filter-bar" style="margin-bottom:0;">
+        <input id="search-input" class="input" type="search" placeholder="Search movies, genres, or cast..." />
+        <select id="filter-language" class="select">
+          <option value="ALL">All Languages</option>
+          <option value="Hindi">Hindi</option>
+          <option value="Kannada">Kannada</option>
+          <option value="Telugu">Telugu</option>
+          <option value="Tamil">Tamil</option>
+          <option value="Malayalam">Malayalam</option>
+          <option value="English">English</option>
+        </select>
+        <select id="filter-genre" class="select">
+          <option value="ALL">All Genres</option>
+          <option value="Action">Action</option>
+          <option value="Drama">Drama</option>
+          <option value="Thriller">Thriller</option>
+          <option value="Historical">Historical</option>
+          <option value="Folklore">Folklore</option>
+          <option value="Horror">Horror</option>
+          <option value="Sci-Fi">Sci-Fi</option>
+        </select>
+        <select id="filter-rating" class="select">
+          <option value="">Any Rating</option>
+          <option value="9.0">9.0+ ★</option>
+          <option value="8.5">8.5+ ★</option>
+          <option value="8.0">8.0+ ★</option>
+        </select>
+        <button id="filter-reset-btn" class="btn btn-outline">Reset</button>
+      </div>
+      <div class="quick-chips" id="quick-lang-chips">
+        <button class="chip-btn active" data-lang="ALL">All 2026 Releases</button>
+        <button class="chip-btn" data-lang="Hindi">Hindi</button>
+        <button class="chip-btn" data-lang="Telugu">Telugu</button>
+        <button class="chip-btn" data-lang="English">English</button>
+        <button class="chip-btn" data-lang="Kannada">Kannada</button>
+        <button class="chip-btn" data-lang="Tamil">Tamil</button>
+      </div>
+    </section>
+
+    <!-- Now Showing -->
+    <section id="now-showing" style="margin-bottom:3rem;">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Now Showing</h2>
+          <p class="section-subtitle">Select a movie to explore showtimes, crowd comfort, and 3D seats</p>
+        </div>
+      </div>
+      <div id="now-showing-grid" class="movie-grid"></div>
+    </section>
+
+    <!-- Featured 3D Booking Demonstration -->
+    <section id="demo-3d" class="glass-card" style="margin-bottom:3rem;background:linear-gradient(135deg, rgba(59,130,246,0.14), rgba(139,92,246,0.14));display:flex;justify-content:space-between;align-items:center;gap:1.5rem;flex-wrap:wrap;">
+      <div style="max-width:680px;">
+        <span class="hero-tag" style="margin-bottom:0.6rem;">INTERACTIVE WEBGL AUDITORIUM</span>
+        <h2 class="section-title" style="margin-bottom:0.4rem;">Experience Every Seat Before You Book</h2>
+        <p class="section-subtitle">Rotate the 3D cinema hall, inspect real-time seat availability, preview the simulated screen perspective from any seat, and get smart viewing recommendations.</p>
+      </div>
+      <button id="launch-3d-demo-btn" class="btn btn-primary">Launch Live 3D Auditorium</button>
+    </section>
+
+    <!-- Trending -->
+    <section id="trending" style="margin-bottom:3rem;">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Trending Now</h2>
+          <p class="section-subtitle">Top-rated experiences audience members are booking right now</p>
+        </div>
+      </div>
+      <div id="trending-grid" class="movie-grid"></div>
+    </section>
+
+    <!-- Upcoming -->
+    <section id="upcoming" style="margin-bottom:3rem;">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Upcoming Releases</h2>
+          <p class="section-subtitle">Coming soon to Cineverse 3D screens</p>
+        </div>
+      </div>
+      <div id="upcoming-grid" class="movie-grid"></div>
+    </section>
+
+    <!-- Theatres & Interactive Map -->
+    <section id="theatres" style="margin-bottom:2rem;">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Theatres &amp; Interactive Location Map</h2>
+          <p class="section-subtitle" id="map-subtitle">Explore Cineverse 3D auditoriums across India with Google Maps directions</p>
+        </div>
+      </div>
+      <div id="theatre-map" class="glass-card" style="height:360px;padding:0;overflow:hidden;margin-bottom:1.25rem;"></div>
+      <div id="theatres-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.25rem;"></div>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/home.js"></script>
+</body>
+</html>
