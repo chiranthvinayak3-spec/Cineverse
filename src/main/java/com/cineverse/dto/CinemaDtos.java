@@ -62,6 +62,7 @@ public final class CinemaDtos {
             int rowIndex,
             int seatNumber,
             String seatCode,
+            String seatSerial,
             SeatCategory category,
             BigDecimal price,
             double posX,

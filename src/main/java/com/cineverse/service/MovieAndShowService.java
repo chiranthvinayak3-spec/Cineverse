@@ -154,6 +154,7 @@ public class MovieAndShowService {
                     seat.getRowIndex(),
                     seat.getSeatNumber(),
                     seat.getSeatCode(),
+                    seat.getSeatSerial(),
                     seat.getCategory(),
                     effectivePrice,
                     seat.getPosX(),

@@ -142,8 +142,8 @@ function handleSeatHover(seat, clientX, clientY) {
   };
   tip.innerHTML = `
     <div style="font-weight:700;color:#fff;">Seat ${seat.seatCode} (${seat.category})</div>
-    <div style="color:#94a3b8;">Row ${seat.rowLabel} • ₹${seat.price}</div>
-    <div style="color:#93c5fd;font-size:0.76rem;margin-top:2px;">${statusLabels[seat.status] || seat.status}</div>
+    <div style="color:#94a3b8;">Row ${seat.rowLabel} • Serial: ${seat.seatSerial || seat.id} • ₹${seat.price}</div>
+    <div style="color:#4ade80;font-size:0.76rem;margin-top:2px;">${statusLabels[seat.status] || seat.status}</div>
   `;
   tip.style.left = `${clientX + 14}px`;
   tip.style.top = `${clientY + 14}px`;
@@ -170,8 +170,8 @@ function renderSelectionPanel() {
   }
 
   listEl.innerHTML = selectedSeats.map(s => `
-    <span class="badge" style="margin:0.2rem;border-color:#3b82f6;background:rgba(59,130,246,0.16);color:#fff;">
-      ${s.seatCode} (${s.category}) — ₹${s.price}
+    <span class="badge" style="margin:0.2rem;border-color:#10b981;background:rgba(16,185,129,0.16);color:#fff;">
+      ${s.seatCode} [${s.seatSerial || s.id}] (${s.category}) — ₹${s.price}
     </span>
   `).join('');
 

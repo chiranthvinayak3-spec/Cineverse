@@ -28,6 +28,9 @@ public class Seat {
     @Column(name = "seat_code", nullable = false, length = 15)
     private String seatCode;
 
+    @Column(name = "seat_serial", length = 30)
+    private String seatSerial;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
     private SeatCategory category = SeatCategory.STANDARD;
@@ -62,6 +65,8 @@ public class Seat {
     public void setSeatNumber(Integer seatNumber) { this.seatNumber = seatNumber; }
     public String getSeatCode() { return seatCode; }
     public void setSeatCode(String seatCode) { this.seatCode = seatCode; }
+    public String getSeatSerial() { return seatSerial; }
+    public void setSeatSerial(String seatSerial) { this.seatSerial = seatSerial; }
     public SeatCategory getCategory() { return category; }
     public void setCategory(SeatCategory category) { this.category = category; }
     public BigDecimal getBasePrice() { return basePrice; }

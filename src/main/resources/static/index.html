@@ -15,7 +15,7 @@
       <span>CINEVERSE</span>
     </a>
     <div class="nav-links">
-      <span class="live-pill" style="border-color:rgba(16,185,129,0.55);background:rgba(16,185,129,0.14);color:#4ade80;"><span class="live-dot" style="background:#22c55e;box-shadow:0 0 8px #22c55e;"></span> DOOMSDAY TREND</span>
+      <span class="live-pill" style="border-color:rgba(16,185,129,0.55);background:rgba(16,185,129,0.14);color:#4ade80;"><span class="live-dot" style="background:#22c55e;box-shadow:0 0 8px #22c55e;"></span> <span id="live-clock">LIVE</span></span>
       <a href="#now-showing" class="nav-link active">Now Showing</a>
       <a href="#trending" class="nav-link">Trending</a>
       <a href="#upcoming" class="nav-link">Upcoming</a>
@@ -40,14 +40,16 @@
 
   <section id="hero-section" class="hero">
     <div id="hero-video-wrap" class="hero-video-wrap"></div>
+    <button id="hero-prev-arrow" class="hero-arrow hero-arrow-left" aria-label="Previous Movie" title="Previous Movie">&#10094;</button>
+    <button id="hero-next-arrow" class="hero-arrow hero-arrow-right" aria-label="Next Movie" title="Next Movie">&#10095;</button>
     <div class="hero-content">
-      <div class="hero-tag" id="hero-tag">FEATURED IN 3D AUDITORIUM</div>
+      <div class="hero-tag" id="hero-tag">FEATURED IN 3D AUDITORIUM • <span id="hero-counter">1 / 17</span></div>
       <h1 class="hero-title" id="hero-title">Loading Cinema Universe...</h1>
       <div class="hero-meta" id="hero-meta"></div>
       <p class="hero-desc" id="hero-desc">Beyond Booking. Experience Every Seat.</p>
       <div style="display:flex;gap:0.8rem;flex-wrap:wrap;align-items:center;">
         <a id="hero-book-btn" href="#now-showing" class="btn btn-primary">Book Tickets</a>
-        <button id="hero-next-btn" class="btn btn-outline">Next Featured</button>
+        <button id="hero-next-btn" class="btn btn-outline">Next Movie ›</button>
         <button id="hero-mute-btn" class="btn btn-outline btn-sm" style="display:none;">🔇 Unmute Trailer</button>
         <button id="hero-toggle-vid-btn" class="btn btn-outline btn-sm" style="display:none;">⏸ Pause Trailer</button>
       </div>

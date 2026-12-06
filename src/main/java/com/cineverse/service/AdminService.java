@@ -205,6 +205,8 @@ public class AdminService {
                 seat.setRowIndex(r);
                 seat.setSeatNumber(c);
                 seat.setSeatCode(rowLabel + c);
+                int serialNum = (r * cols) + c;
+                seat.setSeatSerial(String.format("SCR%d-%03d", screen.getId(), serialNum));
                 seat.setCategory(category);
                 seat.setBasePrice(price);
                 seat.setPosX(Math.round(posX * 100.0) / 100.0);

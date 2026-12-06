@@ -23,6 +23,7 @@ public class DataInitializer implements CommandLineRunner {
     private final TheatreRepository theatreRepository;
     private final ScreenRepository screenRepository;
     private final ShowRepository showRepository;
+    private final ReviewRepository reviewRepository;
     private final AdminService adminService;
     private final IndianMovieSyncService indianMovieSyncService;
     private final PasswordEncoder passwordEncoder;
@@ -41,6 +42,7 @@ public class DataInitializer implements CommandLineRunner {
                            TheatreRepository theatreRepository,
                            ScreenRepository screenRepository,
                            ShowRepository showRepository,
+                           ReviewRepository reviewRepository,
                            AdminService adminService,
                            IndianMovieSyncService indianMovieSyncService,
                            PasswordEncoder passwordEncoder) {
@@ -49,6 +51,7 @@ public class DataInitializer implements CommandLineRunner {
         this.theatreRepository = theatreRepository;
         this.screenRepository = screenRepository;
         this.showRepository = showRepository;
+        this.reviewRepository = reviewRepository;
         this.adminService = adminService;
         this.indianMovieSyncService = indianMovieSyncService;
         this.passwordEncoder = passwordEncoder;
@@ -263,7 +266,13 @@ public class DataInitializer implements CommandLineRunner {
         // Optionally sync live Indian movies from TMDB if TMDB_API_KEY is configured
         indianMovieSyncService.syncLatestIndianMovies();
 
-        // 10 Real Theatres Across India & the World with exact GPS coordinates
+        // 13 Real Theatres Across Mysore, India & the World with exact GPS coordinates & real capacities
+        Theatre mys1 = createTheatre("PVR Garuda Mall", "Mysuru, India",
+                "Garuda Mall, Albert Victor Rd, Agrahara, Mysuru, Karnataka", 12.3052, 76.6552);
+        Theatre mys2 = createTheatre("INOX Mall of Mysore", "Mysuru, India",
+                "Mall of Mysore, Indira Nagar, Nazarbad, Mysuru, Karnataka", 12.2979, 76.6645);
+        Theatre mys3 = createTheatre("DRC Cinemas BM Habitat", "Mysuru, India",
+                "BM Habitat Mall, Gokulam Main Rd, Jayalakshmipuram, Mysuru", 12.3235, 76.6258);
         Theatre blr = createTheatre("PVR IMAX Orion Mall", "Bengaluru, India",
                 "Orion Mall, Brigade Gateway, Rajajinagar, Bengaluru, India", 13.0110, 77.5549);
         Theatre mum = createTheatre("Maison INOX Jio World Drive", "Mumbai, India",
@@ -286,34 +295,63 @@ public class DataInitializer implements CommandLineRunner {
                 "1-19-1 Kabukicho, Shinjuku-ku, Tokyo 160-0021, Japan", 35.6956, 139.7020);
 
         List<Screen> screens = List.of(
-                createScreen(blr, "IMAX 3D Laser - Audi 1", 8, 12, 16.0, 5.5, 1.3, 0.9, BigDecimal.valueOf(520), BigDecimal.valueOf(360), BigDecimal.valueOf(260), BigDecimal.valueOf(190)),
-                createScreen(mum, "Luxe Gold 3D - Audi 1", 8, 12, 15.0, 5.5, 1.3, 0.9, BigDecimal.valueOf(550), BigDecimal.valueOf(390), BigDecimal.valueOf(280), BigDecimal.valueOf(210)),
-                createScreen(del, "Director's Cut 3D - Audi 1", 7, 10, 14.0, 5.0, 1.25, 0.85, BigDecimal.valueOf(500), BigDecimal.valueOf(350), BigDecimal.valueOf(250), BigDecimal.valueOf(180)),
-                createScreen(hyd, "Dolby Atmos Laser - Audi 1", 8, 12, 16.0, 5.5, 1.3, 0.9, BigDecimal.valueOf(450), BigDecimal.valueOf(320), BigDecimal.valueOf(230), BigDecimal.valueOf(160)),
-                createScreen(chn, "RTHX 3D - Audi 1", 7, 10, 13.5, 5.0, 1.25, 0.85, BigDecimal.valueOf(400), BigDecimal.valueOf(290), BigDecimal.valueOf(210), BigDecimal.valueOf(150)),
-                createScreen(nyc, "IMAX GT Laser - Screen 1", 9, 14, 18.0, 6.0, 1.35, 0.9, BigDecimal.valueOf(650), BigDecimal.valueOf(480), BigDecimal.valueOf(350), BigDecimal.valueOf(260)),
-                createScreen(lax, "Chinese IMAX - Screen 1", 8, 12, 16.5, 5.5, 1.3, 0.9, BigDecimal.valueOf(620), BigDecimal.valueOf(450), BigDecimal.valueOf(320), BigDecimal.valueOf(240)),
-                createScreen(lon, "BFI IMAX - Screen 1", 8, 12, 17.0, 5.8, 1.3, 0.9, BigDecimal.valueOf(600), BigDecimal.valueOf(440), BigDecimal.valueOf(310), BigDecimal.valueOf(230)),
-                createScreen(dxb, "VOX MAX 3D - Screen 1", 8, 12, 15.5, 5.5, 1.3, 0.9, BigDecimal.valueOf(580), BigDecimal.valueOf(420), BigDecimal.valueOf(300), BigDecimal.valueOf(220)),
-                createScreen(tyo, "TOHO IMAX 3D - Screen 1", 8, 12, 15.0, 5.5, 1.3, 0.9, BigDecimal.valueOf(540), BigDecimal.valueOf(390), BigDecimal.valueOf(280), BigDecimal.valueOf(200))
+                createScreen(mys1, "PVR Laser 3D - Audi 1 (216 Seats)", 12, 18, 16.0, 5.5, 1.25, 0.85, BigDecimal.valueOf(480), BigDecimal.valueOf(340), BigDecimal.valueOf(240), BigDecimal.valueOf(170)),
+                createScreen(mys2, "INOX Insignia - Audi 2 (160 Seats)", 10, 16, 14.5, 5.2, 1.25, 0.85, BigDecimal.valueOf(450), BigDecimal.valueOf(320), BigDecimal.valueOf(230), BigDecimal.valueOf(160)),
+                createScreen(mys3, "DRC Atmos - Screen 1 (176 Seats)", 11, 16, 15.0, 5.4, 1.25, 0.85, BigDecimal.valueOf(420), BigDecimal.valueOf(300), BigDecimal.valueOf(210), BigDecimal.valueOf(150)),
+                createScreen(blr, "IMAX 3D Laser - Audi 1 (216 Seats)", 12, 18, 16.5, 5.5, 1.3, 0.88, BigDecimal.valueOf(550), BigDecimal.valueOf(380), BigDecimal.valueOf(270), BigDecimal.valueOf(190)),
+                createScreen(mum, "Luxe Gold 3D - Audi 1 (160 Seats)", 10, 16, 15.0, 5.5, 1.3, 0.88, BigDecimal.valueOf(580), BigDecimal.valueOf(410), BigDecimal.valueOf(290), BigDecimal.valueOf(210)),
+                createScreen(del, "Director's Cut 3D - Audi 1 (140 Seats)", 10, 14, 14.0, 5.0, 1.25, 0.85, BigDecimal.valueOf(520), BigDecimal.valueOf(360), BigDecimal.valueOf(260), BigDecimal.valueOf(180)),
+                createScreen(hyd, "Dolby Atmos Laser - Audi 1 (216 Seats)", 12, 18, 16.0, 5.5, 1.3, 0.88, BigDecimal.valueOf(460), BigDecimal.valueOf(330), BigDecimal.valueOf(240), BigDecimal.valueOf(170)),
+                createScreen(chn, "RTHX 3D - Audi 1 (160 Seats)", 10, 16, 14.0, 5.2, 1.25, 0.85, BigDecimal.valueOf(420), BigDecimal.valueOf(300), BigDecimal.valueOf(210), BigDecimal.valueOf(150)),
+                createScreen(nyc, "IMAX GT Laser - Screen 1 (216 Seats)", 12, 18, 18.0, 6.0, 1.35, 0.9, BigDecimal.valueOf(680), BigDecimal.valueOf(490), BigDecimal.valueOf(360), BigDecimal.valueOf(260)),
+                createScreen(lax, "Chinese IMAX - Screen 1 (192 Seats)", 12, 16, 16.5, 5.5, 1.3, 0.88, BigDecimal.valueOf(640), BigDecimal.valueOf(460), BigDecimal.valueOf(330), BigDecimal.valueOf(240)),
+                createScreen(lon, "BFI IMAX - Screen 1 (216 Seats)", 12, 18, 17.0, 5.8, 1.3, 0.88, BigDecimal.valueOf(620), BigDecimal.valueOf(450), BigDecimal.valueOf(320), BigDecimal.valueOf(230)),
+                createScreen(dxb, "VOX MAX 3D - Screen 1 (160 Seats)", 10, 16, 15.5, 5.5, 1.3, 0.88, BigDecimal.valueOf(590), BigDecimal.valueOf(430), BigDecimal.valueOf(310), BigDecimal.valueOf(220)),
+                createScreen(tyo, "TOHO IMAX 3D - Screen 1 (160 Seats)", 10, 16, 15.0, 5.5, 1.3, 0.88, BigDecimal.valueOf(560), BigDecimal.valueOf(400), BigDecimal.valueOf(290), BigDecimal.valueOf(200))
         );
 
         LocalDate today = LocalDate.now();
         LocalDate tomorrow = today.plusDays(1);
         LocalDate dayAfter = today.plusDays(2);
 
-        // Schedule rich showtimes for all 14 NOW_SHOWING movies across global & Indian theatres
+        // Schedule full daily timings (09:45, 13:15, 16:45, 20:15, 22:45) across Mysore, India & Global theatres
         for (int i = 0; i < 14; i++) {
             Movie m = movies.get(i);
             Screen s1 = screens.get(i % screens.size());
-            Screen s2 = screens.get((i + 2) % screens.size());
-            Screen s3 = screens.get((i + 5) % screens.size());
+            Screen s2 = screens.get((i + 3) % screens.size());
+            Screen s3 = screens.get((i + 6) % screens.size());
+            Screen mysScreen = screens.get(i % 3); // Ensure Mysore always has live shows too!
 
-            createShow(m, s1, today, LocalTime.of(10 + (i % 3) * 3, 15), BigDecimal.ONE);
-            createShow(m, s1, today, LocalTime.of(18 + (i % 2) * 2, 30), BigDecimal.valueOf(1.15));
-            createShow(m, s2, today, LocalTime.of(14, 45), BigDecimal.ONE);
-            createShow(m, s3, tomorrow, LocalTime.of(16, 0), BigDecimal.valueOf(1.10));
-            createShow(m, s1, dayAfter, LocalTime.of(19, 15), BigDecimal.ONE);
+            createShow(m, s1, today, LocalTime.of(9, 45), BigDecimal.ONE);
+            createShow(m, s1, today, LocalTime.of(16, 45), BigDecimal.valueOf(1.10));
+            createShow(m, s1, today, LocalTime.of(20, 15), BigDecimal.valueOf(1.20));
+            createShow(m, s2, today, LocalTime.of(13, 15), BigDecimal.ONE);
+            createShow(m, s2, today, LocalTime.of(22, 45), BigDecimal.valueOf(1.15));
+            createShow(m, mysScreen, today, LocalTime.of(18, 30), BigDecimal.ONE);
+            createShow(m, mysScreen, tomorrow, LocalTime.of(14, 15), BigDecimal.ONE);
+            createShow(m, s3, tomorrow, LocalTime.of(17, 0), BigDecimal.valueOf(1.10));
+            createShow(m, s1, dayAfter, LocalTime.of(19, 30), BigDecimal.ONE);
+        }
+
+        // Seed realistic Audience Reviews for all movies
+        String[] authors = {"Aarav Sharma", "Diya Nair", "Karthik Gowda", "Sneha Reddy", "Rohan Kulkarni", "Meera Iyer"};
+        String[] comments = {
+                "Mind-blowing visuals and thunderous sound in IMAX 3D! Worth every rupee.",
+                "Incredible pacing, goosebump-inducing background score, and phenomenal performances.",
+                "Watched it in the center row using the 3D seat preview — crystal clear perspective!",
+                "A true theatrical spectacle. The crowd energy was electric from start to finish."
+        };
+        for (int i = 0; i < movies.size(); i++) {
+            Movie m = movies.get(i);
+            for (int j = 0; j < 2; j++) {
+                Review rev = new Review();
+                rev.setMovie(m);
+                rev.setAuthorName(authors[(i + j) % authors.length]);
+                rev.setRating(BigDecimal.valueOf(8.5 + ((i + j) % 10) * 0.1));
+                rev.setComment(comments[(i + j) % comments.length]);
+                rev.setVerifiedAudience(true);
+                reviewRepository.save(rev);
+            }
         }
     }
 

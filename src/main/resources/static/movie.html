@@ -65,6 +65,29 @@
       </div>
       <div id="shows-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:1rem;"></div>
     </section>
+
+    <!-- Audience Ratings & Reviews -->
+    <section id="reviews-section" class="glass-card" style="margin-top:2rem;">
+      <div class="section-header" style="margin-bottom:1rem;">
+        <div>
+          <h2 class="section-title" style="font-size:1.35rem;">Audience Ratings &amp; Reviews</h2>
+          <p class="section-subtitle" id="reviews-summary">Loading verified audience reviews...</p>
+        </div>
+      </div>
+      <form id="review-form" style="display:grid;grid-template-columns:130px 1fr auto;gap:0.6rem;margin-bottom:1.25rem;align-items:center;">
+        <select id="review-rating" class="select">
+          <option value="10.0">10 / 10 ★</option>
+          <option value="9.0" selected>9 / 10 ★</option>
+          <option value="8.0">8 / 10 ★</option>
+          <option value="7.0">7 / 10 ★</option>
+          <option value="6.0">6 / 10 ★</option>
+          <option value="5.0">5 / 10 ★</option>
+        </select>
+        <input id="review-comment" class="input" placeholder="Share your experience (sign in required to post)..." required minlength="4" />
+        <button type="submit" class="btn btn-primary btn-sm">Post Review</button>
+      </form>
+      <div id="reviews-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:0.9rem;"></div>
+    </section>
   </main>
 
   <div id="trailer-modal" class="modal-backdrop">

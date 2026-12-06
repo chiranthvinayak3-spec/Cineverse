@@ -50,12 +50,20 @@ document.addEventListener('DOMContentLoaded', async () => {
     Promise.all([applyFilters(), loadTheatres()]);
   });
 
-  document.getElementById('hero-next-btn').addEventListener('click', () => {
-    if (featuredMovies.length > 0) {
-      heroIdx = (heroIdx + 1) % featuredMovies.length;
-      renderHero(featuredMovies[heroIdx]);
-    }
-  });
+  document.getElementById('hero-next-btn').addEventListener('click', nextHeroMovie);
+  document.getElementById('hero-next-arrow').addEventListener('click', nextHeroMovie);
+  document.getElementById('hero-prev-arrow').addEventListener('click', prevHeroMovie);
+
+  // Live real-time clock in navbar
+  const clockEl = document.getElementById('live-clock');
+  if (clockEl) {
+    const tick = () => {
+      const now = new Date();
+      clockEl.textContent = 'LIVE • ' + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    };
+    tick();
+    setInterval(tick, 1000);
+  }
 
   document.getElementById('launch-3d-demo-btn').addEventListener('click', launchDemoAuditorium);
 
@@ -103,8 +111,7 @@ async function applyFilters() {
   try {
     const filtered = await CineverseAPI.request(`/api/movies?${params.toString()}`);
     if (featuredMovies.length === 0) {
-      featuredMovies = filtered.filter(m => m.featured);
-      if (featuredMovies.length === 0) featuredMovies = filtered.slice(0, 3);
+      featuredMovies = filtered.length > 0 ? filtered : [];
       if (featuredMovies.length > 0) renderHero(featuredMovies[0]);
     }
     renderMovieGrid('now-showing-grid', filtered.filter(m => m.status === 'NOW_SHOWING'));
@@ -119,11 +126,29 @@ let heroTrailerTimer = null;
 let heroTrailerMuted = true;
 let heroTrailerPaused = false;
 
+function nextHeroMovie() {
+  if (featuredMovies.length > 0) {
+    heroIdx = (heroIdx + 1) % featuredMovies.length;
+    renderHero(featuredMovies[heroIdx]);
+  }
+}
+
+function prevHeroMovie() {
+  if (featuredMovies.length > 0) {
+    heroIdx = (heroIdx - 1 + featuredMovies.length) % featuredMovies.length;
+    renderHero(featuredMovies[heroIdx]);
+  }
+}
+
 function renderHero(movie) {
   const hero = document.getElementById('hero-section');
   const videoWrap = document.getElementById('hero-video-wrap');
   const muteBtn = document.getElementById('hero-mute-btn');
   const toggleBtn = document.getElementById('hero-toggle-vid-btn');
+  const counterEl = document.getElementById('hero-counter');
+  if (counterEl && featuredMovies.length > 0) {
+    counterEl.textContent = `${heroIdx + 1} / ${featuredMovies.length}`;
+  }
 
   hero.style.backgroundImage = `url('${movie.backdropUrl || movie.posterUrl}')`;
   document.getElementById('hero-title').textContent = movie.title;

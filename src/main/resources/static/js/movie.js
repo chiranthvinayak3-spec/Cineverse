@@ -23,7 +23,29 @@ const WIKI_PORTRAITS = {
   'Deepika Padukone': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Deepika_Padukone_2025_%281%29.png/330px-Deepika_Padukone_2025_%281%29.png',
   'Matt Damon': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/MattDamon-byPhilipRomano2.jpg/330px-MattDamon-byPhilipRomano2.jpg',
   'Anne Hathaway': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/AnneHathaway-byPhilipRomano-Crop.jpg/330px-AnneHathaway-byPhilipRomano-Crop.jpg',
-  'Denis Villeneuve': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/DVilleneuveRFH121024_%2812_of_23%29_%2854061976489%29_%28cropped%29.jpg/330px-DVilleneuveRFH121024_%2812_of_23%29_%2854061976489%29_%28cropped%29.jpg'
+  'Denis Villeneuve': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/DVilleneuveRFH121024_%2812_of_23%29_%2854061976489%29_%28cropped%29.jpg/330px-DVilleneuveRFH121024_%2812_of_23%29_%2854061976489%29_%28cropped%29.jpg',
+  'Prabhas': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Prabhas_at_Saaho_Pre_release_event_%28cropped%29.jpg/330px-Prabhas_at_Saaho_Pre_release_event_%28cropped%29.jpg',
+  'Ram Charan': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Ram_Charan_at_Game_Changer_trailer_launch.jpg/330px-Ram_Charan_at_Game_Changer_trailer_launch.jpg',
+  'Sanjay Dutt': 'https://upload.wikimedia.org/wikipedia/commons/1/13/Sanjay_Dutt_at_Mumbai_Airport%2C_2018_%28cropped%29.jpg',
+  'Varun Dhawan': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Varun_Dhawan_at_Mehboob_Studios_in_2025_%28cropped%29.jpg/330px-Varun_Dhawan_at_Mehboob_Studios_in_2025_%28cropped%29.jpg',
+  'Tom Holland': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/TomHolland-byPhilipRomano.jpg/330px-TomHolland-byPhilipRomano.jpg',
+  'Siddharth Anand': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Sid_Anand_on_set.jpg/330px-Sid_Anand_on_set.jpg',
+  'Christopher Nolan': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Christopher_Nolan_August_2026.jpg/330px-Christopher_Nolan_August_2026.jpg',
+  'Timothée Chalamet': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Timoth%C3%A9e_Chalamet-63482_%28cropped%29.jpg/330px-Timoth%C3%A9e_Chalamet-63482_%28cropped%29.jpg',
+  'Mohanlal': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Kerala_School_Kalolsavam_2026_day_5_Mohanlal_%28277%29_%28cropped%29.jpg/330px-Kerala_School_Kalolsavam_2026_day_5_Mohanlal_%28277%29_%28cropped%29.jpg',
+  'Prithviraj Sukumaran': 'https://upload.wikimedia.org/wikipedia/commons/4/48/Prithviraj_at_Aiyyaa_event.jpg',
+  'Rajinikanth': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Rajinikanth_at_Inauguration_of_MGR_Statue_%28cropped%29.jpg/330px-Rajinikanth_at_Inauguration_of_MGR_Statue_%28cropped%29.jpg',
+  'Mahesh Babu': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Mahesh_Babu_in_Spyder_%28cropped%29.jpg/330px-Mahesh_Babu_in_Spyder_%28cropped%29.jpg',
+  'Priyanka Chopra': 'https://upload.wikimedia.org/wikipedia/commons/4/45/Priyanka_Chopra_at_Bulgary_launch%2C_2024_%28cropped%29.jpg',
+  'Rishab Shetty': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Rishab_Shetty.jpg/330px-Rishab_Shetty.jpg',
+  'Rukmini Vasanth': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Rukmini_Vasanth1.jpg/330px-Rukmini_Vasanth1.jpg',
+  'Anirudh Ravichander': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Anirudh_Ravichander_at_Audi_Ritz_Style_Awards_2017_%28cropped%29.jpg/330px-Anirudh_Ravichander_at_Audi_Ritz_Style_Awards_2017_%28cropped%29.jpg',
+  'A. R. Rahman': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/AR_Rahman_at_Premier_Futsal_Press_Meet_%28cropped%29.jpg/330px-AR_Rahman_at_Premier_Futsal_Press_Meet_%28cropped%29.jpg',
+  'Hans Zimmer': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/Hans-Zimmer-profile.jpg/330px-Hans-Zimmer-profile.jpg',
+  'S. S. Rajamouli': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/SS_Rajamouli%2C_2021.jpg/330px-SS_Rajamouli%2C_2021.jpg',
+  'Anupama Parameswaran': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/AnupamaParameswaran_%28cropped%29.jpg/330px-AnupamaParameswaran_%28cropped%29.jpg',
+  'Jason Momoa': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Jason_Momoa_%2843055621224%29_%28cropped%29.jpg/330px-Jason_Momoa_%2843055621224%29_%28cropped%29.jpg',
+  'Florence Pugh': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/Florence_Pugh_2026.jpg/330px-Florence_Pugh_2026.jpg'
 };
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -55,9 +77,32 @@ document.addEventListener('DOMContentLoaded', async () => {
       ? theatres.filter(t => showTheatreIds.has(t.id))
       : theatres;
     renderMovieMap(movieTheatres);
+    await loadReviews(id);
   } catch (err) {
     CineverseAPI.toast(err.message, 'error');
   }
+
+  document.getElementById('review-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!CineverseAPI.currentUser) {
+      CineverseAPI.toast('Please sign in to post an audience review.', 'info');
+      return;
+    }
+    try {
+      await CineverseAPI.request(`/api/movies/${id}/reviews`, {
+        method: 'POST',
+        body: JSON.stringify({
+          rating: Number(document.getElementById('review-rating').value),
+          comment: document.getElementById('review-comment').value
+        })
+      });
+      document.getElementById('review-comment').value = '';
+      CineverseAPI.toast('Review posted!', 'success');
+      await loadReviews(id);
+    } catch (err) {
+      CineverseAPI.toast(err.message, 'error');
+    }
+  });
 
   document.getElementById('theatre-filter').addEventListener('change', filterShows);
   document.getElementById('date-filter').addEventListener('change', filterShows);
@@ -225,6 +270,30 @@ function initMovieLeafletMap(theatres) {
       .bindPopup(`<strong>${CineverseAPI.escapeHtml(t.name)}</strong><br/>${CineverseAPI.escapeHtml(t.city)}<br/><a href="${dirUrl}" target="_blank">Directions (Google Maps) ↗</a>`);
   });
   if (bounds.length > 1) map.fitBounds(bounds, { padding: [30, 30] });
+}
+
+async function loadReviews(movieId) {
+  try {
+    const reviews = await CineverseAPI.request(`/api/movies/${movieId}/reviews`);
+    const summaryEl = document.getElementById('reviews-summary');
+    const listEl = document.getElementById('reviews-list');
+    if (!reviews.length) {
+      summaryEl.textContent = 'No audience reviews yet. Be the first to review!';
+      listEl.innerHTML = '';
+      return;
+    }
+    const avg = (reviews.reduce((a, r) => a + Number(r.rating), 0) / reviews.length).toFixed(1);
+    summaryEl.textContent = `Average Audience Score: ★ ${avg} / 10 (${reviews.length} verified reviews)`;
+    listEl.innerHTML = reviews.map(r => `
+      <div style="padding:0.9rem;border-radius:12px;background:var(--bg-glass);border:1px solid var(--border-glass);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem;">
+          <strong>${CineverseAPI.escapeHtml(r.authorName)}</strong>
+          <span class="badge badge-spacious">★ ${r.rating}</span>
+        </div>
+        <p style="font-size:0.86rem;color:var(--text-secondary);">${CineverseAPI.escapeHtml(r.comment)}</p>
+      </div>
+    `).join('');
+  } catch {}
 }
 
 function populateShowFilters(shows) {
