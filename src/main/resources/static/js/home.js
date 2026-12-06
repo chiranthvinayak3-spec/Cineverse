@@ -115,8 +115,16 @@ async function applyFilters() {
   }
 }
 
+let heroTrailerTimer = null;
+let heroTrailerMuted = true;
+let heroTrailerPaused = false;
+
 function renderHero(movie) {
   const hero = document.getElementById('hero-section');
+  const videoWrap = document.getElementById('hero-video-wrap');
+  const muteBtn = document.getElementById('hero-mute-btn');
+  const toggleBtn = document.getElementById('hero-toggle-vid-btn');
+
   hero.style.backgroundImage = `url('${movie.backdropUrl || movie.posterUrl}')`;
   document.getElementById('hero-title').textContent = movie.title;
   document.getElementById('hero-desc').textContent = movie.description;
@@ -130,7 +138,62 @@ function renderHero(movie) {
   const btn = document.getElementById('hero-book-btn');
   btn.href = `/movie.html?id=${movie.id}`;
   btn.textContent = movie.status === 'UPCOMING' ? 'View Details' : 'Book Tickets';
+
+  // Reset trailer state and start playing movie trailer after 3.5 seconds
+  if (heroTrailerTimer) clearTimeout(heroTrailerTimer);
+  videoWrap.classList.remove('playing');
+  videoWrap.innerHTML = '';
+  heroTrailerMuted = true;
+  heroTrailerPaused = false;
+  muteBtn.style.display = 'none';
+  toggleBtn.style.display = 'none';
+
+  const vidMatch = movie.trailerUrl ? movie.trailerUrl.match(/\/embed\/([a-zA-Z0-9_-]{11})/) : null;
+  if (vidMatch) {
+    const vidId = vidMatch[1];
+    heroTrailerTimer = setTimeout(() => {
+      videoWrap.innerHTML = `<iframe id="hero-yt-iframe" src="https://www.youtube.com/embed/${vidId}?autoplay=1&mute=1&controls=0&loop=1&playlist=${vidId}&modestbranding=1&rel=0&enablejsapi=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+      videoWrap.classList.add('playing');
+      muteBtn.style.display = 'inline-flex';
+      muteBtn.textContent = '🔇 Unmute Trailer';
+      toggleBtn.style.display = 'inline-flex';
+      toggleBtn.textContent = '⏸ Pause Trailer';
+    }, 3500);
+  }
 }
+
+document.addEventListener('DOMContentLoaded', () => {
+  const muteBtn = document.getElementById('hero-mute-btn');
+  const toggleBtn = document.getElementById('hero-toggle-vid-btn');
+  if (muteBtn) {
+    muteBtn.addEventListener('click', () => {
+      const iframe = document.getElementById('hero-yt-iframe');
+      if (!iframe || !iframe.contentWindow) return;
+      heroTrailerMuted = !heroTrailerMuted;
+      iframe.contentWindow.postMessage(JSON.stringify({
+        event: 'command',
+        func: heroTrailerMuted ? 'mute' : 'unMute',
+        args: []
+      }), '*');
+      muteBtn.textContent = heroTrailerMuted ? '🔇 Unmute Trailer' : '🔊 Mute Trailer';
+    });
+  }
+  if (toggleBtn) {
+    toggleBtn.addEventListener('click', () => {
+      const iframe = document.getElementById('hero-yt-iframe');
+      const videoWrap = document.getElementById('hero-video-wrap');
+      if (!iframe || !iframe.contentWindow) return;
+      heroTrailerPaused = !heroTrailerPaused;
+      iframe.contentWindow.postMessage(JSON.stringify({
+        event: 'command',
+        func: heroTrailerPaused ? 'pauseVideo' : 'playVideo',
+        args: []
+      }), '*');
+      videoWrap.classList.toggle('playing', !heroTrailerPaused);
+      toggleBtn.textContent = heroTrailerPaused ? '▶ Resume Trailer' : '⏸ Pause Trailer';
+    });
+  }
+});
 
 function renderMovieGrid(containerId, movies) {
   const grid = document.getElementById(containerId);

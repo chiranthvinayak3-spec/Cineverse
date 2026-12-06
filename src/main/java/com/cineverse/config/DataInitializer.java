@@ -87,7 +87,7 @@ public class DataInitializer implements CommandLineRunner {
             return;
         }
 
-        // 16 Latest 2026/2027 Indian Regional & Global Cinema Releases with full Cast & Crew
+        // 17 Latest 2026/2027 Indian Regional & Global Cinema Releases with real posters & real movie screenshots
         List<Movie> movies = movieRepository.saveAll(List.of(
                 createMovie("Ramayana: Part 1",
                         "Nitesh Tiwari's epic mythological spectacle based on the Valmiki Ramayana, featuring music by A.R. Rahman and Hans Zimmer.",
@@ -95,7 +95,7 @@ public class DataInitializer implements CommandLineRunner {
                         "Nitesh Tiwari", 185, "Mythology / Epic", "Hindi", "UA", 9.4,
                         LocalDate.of(2026, 11, 5),
                         "https://upload.wikimedia.org/wikipedia/en/4/48/Ramayana_Part_1_%28poster%29.jpg",
-                        "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1400&q=80",
+                        "https://i.ytimg.com/vi/cfxAU5d8zMs/hqdefault.jpg",
                         "https://www.youtube.com/embed/cfxAU5d8zMs",
                         MovieStatus.NOW_SHOWING, true, true),
 
@@ -105,7 +105,7 @@ public class DataInitializer implements CommandLineRunner {
                         "Aditya Dhar", 168, "Action / Spy Thriller", "Hindi", "UA", 9.1,
                         LocalDate.of(2026, 3, 19),
                         "https://upload.wikimedia.org/wikipedia/en/c/c8/Dhurandhar-_The_Revenge_poster.jpg",
-                        "https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=1400&q=80",
+                        "https://i.ytimg.com/vi/NHk7scrb_9I/maxresdefault.jpg",
                         "https://www.youtube.com/embed/NHk7scrb_9I",
                         MovieStatus.NOW_SHOWING, true, true),
 
@@ -115,7 +115,7 @@ public class DataInitializer implements CommandLineRunner {
                         "Anthony Russo, Joe Russo", 174, "Sci-Fi / Action", "English", "UA", 9.2,
                         LocalDate.of(2026, 12, 4),
                         "https://upload.wikimedia.org/wikipedia/en/e/ee/Avengers_Doomsday_poster.jpg",
-                        "https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1400&q=80",
+                        "https://i.ytimg.com/vi/Wb8Tq_HD4E8/maxresdefault.jpg",
                         "https://www.youtube.com/embed/Wb8Tq_HD4E8",
                         MovieStatus.NOW_SHOWING, true, true),
 
@@ -125,7 +125,7 @@ public class DataInitializer implements CommandLineRunner {
                         "Rishab Shetty", 162, "Action / Folklore", "Kannada", "UA", 9.3,
                         LocalDate.of(2026, 10, 2),
                         "https://upload.wikimedia.org/wikipedia/en/6/69/Kantara-_Chapter_1_poster.jpg",
-                        "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1400&q=80",
+                        "https://i.ytimg.com/vi/TMQUFhWm8C0/maxresdefault.jpg",
                         "https://www.youtube.com/embed/TMQUFhWm8C0",
                         MovieStatus.NOW_SHOWING, true, true),
 
@@ -135,7 +135,7 @@ public class DataInitializer implements CommandLineRunner {
                         "Geetu Mohandas", 160, "Crime / Action", "Kannada", "A", 9.0,
                         LocalDate.of(2026, 8, 26),
                         "https://upload.wikimedia.org/wikipedia/en/0/0b/Toxic-_A_Fairy_Tale_for_Grown-Ups_poster.jpg",
-                        "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1400&q=80",
+                        "https://i.ytimg.com/vi/sJwaiRN-rvc/maxresdefault.jpg",
                         "https://www.youtube.com/embed/sJwaiRN-rvc",
                         MovieStatus.NOW_SHOWING, true, false),
 
@@ -145,7 +145,7 @@ public class DataInitializer implements CommandLineRunner {
                         "Prithviraj Sukumaran", 179, "Action / Thriller", "Malayalam", "UA", 8.9,
                         LocalDate.of(2026, 3, 27),
                         "https://upload.wikimedia.org/wikipedia/en/3/35/L2_-_Empuraan_poster.jpg",
-                        "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1400&q=80",
+                        "https://i.ytimg.com/vi/PGqltBCo6cU/maxresdefault.jpg",
                         "https://www.youtube.com/embed/PGqltBCo6cU",
                         MovieStatus.NOW_SHOWING, true, false),
 
@@ -155,7 +155,7 @@ public class DataInitializer implements CommandLineRunner {
                         "Lokesh Kanagaraj", 164, "Action / Thriller", "Tamil", "UA", 9.0,
                         LocalDate.of(2026, 8, 14),
                         "https://upload.wikimedia.org/wikipedia/en/a/a8/Coolie_%282025_film%29_poster.jpg",
-                        "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=1400&q=80",
+                        "https://i.ytimg.com/vi/l8qlUDRSaTU/maxresdefault.jpg",
                         "https://www.youtube.com/embed/l8qlUDRSaTU",
                         MovieStatus.NOW_SHOWING, true, false),
 
@@ -165,7 +165,7 @@ public class DataInitializer implements CommandLineRunner {
                         "Christopher Nolan", 178, "Epic / Adventure", "English", "UA", 9.3,
                         LocalDate.of(2026, 7, 17),
                         "https://upload.wikimedia.org/wikipedia/en/9/90/The_Odyssey_%282026_film%29_poster.jpg",
-                        "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1400&q=80",
+                        "https://i.ytimg.com/vi/f_bKjZeJBBI/maxresdefault.jpg",
                         "https://www.youtube.com/embed/f_bKjZeJBBI",
                         MovieStatus.NOW_SHOWING, true, true),
 
@@ -175,7 +175,7 @@ public class DataInitializer implements CommandLineRunner {
                         "Buchi Babu Sana", 162, "Action / Drama", "Telugu", "UA", 8.9,
                         LocalDate.of(2026, 10, 16),
                         "https://upload.wikimedia.org/wikipedia/en/2/26/Peddi_Poster.jpg",
-                        "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=1400&q=80",
+                        "https://i.ytimg.com/vi/mVrWxTTdnAQ/maxresdefault.jpg",
                         "https://www.youtube.com/embed/mVrWxTTdnAQ",
                         MovieStatus.NOW_SHOWING, true, false),
 
@@ -185,7 +185,7 @@ public class DataInitializer implements CommandLineRunner {
                         "Maruthi", 156, "Horror / Fantasy", "Telugu", "UA", 8.5,
                         LocalDate.of(2026, 1, 9),
                         "https://upload.wikimedia.org/wikipedia/en/9/9e/The_RajaSaab_poster.jpg",
-                        "https://images.unsplash.com/photo-1514306191717-452ec28c7814?auto=format&fit=crop&w=1400&q=80",
+                        "https://i.ytimg.com/vi/wT4HcYAeV5U/maxresdefault.jpg",
                         "https://www.youtube.com/embed/wT4HcYAeV5U",
                         MovieStatus.NOW_SHOWING, false, false),
 
@@ -195,7 +195,7 @@ public class DataInitializer implements CommandLineRunner {
                         "Anurag Singh", 165, "War / Action", "Hindi", "UA", 8.8,
                         LocalDate.of(2026, 1, 23),
                         "https://upload.wikimedia.org/wikipedia/en/2/26/Border_2_Poster.jpg",
-                        "https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=1400&q=80",
+                        "https://i.ytimg.com/vi/nvmc2ECk8Lo/maxresdefault.jpg",
                         "https://www.youtube.com/embed/nvmc2ECk8Lo",
                         MovieStatus.NOW_SHOWING, true, false),
 
@@ -205,7 +205,7 @@ public class DataInitializer implements CommandLineRunner {
                         "Destin Daniel Cretton", 148, "Action / Sci-Fi", "English", "UA", 8.9,
                         LocalDate.of(2026, 7, 31),
                         "https://upload.wikimedia.org/wikipedia/en/9/9a/Spider-Man_Brand_New_Day_poster.jpg",
-                        "https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?auto=format&fit=crop&w=1400&q=80",
+                        "https://i.ytimg.com/vi/62bIsvRcPv0/maxresdefault.jpg",
                         "https://www.youtube.com/embed/62bIsvRcPv0",
                         MovieStatus.NOW_SHOWING, true, false),
 
@@ -215,7 +215,7 @@ public class DataInitializer implements CommandLineRunner {
                         "Craig Gillespie", 140, "Sci-Fi / Action", "English", "UA", 8.6,
                         LocalDate.of(2026, 6, 26),
                         "https://upload.wikimedia.org/wikipedia/en/5/58/Supergirl_%282026_film%29_poster.jpg",
-                        "https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1400&q=80",
+                        "https://i.ytimg.com/vi/Wb8Tq_HD4E8/maxresdefault.jpg",
                         "https://www.youtube.com/embed/Wb8Tq_HD4E8",
                         MovieStatus.NOW_SHOWING, false, false),
 
@@ -225,7 +225,7 @@ public class DataInitializer implements CommandLineRunner {
                         "Ashwath Marimuthu", 155, "Comedy / Drama", "Tamil", "UA", 8.8,
                         LocalDate.of(2026, 2, 21),
                         "https://upload.wikimedia.org/wikipedia/en/0/0f/Dragon_2025_poster.jpg",
-                        "https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=1400&q=80",
+                        "https://i.ytimg.com/vi/Gca0IGBvzT4/maxresdefault.jpg",
                         "https://www.youtube.com/embed/Gca0IGBvzT4",
                         MovieStatus.NOW_SHOWING, true, false),
 
@@ -235,7 +235,7 @@ public class DataInitializer implements CommandLineRunner {
                         "Denis Villeneuve", 172, "Sci-Fi / Epic", "English", "UA", 9.3,
                         LocalDate.of(2026, 12, 18),
                         "https://upload.wikimedia.org/wikipedia/en/7/7b/Dune_Part_Three_poster.jpg",
-                        "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=1400&q=80",
+                        "https://i.ytimg.com/vi/uJqaGLmZpGo/maxresdefault.jpg",
                         "https://www.youtube.com/embed/uJqaGLmZpGo",
                         MovieStatus.UPCOMING, true, false),
 
@@ -245,7 +245,7 @@ public class DataInitializer implements CommandLineRunner {
                         "Siddharth Anand", 160, "Action / Thriller", "Hindi", "UA", 9.0,
                         LocalDate.of(2026, 12, 24),
                         "https://upload.wikimedia.org/wikipedia/en/f/fd/King_%28Hindi_film%29.jpg",
-                        "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1400&q=80",
+                        "https://i.ytimg.com/vi/Uu2QK9Z9X5E/maxresdefault.jpg",
                         "https://www.youtube.com/embed/Uu2QK9Z9X5E",
                         MovieStatus.UPCOMING, true, false),
 
@@ -255,7 +255,7 @@ public class DataInitializer implements CommandLineRunner {
                         "S. S. Rajamouli", 180, "Action / Adventure", "Telugu", "UA", 9.5,
                         LocalDate.of(2027, 4, 14),
                         "https://upload.wikimedia.org/wikipedia/en/2/20/Varanasi_%282027_film%29_poster.jpg",
-                        "https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=1400&q=80",
+                        "https://i.ytimg.com/vi/jtW9E0cm5WQ/maxresdefault.jpg",
                         "https://www.youtube.com/embed/jtW9E0cm5WQ",
                         MovieStatus.UPCOMING, true, false)
         ));
