@@ -325,24 +325,48 @@ function renderTheatreMap(theatres) {
   if (!withCoords.length) return;
 
   if (publicConfig.googleMapsApiKey) {
-    document.getElementById('map-subtitle').textContent = 'Powered by Google Maps JavaScript API';
+    document.getElementById('map-subtitle').textContent = 'Interactive Theatre Map (Google Maps)';
     loadGoogleMapsAndRender(withCoords);
   } else {
-    document.getElementById('map-subtitle').textContent = 'Interactive Theatre Map (Set GOOGLE_MAPS_API_KEY in .env to switch to Google Maps JS API)';
+    document.getElementById('map-subtitle').textContent = 'Interactive Theatre Map — Click any pin for Google Maps Directions';
     renderLeafletMap(withCoords);
   }
 }
 
 function loadGoogleMapsAndRender(theatres) {
+  let fellBack = false;
+  const fallbackToLeaflet = () => {
+    if (fellBack) return;
+    fellBack = true;
+    document.getElementById('map-subtitle').textContent = 'Interactive Theatre Map — Click any pin for Google Maps Directions';
+    renderLeafletMap(theatres);
+  };
+
+  window.gm_authFailure = fallbackToLeaflet;
+
   if (window.google && window.google.maps) {
-    initGoogleMap(theatres);
+    try {
+      initGoogleMap(theatres);
+    } catch {
+      fallbackToLeaflet();
+    }
     return;
   }
-  window.__initCineverseGMap = () => initGoogleMap(theatres);
+  window.__initCineverseGMap = () => {
+    try {
+      initGoogleMap(theatres);
+      setTimeout(() => {
+        const errEl = document.querySelector('#theatre-map .gm-err-container');
+        if (errEl) fallbackToLeaflet();
+      }, 1200);
+    } catch {
+      fallbackToLeaflet();
+    }
+  };
   const script = document.createElement('script');
   script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(publicConfig.googleMapsApiKey)}&callback=__initCineverseGMap`;
   script.async = true;
-  script.onerror = () => renderLeafletMap(theatres);
+  script.onerror = fallbackToLeaflet;
   document.head.appendChild(script);
 }
 
@@ -385,7 +409,8 @@ function renderLeafletMap(theatres) {
     leafletMap.remove();
     leafletMap = null;
   }
-  leafletMap = L.map(container).setView([theatres[0].latitude, theatres[0].longitude], theatres.length === 1 ? 13 : 5);
+  container.innerHTML = '';
+  leafletMap = L.map(container).setView([theatres[0].latitude, theatres[0].longitude], theatres.length === 1 ? 13 : 3);
   L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
     attribution: '&copy; OpenStreetMap &copy; CARTO',
     maxZoom: 19
@@ -402,6 +427,7 @@ function renderLeafletMap(theatres) {
   if (bounds.length > 1) {
     leafletMap.fitBounds(bounds, { padding: [30, 30] });
   }
+  setTimeout(() => leafletMap && leafletMap.invalidateSize(), 250);
 }
 
 function haversineKm(lat1, lon1, lat2, lon2) {

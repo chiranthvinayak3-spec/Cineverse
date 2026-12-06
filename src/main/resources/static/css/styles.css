@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800;900&family=Rajdhani:wght@500;600;700&display=swap');
+
 :root {
   --bg-primary: #030504;
   --bg-secondary: #070c09;
@@ -60,10 +62,22 @@ html, body {
     linear-gradient(90deg, rgba(16, 185, 129, 0.04) 1px, transparent 1px);
   background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
   color: var(--text-primary);
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  line-height: 1.6;
+  font-family: 'Rajdhani', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 16px;
+  letter-spacing: 0.015em;
+  line-height: 1.55;
   min-height: 100vh;
   overflow-x: hidden;
+}
+
+h1, h2, h3, .brand, .hero-title, .section-title, .movie-title {
+  font-family: 'Orbitron', 'Rajdhani', sans-serif;
+  letter-spacing: 0.04em;
+}
+
+.leaflet-container {
+  background: #040608 !important;
+  font-family: 'Rajdhani', sans-serif !important;
 }
 
 .brand-logo {

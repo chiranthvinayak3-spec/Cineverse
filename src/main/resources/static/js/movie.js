@@ -205,21 +205,40 @@ function renderMovieMap(theatres) {
     document.getElementById('movie-theatre-map').style.display = 'none';
     return;
   }
+
+  let fellBack = false;
+  const fallbackToLeaflet = () => {
+    if (fellBack) return;
+    fellBack = true;
+    sub.textContent = `Interactive Map — Theatres screening ${currentMovie.title} (Click pin for Google Maps Directions)`;
+    initMovieLeafletMap(withCoords);
+  };
+
+  window.gm_authFailure = fallbackToLeaflet;
+
   if (publicConfig.googleMapsApiKey) {
     sub.textContent = `Google Maps — Theatres screening ${currentMovie.title}`;
     if (window.google && window.google.maps) {
-      initMovieGoogleMap(withCoords);
+      try { initMovieGoogleMap(withCoords); } catch { fallbackToLeaflet(); }
     } else {
-      window.__initMovieGMap = () => initMovieGoogleMap(withCoords);
+      window.__initMovieGMap = () => {
+        try {
+          initMovieGoogleMap(withCoords);
+          setTimeout(() => {
+            if (document.querySelector('#movie-theatre-map .gm-err-container')) fallbackToLeaflet();
+          }, 1200);
+        } catch {
+          fallbackToLeaflet();
+        }
+      };
       const s = document.createElement('script');
       s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(publicConfig.googleMapsApiKey)}&callback=__initMovieGMap`;
       s.async = true;
-      s.onerror = () => initMovieLeafletMap(withCoords);
+      s.onerror = fallbackToLeaflet;
       document.head.appendChild(s);
     }
   } else {
-    sub.textContent = `Interactive Map — Theatres screening ${currentMovie.title}`;
-    initMovieLeafletMap(withCoords);
+    fallbackToLeaflet();
   }
 }
 
@@ -256,7 +275,8 @@ function initMovieGoogleMap(theatres) {
 
 function initMovieLeafletMap(theatres) {
   const container = document.getElementById('movie-theatre-map');
-  const map = L.map(container).setView([theatres[0].latitude, theatres[0].longitude], theatres.length === 1 ? 13 : 4);
+  container.innerHTML = '';
+  const map = L.map(container).setView([theatres[0].latitude, theatres[0].longitude], theatres.length === 1 ? 13 : 3);
   L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
     attribution: '&copy; OpenStreetMap &copy; CARTO',
     maxZoom: 19
@@ -270,6 +290,7 @@ function initMovieLeafletMap(theatres) {
       .bindPopup(`<strong>${CineverseAPI.escapeHtml(t.name)}</strong><br/>${CineverseAPI.escapeHtml(t.city)}<br/><a href="${dirUrl}" target="_blank">Directions (Google Maps) ↗</a>`);
   });
   if (bounds.length > 1) map.fitBounds(bounds, { padding: [30, 30] });
+  setTimeout(() => map.invalidateSize(), 250);
 }
 
 async function loadReviews(movieId) {
