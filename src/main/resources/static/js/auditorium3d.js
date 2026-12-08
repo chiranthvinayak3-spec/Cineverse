@@ -150,8 +150,14 @@ class CineverseAuditorium3D {
     this.selectableMeshes = [];
 
     const totalDepth = layout.screenDistanceMeters + (layout.totalRows * layout.rowSpacingMeters) + 4.5;
-    const hallWidth = Math.max(layout.screenWidthMeters + 4, layout.seatsPerRow * layout.seatSpacingMeters + 7);
-    const hallHeight = 10.5;
+    const imaxWidth = Math.max(layout.screenWidthMeters * 1.38, 22.0);
+    const screenHeight = imaxWidth * 0.56;
+    const screenCenterY = (screenHeight / 2) + 0.65;
+    const hallWidth = Math.max(imaxWidth + 4, layout.seatsPerRow * layout.seatSpacingMeters + 7);
+    const hallHeight = Math.max(14.5, screenHeight + 2.5);
+    this.imaxWidth = imaxWidth;
+    this.screenHeight = screenHeight;
+    this.screenCenterY = screenCenterY;
 
     // 1. Main Floor
     const floor = new THREE.Mesh(
@@ -164,14 +170,13 @@ class CineverseAuditorium3D {
 
     // 2. Stage Platform
     const stage = new THREE.Mesh(
-      new THREE.BoxGeometry(layout.screenWidthMeters + 2.4, 0.45, 2.6),
+      new THREE.BoxGeometry(imaxWidth + 2.4, 0.45, 2.6),
       new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.7 })
     );
     stage.position.set(0, 0.225, 0.8);
     this.auditoriumGroup.add(stage);
 
-    // 3. Cinema Screen with dynamic movie canvas texture
-    const screenHeight = layout.screenWidthMeters * 0.44;
+    // 3. Towering IMAX Cinema Screen with dynamic movie canvas texture
     const screenCanvas = document.createElement('canvas');
     screenCanvas.width = 1024;
     screenCanvas.height = 450;
@@ -192,17 +197,17 @@ class CineverseAuditorium3D {
 
     const screenTex = new THREE.CanvasTexture(screenCanvas);
     const screenMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(layout.screenWidthMeters, screenHeight),
+      new THREE.PlaneGeometry(imaxWidth, screenHeight),
       new THREE.MeshBasicMaterial({ map: screenTex })
     );
-    screenMesh.position.set(0, 3.2, -0.35);
+    screenMesh.position.set(0, screenCenterY, -0.35);
     this.auditoriumGroup.add(screenMesh);
 
     const frame = new THREE.Mesh(
-      new THREE.BoxGeometry(layout.screenWidthMeters + 0.5, screenHeight + 0.5, 0.15),
+      new THREE.BoxGeometry(imaxWidth + 0.6, screenHeight + 0.6, 0.15),
       new THREE.MeshStandardMaterial({ color: 0x020617, roughness: 0.5 })
     );
-    frame.position.set(0, 3.2, -0.45);
+    frame.position.set(0, screenCenterY, -0.45);
     this.auditoriumGroup.add(frame);
 
     // 4. Walls & Ceiling
@@ -441,9 +446,10 @@ class CineverseAuditorium3D {
     div.innerHTML = `<iframe src="${trailerUrl}${sep}autoplay=1&rel=0" style="width:100%;height:100%;border:0;" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
 
     const obj = new THREE.CSS3DObject(div);
-    obj.position.set(0, 3.2, -0.33);
-    const scale = this.layout.screenWidthMeters / 1280;
-    obj.scale.set(scale, screenHeight / 563, 1);
+    obj.position.set(0, this.screenCenterY || 6.8, -0.33);
+    const w = this.imaxWidth || this.layout.screenWidthMeters;
+    const h = this.screenHeight || (w * 0.56);
+    obj.scale.set(w / 1280, h / 563, 1);
     this.cssScene.add(obj);
     this.screenCssObject = obj;
     return true;
