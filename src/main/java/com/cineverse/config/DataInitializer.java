@@ -99,7 +99,7 @@ public class DataInitializer implements CommandLineRunner {
                         LocalDate.of(2026, 11, 5),
                         "https://upload.wikimedia.org/wikipedia/en/4/48/Ramayana_Part_1_%28poster%29.jpg",
                         "https://i.ytimg.com/vi/cfxAU5d8zMs/hqdefault.jpg",
-                        "https://www.youtube.com/embed/cfxAU5d8zMs",
+                        "https://www.youtube.com/embed/1zip1rNaNYs",
                         MovieStatus.NOW_SHOWING, true, true),
 
                 createMovie("Dhurandhar: The Revenge",
@@ -259,7 +259,7 @@ public class DataInitializer implements CommandLineRunner {
                         LocalDate.of(2027, 4, 14),
                         "https://upload.wikimedia.org/wikipedia/en/2/20/Varanasi_%282027_film%29_poster.jpg",
                         "https://i.ytimg.com/vi/jtW9E0cm5WQ/maxresdefault.jpg",
-                        "https://www.youtube.com/embed/jtW9E0cm5WQ",
+                        "https://www.youtube.com/embed/DMD2uthghWE",
                         MovieStatus.UPCOMING, true, false)
         ));
 

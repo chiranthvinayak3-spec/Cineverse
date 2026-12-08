@@ -294,28 +294,11 @@ class CineverseAuditorium3D {
       this.auditoriumGroup.add(ribL, ribR);
     }
 
-    // Authentic IMAX® Branded Wall Plaque on Right Wall
-    const imaxCanvas = document.createElement('canvas');
-    imaxCanvas.width = 640; imaxCanvas.height = 200;
-    const ictx = imaxCanvas.getContext('2d');
-    ictx.fillStyle = '#05080f';
-    ictx.fillRect(0, 0, 640, 200);
-    ictx.strokeStyle = '#0072ce';
-    ictx.lineWidth = 6;
-    ictx.strokeRect(8, 8, 624, 184);
-    ictx.fillStyle = '#0072ce';
-    ictx.font = '900 112px Impact, "Arial Black", sans-serif';
-    ictx.textAlign = 'center';
-    ictx.textBaseline = 'middle';
-    ictx.fillText('IMAX', 310, 92);
-    ictx.font = 'bold 26px sans-serif';
-    ictx.fillText('®', 495, 58);
-    ictx.fillStyle = '#e2e8f0';
-    ictx.font = 'bold 20px sans-serif';
-    ictx.fillText('EXPERIENCE IT IN IMAX', 320, 162);
+    // Official IMAX® PNG Logo Plaque on Right Wall
+    const imaxTex = new THREE.TextureLoader().load('/images/imax-logo.png');
     const imaxPlaque = new THREE.Mesh(
-      new THREE.PlaneGeometry(7.2, 2.25),
-      new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(imaxCanvas) })
+      new THREE.PlaneGeometry(7.2, 3.8),
+      new THREE.MeshBasicMaterial({ map: imaxTex, transparent: true })
     );
     imaxPlaque.rotation.y = -Math.PI / 2;
     imaxPlaque.position.set(hallWidth / 2 - 0.35, hallHeight * 0.55, totalDepth * 0.45);
