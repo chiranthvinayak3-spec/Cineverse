@@ -149,12 +149,12 @@ class CineverseAuditorium3D {
     this.seatGroups.clear();
     this.selectableMeshes = [];
 
-    const totalDepth = layout.screenDistanceMeters + (layout.totalRows * layout.rowSpacingMeters) + 4.5;
-    const imaxWidth = Math.max(layout.screenWidthMeters * 1.38, 22.0);
-    const screenHeight = imaxWidth * 0.56;
-    const screenCenterY = (screenHeight / 2) + 0.65;
-    const hallWidth = Math.max(imaxWidth + 4, layout.seatsPerRow * layout.seatSpacingMeters + 7);
-    const hallHeight = Math.max(14.5, screenHeight + 2.5);
+    const totalDepth = layout.screenDistanceMeters + (layout.totalRows * layout.rowSpacingMeters) + 6.0;
+    const imaxWidth = Math.max(layout.screenWidthMeters * 1.5, 24.0);
+    const screenHeight = imaxWidth / 1.43; // Authentic IMAX GT 1.43:1 ratio
+    const screenCenterY = (screenHeight / 2) + 0.6;
+    const hallWidth = Math.max(imaxWidth + 6.0, layout.seatsPerRow * layout.seatSpacingMeters + 9.0);
+    const hallHeight = screenHeight + 3.2;
     this.imaxWidth = imaxWidth;
     this.screenHeight = screenHeight;
     this.screenCenterY = screenCenterY;
@@ -440,16 +440,16 @@ class CineverseAuditorium3D {
     const screenHeight = this.layout.screenWidthMeters * 0.44;
     const div = document.createElement('div');
     div.style.width = '1280px';
-    div.style.height = '563px';
+    div.style.height = '895px'; // 1.43:1 IMAX GT ratio
     div.style.background = '#000';
     const sep = trailerUrl.includes('?') ? '&' : '?';
     div.innerHTML = `<iframe src="${trailerUrl}${sep}autoplay=1&rel=0" style="width:100%;height:100%;border:0;" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
 
     const obj = new THREE.CSS3DObject(div);
-    obj.position.set(0, this.screenCenterY || 6.8, -0.33);
-    const w = this.imaxWidth || this.layout.screenWidthMeters;
-    const h = this.screenHeight || (w * 0.56);
-    obj.scale.set(w / 1280, h / 563, 1);
+    obj.position.set(0, this.screenCenterY || 9.0, -0.33);
+    const w = this.imaxWidth || 24.0;
+    const h = this.screenHeight || (w / 1.43);
+    obj.scale.set(w / 1280, h / 895, 1);
     this.cssScene.add(obj);
     this.screenCssObject = obj;
     return true;
