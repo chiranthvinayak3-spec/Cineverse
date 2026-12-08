@@ -177,7 +177,8 @@ function renderHero(movie) {
   if (vidMatch) {
     const vidId = vidMatch[1];
     heroTrailerTimer = setTimeout(() => {
-      videoWrap.innerHTML = `<iframe id="hero-yt-iframe" src="https://www.youtube.com/embed/${vidId}?autoplay=1&mute=1&controls=0&loop=1&playlist=${vidId}&modestbranding=1&rel=0&enablejsapi=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+      const origin = encodeURIComponent(window.location.origin);
+      videoWrap.innerHTML = `<iframe id="hero-yt-iframe" src="https://www.youtube.com/embed/${vidId}?autoplay=1&mute=1&controls=0&loop=1&playlist=${vidId}&modestbranding=1&rel=0&enablejsapi=1&origin=${origin}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
       videoWrap.classList.add('playing');
       muteBtn.style.display = 'inline-flex';
       muteBtn.textContent = '🔇 Unmute Trailer';

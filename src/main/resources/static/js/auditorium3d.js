@@ -452,8 +452,9 @@ class CineverseAuditorium3D {
     div.style.overflow = 'hidden';
     div.style.position = 'relative';
     const sep = trailerUrl.includes('?') ? '&' : '?';
-    // Scale 16:9 YouTube iframe to cover 100% of the 1.43:1 IMAX screen with no black bars
-    div.innerHTML = `<iframe src="${trailerUrl}${sep}autoplay=1&rel=0&controls=0&modestbranding=1" style="position:absolute;top:50%;left:50%;width:1620px;height:910px;transform:translate(-50%,-50%);border:0;" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+    const origin = encodeURIComponent(window.location.origin);
+    // Scale 16:9 YouTube iframe to cover 100% of the 1.43:1 IMAX screen; mute=1 ensures browser autoplay always works
+    div.innerHTML = `<iframe src="${trailerUrl}${sep}autoplay=1&mute=1&rel=0&controls=0&modestbranding=1&origin=${origin}" referrerpolicy="strict-origin-when-cross-origin" style="position:absolute;top:50%;left:50%;width:1620px;height:910px;transform:translate(-50%,-50%);border:0;" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
 
     const obj = new THREE.CSS3DObject(div);
     obj.position.set(0, this.screenCenterY || 9.0, -0.33);
