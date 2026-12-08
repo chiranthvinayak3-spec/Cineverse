@@ -66,23 +66,24 @@ class CineverseAuditorium3D {
     this.raycaster = new THREE.Raycaster();
     this.pointer = new THREE.Vector2(-99, -99);
 
-    // Status Materials (pooled for performance)
+    // Status Materials (plush leather finish: subtle sheen, rich depth)
     this.materials = {
-      AVAILABLE: new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x064e3b, emissiveIntensity: 0.2, roughness: 0.4, metalness: 0.2 }),
-      HELD_BY_ME: new THREE.MeshStandardMaterial({ color: 0x3b82f6, emissive: 0x1d4ed8, emissiveIntensity: 0.65, roughness: 0.3 }),
-      HELD_BY_OTHER: new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.45 }),
-      BOOKED: new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0x7f1d1d, emissiveIntensity: 0.25, roughness: 0.5 }),
-      BLOCKED: new THREE.MeshStandardMaterial({ color: 0x6b7280, roughness: 0.7 }),
-      ARMREST: new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6, metalness: 0.35 }),
-      RING: new THREE.MeshBasicMaterial({ color: 0x22d3ee, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+      AVAILABLE: new THREE.MeshStandardMaterial({ color: 0x0f766e, emissive: 0x042f2e, emissiveIntensity: 0.15, roughness: 0.32, metalness: 0.14 }),
+      HELD_BY_ME: new THREE.MeshStandardMaterial({ color: 0x2563eb, emissive: 0x1d4ed8, emissiveIntensity: 0.55, roughness: 0.28, metalness: 0.18 }),
+      HELD_BY_OTHER: new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.35, metalness: 0.12 }),
+      BOOKED: new THREE.MeshStandardMaterial({ color: 0x991b1b, emissive: 0x450a0a, emissiveIntensity: 0.2, roughness: 0.38, metalness: 0.12 }),
+      BLOCKED: new THREE.MeshStandardMaterial({ color: 0x4b5563, roughness: 0.55 }),
+      ARMREST: new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.3, metalness: 0.25 }),
+      RING: new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
     };
 
-    // Shared Seat Geometries
+    // Plush Leather Seat Geometries (thicker cushion, taller headrest)
     this.geometries = {
-      cushion: new THREE.BoxGeometry(0.56, 0.14, 0.52),
-      backrest: new THREE.BoxGeometry(0.56, 0.58, 0.12),
-      armrest: new THREE.BoxGeometry(0.08, 0.22, 0.48),
-      ring: new THREE.RingGeometry(0.36, 0.44, 24)
+      cushion: new THREE.BoxGeometry(0.60, 0.18, 0.56),
+      backrest: new THREE.BoxGeometry(0.58, 0.72, 0.15),
+      headrest: new THREE.BoxGeometry(0.46, 0.20, 0.14),
+      armrest: new THREE.BoxGeometry(0.10, 0.24, 0.52),
+      ring: new THREE.RingGeometry(0.38, 0.46, 24)
     };
 
     this.setupLights();
@@ -149,15 +150,17 @@ class CineverseAuditorium3D {
     this.seatGroups.clear();
     this.selectableMeshes = [];
 
-    const totalDepth = layout.screenDistanceMeters + (layout.totalRows * layout.rowSpacingMeters) + 6.0;
-    const imaxWidth = Math.max(layout.screenWidthMeters * 1.5, 24.0);
-    const screenHeight = imaxWidth / 1.43; // Authentic IMAX GT 1.43:1 ratio
-    const screenCenterY = (screenHeight / 2) + 0.6;
+    const seatZOffset = 5.5; // Push seats back from the giant CinemaScope screen
+    const totalDepth = layout.screenDistanceMeters + seatZOffset + (layout.totalRows * layout.rowSpacingMeters) + 6.0;
+    const imaxWidth = Math.max(layout.screenWidthMeters * 1.65, 26.0);
+    const screenHeight = imaxWidth / 2.39; // Authentic CinemaScope 2.39:1 ratio
+    const screenCenterY = (screenHeight / 2) + 1.2;
     const hallWidth = Math.max(imaxWidth + 6.0, layout.seatsPerRow * layout.seatSpacingMeters + 9.0);
-    const hallHeight = screenHeight + 3.2;
+    const hallHeight = screenHeight + 4.0;
     this.imaxWidth = imaxWidth;
     this.screenHeight = screenHeight;
     this.screenCenterY = screenCenterY;
+    this.seatZOffset = seatZOffset;
 
     // 1. Main Floor
     const floor = new THREE.Mesh(
@@ -210,6 +213,14 @@ class CineverseAuditorium3D {
     frame.position.set(0, screenCenterY, -0.45);
     this.auditoriumGroup.add(frame);
 
+    // 3b. Cinema Array Speakers Behind the Projection Screen
+    const speakerMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.5, metalness: 0.4 });
+    [-6.5, 0, 6.5].forEach(sx => {
+      const spk = new THREE.Mesh(new THREE.BoxGeometry(2.2, 4.2, 1.2), speakerMat);
+      spk.position.set(sx, screenCenterY - 0.5, -1.6);
+      this.auditoriumGroup.add(spk);
+    });
+
     // 4. Walls & Ceiling (single-sided inward planes so zooming out outside the hall never blocks the view)
     const wallMat = new THREE.MeshStandardMaterial({ color: 0x0b0f18, roughness: 0.9, side: THREE.FrontSide });
     const leftWall = new THREE.Mesh(new THREE.PlaneGeometry(totalDepth + 4, hallHeight), wallMat);
@@ -232,21 +243,97 @@ class CineverseAuditorium3D {
     ceiling.position.set(0, hallHeight, totalDepth / 2 - 1);
     this.auditoriumGroup.add(leftWall, rightWall, backWall, ceiling);
 
-    // 5. Glowing Aisle Floor Strips (Doomsday Emerald)
-    const aisleGeo = new THREE.BoxGeometry(0.1, 0.03, layout.totalRows * layout.rowSpacingMeters + 1);
-    this.aisleMat = new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.9 });
+    // 5. Subtle Warm Step-Edge Aisle Strips (no distracting bright green lines)
+    const aisleGeo = new THREE.BoxGeometry(0.06, 0.02, layout.totalRows * layout.rowSpacingMeters + 1);
+    this.aisleMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.45 });
+    const aisleZ = layout.screenDistanceMeters + seatZOffset + (layout.totalRows * layout.rowSpacingMeters) / 2;
     const aisleLeft = new THREE.Mesh(aisleGeo, this.aisleMat);
-    aisleLeft.position.set(-0.45, 0.04, layout.screenDistanceMeters + (layout.totalRows * layout.rowSpacingMeters) / 2);
+    aisleLeft.position.set(-0.45, 0.04, aisleZ);
     const aisleRight = new THREE.Mesh(aisleGeo, this.aisleMat);
-    aisleRight.position.set(0.45, 0.04, layout.screenDistanceMeters + (layout.totalRows * layout.rowSpacingMeters) / 2);
+    aisleRight.position.set(0.45, 0.04, aisleZ);
     this.auditoriumGroup.add(aisleLeft, aisleRight);
+
+    // 5b. Acoustic Ribbed Side Wall Panels + Large IMAX Wall Logo + Entry/Exit Gates
+    const acousticMat = new THREE.MeshStandardMaterial({ color: 0x141b26, roughness: 0.75, metalness: 0.2 });
+    for (let z = 3; z < totalDepth - 2; z += 2.6) {
+      const ribL = new THREE.Mesh(new THREE.BoxGeometry(0.25, hallHeight - 2, 0.45), acousticMat);
+      ribL.position.set(-hallWidth / 2 + 0.18, hallHeight / 2, z);
+      const ribR = new THREE.Mesh(new THREE.BoxGeometry(0.25, hallHeight - 2, 0.45), acousticMat);
+      ribR.position.set(hallWidth / 2 - 0.18, hallHeight / 2, z);
+      this.auditoriumGroup.add(ribL, ribR);
+    }
+
+    // Large IMAX Logo Plaque on Right Wall
+    const imaxCanvas = document.createElement('canvas');
+    imaxCanvas.width = 512; imaxCanvas.height = 160;
+    const ictx = imaxCanvas.getContext('2d');
+    ictx.fillStyle = '#070b12';
+    ictx.fillRect(0, 0, 512, 160);
+    ictx.strokeStyle = '#38bdf8';
+    ictx.lineWidth = 4;
+    ictx.strokeRect(6, 6, 500, 148);
+    ictx.fillStyle = '#38bdf8';
+    ictx.font = 'bold 92px Orbitron, sans-serif';
+    ictx.textAlign = 'center';
+    ictx.textBaseline = 'middle';
+    ictx.fillText('IMAX', 256, 84);
+    const imaxPlaque = new THREE.Mesh(
+      new THREE.PlaneGeometry(6.5, 2.0),
+      new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(imaxCanvas) })
+    );
+    imaxPlaque.rotation.y = -Math.PI / 2;
+    imaxPlaque.position.set(hallWidth / 2 - 0.35, hallHeight * 0.55, totalDepth * 0.45);
+    this.auditoriumGroup.add(imaxPlaque);
+
+    // Entry & Exit Gates + Cinema Mall Concourse Surroundings
+    const makeGate = (label, colorHex, xPos, zPos) => {
+      const gateFrame = new THREE.Mesh(
+        new THREE.BoxGeometry(2.6, 3.4, 0.3),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.5, roughness: 0.4 })
+      );
+      gateFrame.position.set(xPos, 1.7, zPos);
+      const signCanvas = document.createElement('canvas');
+      signCanvas.width = 256; signCanvas.height = 64;
+      const sctx = signCanvas.getContext('2d');
+      sctx.fillStyle = colorHex;
+      sctx.fillRect(0, 0, 256, 64);
+      sctx.fillStyle = '#fff';
+      sctx.font = 'bold 34px sans-serif';
+      sctx.textAlign = 'center';
+      sctx.textBaseline = 'middle';
+      sctx.fillText(label, 128, 34);
+      const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.45), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(signCanvas) }));
+      sign.position.set(xPos, 3.65, zPos - 0.2);
+      sign.rotation.y = Math.PI;
+      this.auditoriumGroup.add(gateFrame, sign);
+    };
+    makeGate('ENTRY', '#059669', -hallWidth * 0.28, totalDepth + 0.85);
+    makeGate('EXIT', '#dc2626', hallWidth * 0.28, totalDepth + 0.85);
+
+    // Cinema Mall Concourse Floor & Pillars outside the hall
+    const mallFloor = new THREE.Mesh(
+      new THREE.PlaneGeometry(hallWidth + 32, 26),
+      new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.4, metalness: 0.25 })
+    );
+    mallFloor.rotation.x = -Math.PI / 2;
+    mallFloor.position.set(0, -0.02, totalDepth + 14);
+    this.auditoriumGroup.add(mallFloor);
+    [-12, 0, 12].forEach(px => {
+      const pillar = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.55, 0.55, hallHeight, 16),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.5, roughness: 0.35 })
+      );
+      pillar.position.set(px, hallHeight / 2, totalDepth + 8);
+      this.auditoriumGroup.add(pillar);
+    });
 
     // 6. Tiered Steps + A, B, C Row Overlay Markers beside every row
     const stepMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.85 });
     const rowBounds = new Map();
     for (const s of layout.seats) {
+      const sz = s.posZ + seatZOffset;
       if (!rowBounds.has(s.rowLabel)) {
-        rowBounds.set(s.rowLabel, { minX: s.posX, maxX: s.posX, y: s.posY, z: s.posZ });
+        rowBounds.set(s.rowLabel, { minX: s.posX, maxX: s.posX, y: s.posY, z: sz });
       } else {
         const b = rowBounds.get(s.rowLabel);
         b.minX = Math.min(b.minX, s.posX);
@@ -256,7 +343,7 @@ class CineverseAuditorium3D {
 
     for (let r = 0; r < layout.totalRows; r++) {
       const stepY = 0.25 + r * 0.28;
-      const stepZ = layout.screenDistanceMeters + r * layout.rowSpacingMeters;
+      const stepZ = layout.screenDistanceMeters + seatZOffset + r * layout.rowSpacingMeters;
       const step = new THREE.Mesh(new THREE.BoxGeometry(hallWidth - 1.5, stepY, layout.rowSpacingMeters), stepMat);
       step.position.set(0, stepY / 2, stepZ);
       this.auditoriumGroup.add(step);
@@ -267,47 +354,45 @@ class CineverseAuditorium3D {
       leftBadge.position.set(b.minX - 1.05, b.y + 0.55, b.z);
       const rightBadge = this.createRowLabelSprite(label);
       rightBadge.position.set(b.maxX + 1.05, b.y + 0.55, b.z);
-
-      // Subtle glowing row guide line beneath the row
-      const rowLine = new THREE.Mesh(
-        new THREE.BoxGeometry((b.maxX - b.minX) + 1.4, 0.015, 0.04),
-        new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.28 })
-      );
-      rowLine.position.set((b.minX + b.maxX) / 2, b.y + 0.02, b.z + 0.42);
-      this.auditoriumGroup.add(leftBadge, rightBadge, rowLine);
+      this.auditoriumGroup.add(leftBadge, rightBadge);
     }
 
-    // 7. Individual 3D Seats
+    // 7. Individual 3D Plush Leather Seats
     for (const seat of layout.seats) {
       const group = new THREE.Group();
-      group.position.set(seat.posX, seat.posY, seat.posZ);
+      group.position.set(seat.posX, seat.posY, seat.posZ + seatZOffset);
 
       const mat = this.materials[seat.status] || this.materials.AVAILABLE;
 
       const cushion = new THREE.Mesh(this.geometries.cushion, mat);
-      cushion.position.set(0, 0.12, 0);
+      cushion.position.set(0, 0.14, 0);
       cushion.userData = { seatId: seat.id };
 
       const backrest = new THREE.Mesh(this.geometries.backrest, mat);
-      backrest.position.set(0, 0.42, 0.22);
-      backrest.rotation.x = 0.14;
+      backrest.position.set(0, 0.48, 0.24);
+      backrest.rotation.x = 0.16;
       backrest.userData = { seatId: seat.id };
 
+      const headrest = new THREE.Mesh(this.geometries.headrest, mat);
+      headrest.position.set(0, 0.88, 0.30);
+      headrest.rotation.x = 0.1;
+      headrest.userData = { seatId: seat.id };
+
       const armL = new THREE.Mesh(this.geometries.armrest, this.materials.ARMREST);
-      armL.position.set(-0.31, 0.22, 0.02);
+      armL.position.set(-0.33, 0.24, 0.02);
       const armR = new THREE.Mesh(this.geometries.armrest, this.materials.ARMREST);
-      armR.position.set(0.31, 0.22, 0.02);
+      armR.position.set(0.33, 0.24, 0.02);
 
       const ring = new THREE.Mesh(this.geometries.ring, this.materials.RING);
       ring.rotation.x = -Math.PI / 2;
       ring.position.set(0, 0.03, 0);
       ring.visible = seat.status === 'HELD_BY_ME';
 
-      group.add(cushion, backrest, armL, armR, ring);
+      group.add(cushion, backrest, headrest, armL, armR, ring);
       this.auditoriumGroup.add(group);
 
-      this.seatGroups.set(seat.id, { group, cushion, backrest, ring, seatData: seat, baseY: seat.posY, tapTime: 0 });
-      this.selectableMeshes.push(cushion, backrest);
+      this.seatGroups.set(seat.id, { group, cushion, backrest, headrest, ring, seatData: seat, baseY: seat.posY, tapTime: 0 });
+      this.selectableMeshes.push(cushion, backrest, headrest);
     }
 
     this.scene.add(this.auditoriumGroup);
@@ -329,6 +414,7 @@ class CineverseAuditorium3D {
       const mat = this.materials[seat.status] || this.materials.AVAILABLE;
       entry.cushion.material = mat;
       entry.backrest.material = mat;
+      if (entry.headrest) entry.headrest.material = mat;
       entry.ring.visible = seat.status === 'HELD_BY_ME';
       if (changed) {
         entry.tapTime = 1.0; // trigger 3D tap bounce animation
@@ -447,20 +533,19 @@ class CineverseAuditorium3D {
     const screenHeight = this.layout.screenWidthMeters * 0.44;
     const div = document.createElement('div');
     div.style.width = '1280px';
-    div.style.height = '895px'; // 1.43:1 IMAX GT ratio
+    div.style.height = '535px'; // CinemaScope 2.39:1 ratio
     div.style.background = '#000';
     div.style.overflow = 'hidden';
     div.style.position = 'relative';
     const sep = trailerUrl.includes('?') ? '&' : '?';
     const origin = encodeURIComponent(window.location.origin);
-    // Scale 16:9 YouTube iframe to cover 100% of the 1.43:1 IMAX screen; mute=1 ensures browser autoplay always works
-    div.innerHTML = `<iframe src="${trailerUrl}${sep}autoplay=1&mute=1&rel=0&controls=0&modestbranding=1&origin=${origin}" referrerpolicy="strict-origin-when-cross-origin" style="position:absolute;top:50%;left:50%;width:1620px;height:910px;transform:translate(-50%,-50%);border:0;" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+    div.innerHTML = `<iframe src="${trailerUrl}${sep}autoplay=1&mute=1&rel=0&controls=0&modestbranding=1&origin=${origin}" referrerpolicy="strict-origin-when-cross-origin" style="position:absolute;top:50%;left:50%;width:1280px;height:720px;transform:translate(-50%,-50%);border:0;" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
 
     const obj = new THREE.CSS3DObject(div);
-    obj.position.set(0, this.screenCenterY || 9.0, -0.33);
-    const w = this.imaxWidth || 24.0;
-    const h = this.screenHeight || (w / 1.43);
-    obj.scale.set(w / 1280, h / 895, 1);
+    obj.position.set(0, this.screenCenterY || 6.6, -0.33);
+    const w = this.imaxWidth || 26.0;
+    const h = this.screenHeight || (w / 2.39);
+    obj.scale.set(w / 1280, h / 535, 1);
     this.cssScene.add(obj);
     this.screenCssObject = obj;
     return true;
