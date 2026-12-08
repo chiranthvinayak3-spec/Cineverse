@@ -157,13 +157,13 @@ class CineverseAuditorium3D {
     this.seatGroups.clear();
     this.selectableMeshes = [];
 
-    const seatZOffset = 5.5; // Push seats back from the giant CinemaScope screen
+    const seatZOffset = 5.5; // Push seats back from the giant IMAX screen
     const totalDepth = layout.screenDistanceMeters + seatZOffset + (layout.totalRows * layout.rowSpacingMeters) + 6.0;
-    const imaxWidth = Math.max(layout.screenWidthMeters * 1.65, 26.0);
-    const screenHeight = imaxWidth / 2.39; // Authentic CinemaScope 2.39:1 ratio
-    const screenCenterY = (screenHeight / 2) + 1.2;
+    const imaxWidth = Math.max(layout.screenWidthMeters * 1.65, 28.0);
+    const screenHeight = imaxWidth / 1.43; // Towering IMAX GT 1.43:1 ratio (~19.6m tall)
+    const screenCenterY = (screenHeight / 2) + 0.8;
     const hallWidth = Math.max(imaxWidth + 6.0, layout.seatsPerRow * layout.seatSpacingMeters + 9.0);
-    const hallHeight = screenHeight + 4.0;
+    const hallHeight = screenHeight + 3.5;
     this.imaxWidth = imaxWidth;
     this.screenHeight = screenHeight;
     this.screenCenterY = screenCenterY;
@@ -585,19 +585,20 @@ class CineverseAuditorium3D {
     const screenHeight = this.layout.screenWidthMeters * 0.44;
     const div = document.createElement('div');
     div.style.width = '1280px';
-    div.style.height = '535px'; // CinemaScope 2.39:1 ratio
+    div.style.height = '895px'; // Towering 1.43:1 IMAX GT ratio
     div.style.background = '#000';
     div.style.overflow = 'hidden';
     div.style.position = 'relative';
     const sep = trailerUrl.includes('?') ? '&' : '?';
     const origin = encodeURIComponent(window.location.origin);
-    div.innerHTML = `<iframe src="${trailerUrl}${sep}autoplay=1&mute=1&rel=0&controls=0&modestbranding=1&origin=${origin}" referrerpolicy="strict-origin-when-cross-origin" style="position:absolute;top:50%;left:50%;width:1280px;height:720px;transform:translate(-50%,-50%);border:0;" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+    // Sound ON (mute=0) since user clicked the Play Trailer button
+    div.innerHTML = `<iframe src="${trailerUrl}${sep}autoplay=1&mute=0&rel=0&controls=0&modestbranding=1&origin=${origin}" referrerpolicy="strict-origin-when-cross-origin" style="position:absolute;top:50%;left:50%;width:1620px;height:910px;transform:translate(-50%,-50%);border:0;" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
 
     const obj = new THREE.CSS3DObject(div);
-    obj.position.set(0, this.screenCenterY || 6.6, -0.33);
-    const w = this.imaxWidth || 26.0;
-    const h = this.screenHeight || (w / 2.39);
-    obj.scale.set(w / 1280, h / 535, 1);
+    obj.position.set(0, this.screenCenterY || 10.6, -0.33);
+    const w = this.imaxWidth || 28.0;
+    const h = this.screenHeight || (w / 1.43);
+    obj.scale.set(w / 1280, h / 895, 1);
     this.cssScene.add(obj);
     this.screenCssObject = obj;
     return true;

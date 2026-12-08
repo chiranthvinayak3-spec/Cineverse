@@ -36,6 +36,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   document.getElementById('detect-location-btn').addEventListener('click', detectNearestLocation);
+  const tSearch = document.getElementById('theatre-search-input');
+  if (tSearch) {
+    tSearch.addEventListener('input', debounce(() => renderTheatresListAndMap(tSearch.value.trim()), 200));
+  }
   document.getElementById('search-input').addEventListener('input', debounce(applyFilters, 250));
   document.getElementById('filter-language').addEventListener('change', applyFilters);
   document.getElementById('filter-genre').addEventListener('change', applyFilters);
@@ -262,33 +266,49 @@ async function loadTheatres() {
       allTheatres.sort((a, b) => (a.distanceKm ?? 99999) - (b.distanceKm ?? 99999));
     }
 
-    const grid = document.getElementById('theatres-grid');
-    grid.innerHTML = allTheatres.map(t => {
-      const distBadge = t.distanceKm != null
-        ? `<span class="badge badge-spacious">${t.distanceKm.toFixed(1)} km away</span>`
-        : `<span class="badge">${t.totalScreens} Screens</span>`;
-      const dirUrl = (t.latitude != null && t.longitude != null)
-        ? `https://www.google.com/maps/dir/?api=1&destination=${t.latitude},${t.longitude}`
-        : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(t.name + ' ' + t.city)}`;
-      return `
-        <div class="glass-card" style="display:flex;flex-direction:column;gap:0.45rem;">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
-            <h3 style="font-size:1.1rem;font-weight:700;">${CineverseAPI.escapeHtml(t.name)}</h3>
-            ${distBadge}
-          </div>
-          <div style="color:var(--accent-blue);font-size:0.86rem;font-weight:600;">${CineverseAPI.escapeHtml(t.city)}</div>
-          <p style="color:var(--text-secondary);font-size:0.86rem;margin-bottom:0.4rem;">${CineverseAPI.escapeHtml(t.address)}</p>
-          <a href="${dirUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" style="margin-top:auto;">
-            Get Directions (Google Maps) ↗
-          </a>
-        </div>
-      `;
-    }).join('');
-
-    renderTheatreMap(allTheatres);
+    renderTheatresListAndMap('');
   } catch (err) {
     CineverseAPI.toast('Could not load theatres', 'error');
   }
+}
+
+function renderTheatresListAndMap(query) {
+  const q = (query || '').toLowerCase();
+  const list = q
+    ? allTheatres.filter(t =>
+        t.name.toLowerCase().includes(q) ||
+        t.city.toLowerCase().includes(q) ||
+        t.address.toLowerCase().includes(q))
+    : allTheatres;
+
+  const grid = document.getElementById('theatres-grid');
+  if (!list.length) {
+    grid.innerHTML = `<div class="glass-card" style="grid-column:1/-1;color:var(--text-secondary);">No theatres match "${CineverseAPI.escapeHtml(query)}".</div>`;
+    return;
+  }
+  grid.innerHTML = list.map(t => {
+    const distBadge = t.distanceKm != null
+      ? `<span class="badge badge-spacious">${t.distanceKm.toFixed(1)} km away</span>`
+      : `<span class="badge">${t.totalScreens} Screens</span>`;
+    const dirUrl = (t.latitude != null && t.longitude != null)
+      ? `https://www.google.com/maps/dir/?api=1&destination=${t.latitude},${t.longitude}`
+      : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(t.name + ' ' + t.city)}`;
+    return `
+      <div class="glass-card" style="display:flex;flex-direction:column;gap:0.45rem;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+          <h3 style="font-size:1.1rem;font-weight:700;">${CineverseAPI.escapeHtml(t.name)}</h3>
+          ${distBadge}
+        </div>
+        <div style="color:var(--accent-blue);font-size:0.86rem;font-weight:600;">${CineverseAPI.escapeHtml(t.city)}</div>
+        <p style="color:var(--text-secondary);font-size:0.86rem;margin-bottom:0.4rem;">${CineverseAPI.escapeHtml(t.address)}</p>
+        <a href="${dirUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" style="margin-top:auto;">
+          Get Directions (Google Maps) ↗
+        </a>
+      </div>
+    `;
+  }).join('');
+
+  renderTheatreMap(list);
 }
 
 function detectNearestLocation() {
