@@ -99,20 +99,27 @@ class CineverseAuditorium3D {
   }
 
   setupLights() {
-    const ambient = new THREE.AmbientLight(0xd1fae5, 0.52);
-    this.scene.add(ambient);
+    this.ambientLight = new THREE.AmbientLight(0xfef2f2, 0.75);
+    this.scene.add(this.ambientLight);
 
-    this.screenLight = new THREE.PointLight(0x10b981, 1.7, 36);
+    this.screenLight = new THREE.PointLight(0x10b981, 1.5, 36);
     this.screenLight.position.set(0, 4.0, 2.0);
     this.scene.add(this.screenLight);
 
-    const overhead = new THREE.DirectionalLight(0xe2e8f0, 0.75);
-    overhead.position.set(6, 16, 12);
-    this.scene.add(overhead);
+    this.overheadLight = new THREE.DirectionalLight(0xfff1f2, 0.95);
+    this.overheadLight.position.set(6, 18, 14);
+    this.scene.add(this.overheadLight);
 
-    this.rimLight = new THREE.PointLight(0x10b981, 1.1, 32);
-    this.rimLight.position.set(0, 9, 18);
+    this.rimLight = new THREE.PointLight(0xef4444, 1.35, 38);
+    this.rimLight.position.set(0, 10, 18);
     this.scene.add(this.rimLight);
+  }
+
+  setLightsOn(isOn) {
+    if (!this.ambientLight) return;
+    this.ambientLight.intensity = isOn ? 0.85 : 0.16;
+    this.overheadLight.intensity = isOn ? 1.05 : 0.15;
+    this.rimLight.intensity = isOn ? 1.45 : 0.45;
   }
 
   createRowLabelSprite(rowLabel) {
@@ -364,6 +371,30 @@ class CineverseAuditorium3D {
       );
       pillar.position.set(px, hallHeight / 2, totalDepth + 7.5);
       this.auditoriumGroup.add(pillar);
+    });
+
+    // Illuminated Movie Poster Lightboxes in the Mall Concourse
+    const posterTitles = ['NOW SHOWING', 'IMAX 3D', 'DOLBY ATMOS'];
+    [-11, 0, 11].forEach((px, idx) => {
+      const pCanvas = document.createElement('canvas');
+      pCanvas.width = 256; pCanvas.height = 360;
+      const pctx = pCanvas.getContext('2d');
+      pctx.fillStyle = '#0f172a';
+      pctx.fillRect(0, 0, 256, 360);
+      pctx.strokeStyle = '#ef4444';
+      pctx.lineWidth = 8;
+      pctx.strokeRect(8, 8, 240, 344);
+      pctx.fillStyle = '#f8fafc';
+      pctx.font = 'bold 28px sans-serif';
+      pctx.textAlign = 'center';
+      pctx.fillText(posterTitles[idx], 128, 180);
+      const posterBox = new THREE.Mesh(
+        new THREE.PlaneGeometry(2.2, 3.1),
+        new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(pCanvas) })
+      );
+      posterBox.position.set(px, 2.4, totalDepth + 15.5);
+      posterBox.rotation.y = Math.PI;
+      this.auditoriumGroup.add(posterBox);
     });
 
     // 6. Tiered Steps + A, B, C Row Overlay Markers beside every row

@@ -278,6 +278,16 @@ function bindUIEvents() {
     });
   });
 
+  const lightsBtn = document.getElementById('lights-toggle-btn');
+  let lightsOn = true;
+  if (lightsBtn) {
+    lightsBtn.addEventListener('click', () => {
+      lightsOn = !lightsOn;
+      engine3D.setLightsOn(lightsOn);
+      lightsBtn.textContent = lightsOn ? '💡 Lights: ON' : '🌙 Lights: OFF';
+    });
+  }
+
   const screenTrailerBtn = document.getElementById('screen-trailer-btn');
   let trailerPlayingOnScreen = false;
   if (screenTrailerBtn) {

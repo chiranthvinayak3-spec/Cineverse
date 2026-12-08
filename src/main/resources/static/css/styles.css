@@ -312,7 +312,7 @@ a { color: inherit; text-decoration: none; }
   pointer-events: none;
 }
 .hero-video-wrap.playing {
-  opacity: 0.72;
+  opacity: 1;
 }
 .hero-video-wrap iframe {
   position: absolute;
