@@ -227,24 +227,45 @@ function playDolbyAtmosChime() {
     if (!AudioCtx) return;
     const ctx = new AudioCtx();
     const now = ctx.currentTime;
-    // Spatial sub-bass + surround harmonic sweep
-    [55, 110, 220, 330].forEach((freq, idx) => {
+
+    // Deep Dolby Atmos LFE Sub-Bass Rumble (36Hz + 54Hz through Low-Pass Filter)
+    const lpf = ctx.createBiquadFilter();
+    lpf.type = 'lowpass';
+    lpf.frequency.setValueAtTime(135, now);
+    lpf.connect(ctx.destination);
+
+    [36, 54].forEach((freq, i) => {
+      const sub = ctx.createOscillator();
+      const subGain = ctx.createGain();
+      sub.type = i === 0 ? 'sine' : 'triangle';
+      sub.frequency.setValueAtTime(freq, now);
+      sub.frequency.exponentialRampToValueAtTime(freq * 0.78, now + 2.2);
+      subGain.gain.setValueAtTime(0.001, now);
+      subGain.gain.exponentialRampToValueAtTime(i === 0 ? 0.55 : 0.35, now + 0.18);
+      subGain.gain.exponentialRampToValueAtTime(0.0001, now + 2.3);
+      sub.connect(subGain).connect(lpf);
+      sub.start(now);
+      sub.stop(now + 2.35);
+    });
+
+    // Spatial Surround Harmonic Sweep
+    [110, 220, 330, 440].forEach((freq, idx) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       const panner = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
-      osc.type = idx === 0 ? 'sine' : 'triangle';
+      osc.type = 'triangle';
       osc.frequency.setValueAtTime(freq, now);
       gain.gain.setValueAtTime(0.001, now);
-      gain.gain.exponentialRampToValueAtTime(idx === 0 ? 0.14 : 0.05, now + 0.25);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.6);
+      gain.gain.exponentialRampToValueAtTime(0.06, now + 0.3);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.9);
       if (panner) {
-        panner.pan.setValueAtTime(idx % 2 === 0 ? -0.6 : 0.6, now);
+        panner.pan.setValueAtTime(idx % 2 === 0 ? -0.75 : 0.75, now);
         osc.connect(gain).connect(panner).connect(ctx.destination);
       } else {
         osc.connect(gain).connect(ctx.destination);
       }
       osc.start(now);
-      osc.stop(now + 1.65);
+      osc.stop(now + 1.95);
     });
   } catch {}
 }

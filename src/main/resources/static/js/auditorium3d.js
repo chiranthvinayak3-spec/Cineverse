@@ -294,22 +294,27 @@ class CineverseAuditorium3D {
       this.auditoriumGroup.add(ribL, ribR);
     }
 
-    // Large IMAX Logo Plaque on Right Wall
+    // Authentic IMAX® Branded Wall Plaque on Right Wall
     const imaxCanvas = document.createElement('canvas');
-    imaxCanvas.width = 512; imaxCanvas.height = 160;
+    imaxCanvas.width = 640; imaxCanvas.height = 200;
     const ictx = imaxCanvas.getContext('2d');
-    ictx.fillStyle = '#070b12';
-    ictx.fillRect(0, 0, 512, 160);
-    ictx.strokeStyle = '#38bdf8';
-    ictx.lineWidth = 4;
-    ictx.strokeRect(6, 6, 500, 148);
-    ictx.fillStyle = '#38bdf8';
-    ictx.font = 'bold 92px Orbitron, sans-serif';
+    ictx.fillStyle = '#05080f';
+    ictx.fillRect(0, 0, 640, 200);
+    ictx.strokeStyle = '#0072ce';
+    ictx.lineWidth = 6;
+    ictx.strokeRect(8, 8, 624, 184);
+    ictx.fillStyle = '#0072ce';
+    ictx.font = '900 112px Impact, "Arial Black", sans-serif';
     ictx.textAlign = 'center';
     ictx.textBaseline = 'middle';
-    ictx.fillText('IMAX', 256, 84);
+    ictx.fillText('IMAX', 310, 92);
+    ictx.font = 'bold 26px sans-serif';
+    ictx.fillText('®', 495, 58);
+    ictx.fillStyle = '#e2e8f0';
+    ictx.font = 'bold 20px sans-serif';
+    ictx.fillText('EXPERIENCE IT IN IMAX', 320, 162);
     const imaxPlaque = new THREE.Mesh(
-      new THREE.PlaneGeometry(6.5, 2.0),
+      new THREE.PlaneGeometry(7.2, 2.25),
       new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(imaxCanvas) })
     );
     imaxPlaque.rotation.y = -Math.PI / 2;
@@ -341,20 +346,40 @@ class CineverseAuditorium3D {
     makeGate('ENTRY', '#059669', -hallWidth * 0.28, totalDepth + 0.85);
     makeGate('EXIT', '#dc2626', hallWidth * 0.28, totalDepth + 0.85);
 
-    // Cinema Mall Concourse Floor & Pillars outside the hall
+    // Full 360° Cinema Mall Concourse Surroundings (no blank black void when zooming out)
     const mallFloor = new THREE.Mesh(
-      new THREE.PlaneGeometry(hallWidth + 32, 26),
-      new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.4, metalness: 0.25 })
+      new THREE.PlaneGeometry(95, 95),
+      new THREE.MeshStandardMaterial({ color: 0x151c28, roughness: 0.35, metalness: 0.25 })
     );
     mallFloor.rotation.x = -Math.PI / 2;
-    mallFloor.position.set(0, -0.02, totalDepth + 14);
+    mallFloor.position.set(0, -0.04, totalDepth * 0.5 + 4);
     this.auditoriumGroup.add(mallFloor);
-    [-12, 0, 12].forEach(px => {
+
+    // Mall Concession Stand ("POPCORN & SNACKS") & Ticket Kiosks outside rear gates
+    const kioskMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.4 });
+    const snackCounter = new THREE.Mesh(new THREE.BoxGeometry(8.5, 1.3, 2.2), kioskMat);
+    snackCounter.position.set(0, 0.65, totalDepth + 12);
+    const snackSignCanvas = document.createElement('canvas');
+    snackSignCanvas.width = 512; snackSignCanvas.height = 96;
+    const snCtx = snackSignCanvas.getContext('2d');
+    snCtx.fillStyle = '#b91c1c';
+    snCtx.fillRect(0, 0, 512, 96);
+    snCtx.fillStyle = '#fef08a';
+    snCtx.font = 'bold 40px sans-serif';
+    snCtx.textAlign = 'center';
+    snCtx.textBaseline = 'middle';
+    snCtx.fillText('POPCORN & SNACKS', 256, 48);
+    const snackSign = new THREE.Mesh(new THREE.PlaneGeometry(7.0, 1.2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(snackSignCanvas) }));
+    snackSign.position.set(0, 3.8, totalDepth + 12);
+    snackSign.rotation.y = Math.PI;
+    this.auditoriumGroup.add(snackCounter, snackSign);
+
+    [-16, -8, 8, 16].forEach(px => {
       const pillar = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.55, 0.55, hallHeight, 16),
+        new THREE.CylinderGeometry(0.6, 0.6, hallHeight, 16),
         new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.5, roughness: 0.35 })
       );
-      pillar.position.set(px, hallHeight / 2, totalDepth + 8);
+      pillar.position.set(px, hallHeight / 2, totalDepth + 7.5);
       this.auditoriumGroup.add(pillar);
     });
 
