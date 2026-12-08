@@ -44,15 +44,6 @@
 
       <div id="three-canvas-container"></div>
 
-      <!-- Cinema Screen Trailer Player (Dolby Atmos) -->
-      <div id="screen-trailer-overlay" style="display:none;position:absolute;top:5.4rem;left:50%;transform:translateX(-50%);z-index:11;width:min(540px,86%);aspect-ratio:16/9;border-radius:12px;overflow:hidden;border:2px solid rgba(16,185,129,0.65);box-shadow:0 20px 60px rgba(0,0,0,0.85),0 0 30px rgba(16,185,129,0.3);background:#000;">
-        <div style="position:absolute;top:0.45rem;left:0.6rem;z-index:2;display:flex;gap:0.4rem;align-items:center;">
-          <span class="badge" style="background:rgba(7,9,13,0.85);border-color:#10b981;color:#34d399;font-size:0.7rem;">DOLBY ATMOS • SPATIAL AUDIO</span>
-        </div>
-        <button id="close-screen-trailer-btn" class="btn btn-sm btn-danger" style="position:absolute;top:0.4rem;right:0.5rem;z-index:2;padding:0.2rem 0.55rem;font-size:0.72rem;">✕ Close</button>
-        <iframe id="screen-trailer-iframe" src="" style="width:100%;height:100%;border:0;" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-      </div>
-
       <!-- Virtual Seat View Overlay -->
       <div id="pov-banner" class="pov-banner">
         <div>
@@ -182,6 +173,7 @@
 
   <script src="https://unpkg.com/three@0.128.0/build/three.min.js"></script>
   <script src="https://unpkg.com/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://unpkg.com/three@0.128.0/examples/js/renderers/CSS3DRenderer.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
   <script src="/js/api.js"></script>

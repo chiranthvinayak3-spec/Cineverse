@@ -44,6 +44,17 @@ class CineverseAuditorium3D {
     this.container.innerHTML = '';
     this.container.appendChild(this.renderer.domElement);
 
+    // CSS3DRenderer for projecting live trailer directly onto the 3D cinema screen
+    this.cssScene = new THREE.Scene();
+    this.cssRenderer = new THREE.CSS3DRenderer();
+    this.cssRenderer.setSize(w, h);
+    this.cssRenderer.domElement.style.position = 'absolute';
+    this.cssRenderer.domElement.style.top = '0';
+    this.cssRenderer.domElement.style.left = '0';
+    this.cssRenderer.domElement.style.pointerEvents = 'none';
+    this.container.appendChild(this.cssRenderer.domElement);
+    this.screenCssObject = null;
+
     this.controls = new THREE.OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.08;
@@ -413,8 +424,36 @@ class CineverseAuditorium3D {
         this.camera.aspect = w / h;
         this.camera.updateProjectionMatrix();
         this.renderer.setSize(w, h);
+        if (this.cssRenderer) this.cssRenderer.setSize(w, h);
       }
     });
+  }
+
+  projectTrailerOnScreen(trailerUrl) {
+    if (!this.webglSupported || !this.cssScene || !this.layout) return false;
+    this.stopScreenTrailer();
+    const screenHeight = this.layout.screenWidthMeters * 0.44;
+    const div = document.createElement('div');
+    div.style.width = '1280px';
+    div.style.height = '563px';
+    div.style.background = '#000';
+    const sep = trailerUrl.includes('?') ? '&' : '?';
+    div.innerHTML = `<iframe src="${trailerUrl}${sep}autoplay=1&rel=0" style="width:100%;height:100%;border:0;" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+
+    const obj = new THREE.CSS3DObject(div);
+    obj.position.set(0, 3.2, -0.33);
+    const scale = this.layout.screenWidthMeters / 1280;
+    obj.scale.set(scale, screenHeight / 563, 1);
+    this.cssScene.add(obj);
+    this.screenCssObject = obj;
+    return true;
+  }
+
+  stopScreenTrailer() {
+    if (this.screenCssObject && this.cssScene) {
+      this.cssScene.remove(this.screenCssObject);
+      this.screenCssObject = null;
+    }
   }
 
   handleHover(clientX, clientY) {
@@ -490,6 +529,9 @@ class CineverseAuditorium3D {
       this.controls.update();
     }
     this.renderer.render(this.scene, this.camera);
+    if (this.cssRenderer && this.cssScene) {
+      this.cssRenderer.render(this.cssScene, this.camera);
+    }
   }
 
   renderFallback2D(layout) {

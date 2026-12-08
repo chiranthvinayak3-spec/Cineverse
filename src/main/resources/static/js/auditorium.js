@@ -258,24 +258,22 @@ function bindUIEvents() {
   });
 
   const screenTrailerBtn = document.getElementById('screen-trailer-btn');
-  const screenOverlay = document.getElementById('screen-trailer-overlay');
-  const screenIframe = document.getElementById('screen-trailer-iframe');
-  const closeScreenTrailerBtn = document.getElementById('close-screen-trailer-btn');
-  if (screenTrailerBtn && screenOverlay && screenIframe) {
+  let trailerPlayingOnScreen = false;
+  if (screenTrailerBtn) {
     screenTrailerBtn.addEventListener('click', () => {
       if (!layout || !layout.movie || !layout.movie.trailerUrl) {
         return CineverseAPI.toast('Trailer unavailable for this movie.', 'info');
       }
-      playDolbyAtmosChime();
-      const sep = layout.movie.trailerUrl.includes('?') ? '&' : '?';
-      screenIframe.src = `${layout.movie.trailerUrl}${sep}autoplay=1&rel=0`;
-      screenOverlay.style.display = 'block';
-    });
-  }
-  if (closeScreenTrailerBtn && screenOverlay && screenIframe) {
-    closeScreenTrailerBtn.addEventListener('click', () => {
-      screenIframe.src = '';
-      screenOverlay.style.display = 'none';
+      if (!trailerPlayingOnScreen) {
+        playDolbyAtmosChime();
+        engine3D.projectTrailerOnScreen(layout.movie.trailerUrl);
+        trailerPlayingOnScreen = true;
+        screenTrailerBtn.textContent = '⏹ Stop Screen Trailer';
+      } else {
+        engine3D.stopScreenTrailer();
+        trailerPlayingOnScreen = false;
+        screenTrailerBtn.textContent = '▶ Dolby Atmos Trailer';
+      }
     });
   }
 
