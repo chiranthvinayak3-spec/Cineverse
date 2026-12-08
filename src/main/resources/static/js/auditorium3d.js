@@ -73,16 +73,23 @@ class CineverseAuditorium3D {
       HELD_BY_OTHER: new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.35, metalness: 0.12 }),
       BOOKED: new THREE.MeshStandardMaterial({ color: 0x991b1b, emissive: 0x450a0a, emissiveIntensity: 0.2, roughness: 0.38, metalness: 0.12 }),
       BLOCKED: new THREE.MeshStandardMaterial({ color: 0x4b5563, roughness: 0.55 }),
-      ARMREST: new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.3, metalness: 0.25 }),
+      ARMREST: new THREE.MeshStandardMaterial({ color: 0x0b0d10, roughness: 0.35, metalness: 0.25 }),
+      CENTER_PANEL: new THREE.MeshStandardMaterial({ color: 0x1a1414, roughness: 0.9 }),
+      STEP_CARPET: new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.95 }),
+      STEP_LIGHT: new THREE.MeshBasicMaterial({ color: 0xff2222 }),
+      ACOUSTIC_RING: new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.65, metalness: 0.15 }),
       RING: new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
     };
 
-    // Plush Leather Seat Geometries (thicker cushion, taller headrest)
+    // Plush Seat Geometries (cushion, recessed center panel, contoured backrest, headrest, armrests + cup holder)
     this.geometries = {
       cushion: new THREE.BoxGeometry(0.60, 0.18, 0.56),
+      centerCushion: new THREE.BoxGeometry(0.36, 0.19, 0.44),
       backrest: new THREE.BoxGeometry(0.58, 0.72, 0.15),
+      centerBack: new THREE.BoxGeometry(0.34, 0.52, 0.16),
       headrest: new THREE.BoxGeometry(0.46, 0.20, 0.14),
       armrest: new THREE.BoxGeometry(0.10, 0.24, 0.52),
+      cupHolder: new THREE.CylinderGeometry(0.045, 0.045, 0.06, 12),
       ring: new THREE.RingGeometry(0.38, 0.46, 24)
     };
 
@@ -253,7 +260,31 @@ class CineverseAuditorium3D {
     aisleRight.position.set(0.45, 0.04, aisleZ);
     this.auditoriumGroup.add(aisleLeft, aisleRight);
 
-    // 5b. Acoustic Ribbed Side Wall Panels + Large IMAX Wall Logo + Entry/Exit Gates
+    // 5b. Concentric Red Circular Acoustic Rings on Upper-Left Wall + Ceiling Pinpoint Spotlights
+    const ringSpecs = [
+      [11, 7.2, 1.35, 0.12], [11, 7.2, 0.78, 0.09],
+      [14.5, 8.2, 1.05, 0.11], [14.5, 8.2, 0.55, 0.08],
+      [18.0, 6.6, 1.45, 0.13], [18.0, 6.6, 0.88, 0.09],
+      [21.5, 7.8, 0.95, 0.10]
+    ];
+    ringSpecs.forEach(([z, y, r, tube]) => {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(r, tube, 12, 28), this.materials.ACOUSTIC_RING);
+      ring.rotation.y = Math.PI / 2;
+      ring.position.set(-hallWidth / 2 + 0.25, y, z);
+      this.auditoriumGroup.add(ring);
+    });
+
+    const bulbGeo = new THREE.SphereGeometry(0.10, 10, 10);
+    const bulbMat = new THREE.MeshBasicMaterial({ color: 0xfef3c7 });
+    for (let bz = 8; bz < totalDepth - 2; bz += 5.5) {
+      [-5.5, 0, 5.5].forEach(bx => {
+        const bulb = new THREE.Mesh(bulbGeo, bulbMat);
+        bulb.position.set(bx, hallHeight - 0.15, bz);
+        this.auditoriumGroup.add(bulb);
+      });
+    }
+
+    // Acoustic Ribbed Side Wall Panels + Large IMAX Wall Logo + Entry/Exit Gates
     const acousticMat = new THREE.MeshStandardMaterial({ color: 0x141b26, roughness: 0.75, metalness: 0.2 });
     for (let z = 3; z < totalDepth - 2; z += 2.6) {
       const ribL = new THREE.Mesh(new THREE.BoxGeometry(0.25, hallHeight - 2, 0.45), acousticMat);
@@ -347,6 +378,14 @@ class CineverseAuditorium3D {
       const step = new THREE.Mesh(new THREE.BoxGeometry(hallWidth - 1.5, stepY, layout.rowSpacingMeters), stepMat);
       step.position.set(0, stepY / 2, stepZ);
       this.auditoriumGroup.add(step);
+
+      // Grey carpeted right-side step riser + bright red rectangular step light
+      const rightStepX = (hallWidth / 2) - 1.4;
+      const carpetStep = new THREE.Mesh(new THREE.BoxGeometry(1.1, stepY + 0.02, layout.rowSpacingMeters), this.materials.STEP_CARPET);
+      carpetStep.position.set(rightStepX, stepY / 2, stepZ);
+      const redStepLight = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.06, 0.04), this.materials.STEP_LIGHT);
+      redStepLight.position.set(rightStepX, stepY - 0.12, stepZ - layout.rowSpacingMeters * 0.5 - 0.02);
+      this.auditoriumGroup.add(carpetStep, redStepLight);
     }
 
     for (const [label, b] of rowBounds.entries()) {
@@ -368,10 +407,19 @@ class CineverseAuditorium3D {
       cushion.position.set(0, 0.14, 0);
       cushion.userData = { seatId: seat.id };
 
+      const centerCushion = new THREE.Mesh(this.geometries.centerCushion, this.materials.CENTER_PANEL);
+      centerCushion.position.set(0, 0.145, -0.02);
+      centerCushion.userData = { seatId: seat.id };
+
       const backrest = new THREE.Mesh(this.geometries.backrest, mat);
       backrest.position.set(0, 0.48, 0.24);
       backrest.rotation.x = 0.16;
       backrest.userData = { seatId: seat.id };
+
+      const centerBack = new THREE.Mesh(this.geometries.centerBack, this.materials.CENTER_PANEL);
+      centerBack.position.set(0, 0.46, 0.23);
+      centerBack.rotation.x = 0.16;
+      centerBack.userData = { seatId: seat.id };
 
       const headrest = new THREE.Mesh(this.geometries.headrest, mat);
       headrest.position.set(0, 0.88, 0.30);
@@ -382,13 +430,17 @@ class CineverseAuditorium3D {
       armL.position.set(-0.33, 0.24, 0.02);
       const armR = new THREE.Mesh(this.geometries.armrest, this.materials.ARMREST);
       armR.position.set(0.33, 0.24, 0.02);
+      const cupL = new THREE.Mesh(this.geometries.cupHolder, this.materials.ARMREST);
+      cupL.position.set(-0.33, 0.36, -0.20);
+      const cupR = new THREE.Mesh(this.geometries.cupHolder, this.materials.ARMREST);
+      cupR.position.set(0.33, 0.36, -0.20);
 
       const ring = new THREE.Mesh(this.geometries.ring, this.materials.RING);
       ring.rotation.x = -Math.PI / 2;
       ring.position.set(0, 0.03, 0);
       ring.visible = seat.status === 'HELD_BY_ME';
 
-      group.add(cushion, backrest, headrest, armL, armR, ring);
+      group.add(cushion, centerCushion, backrest, centerBack, headrest, armL, armR, cupL, cupR, ring);
       this.auditoriumGroup.add(group);
 
       this.seatGroups.set(seat.id, { group, cushion, backrest, headrest, ring, seatData: seat, baseY: seat.posY, tapTime: 0 });
