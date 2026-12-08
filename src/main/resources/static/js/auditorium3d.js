@@ -34,8 +34,8 @@ class CineverseAuditorium3D {
     this.scene.background = new THREE.Color(0x040608);
     this.scene.fog = new THREE.FogExp2(0x040608, 0.017);
 
-    this.camera = new THREE.PerspectiveCamera(52, w / h, 0.1, 120);
-    this.camera.position.set(0, 10.5, 22);
+    this.camera = new THREE.PerspectiveCamera(56, w / h, 0.1, 200);
+    this.camera.position.set(0, 14, 34);
 
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     this.renderer.setSize(w, h);
@@ -60,8 +60,8 @@ class CineverseAuditorium3D {
     this.controls.dampingFactor = 0.08;
     this.controls.maxPolarAngle = Math.PI / 2.02;
     this.controls.minDistance = 4;
-    this.controls.maxDistance = 38;
-    this.controls.target.set(0, 2.2, 8);
+    this.controls.maxDistance = 60;
+    this.controls.target.set(0, 5.0, 8);
 
     this.raycaster = new THREE.Raycaster();
     this.pointer = new THREE.Vector2(-99, -99);
@@ -210,18 +210,23 @@ class CineverseAuditorium3D {
     frame.position.set(0, screenCenterY, -0.45);
     this.auditoriumGroup.add(frame);
 
-    // 4. Walls & Ceiling
-    const wallMat = new THREE.MeshStandardMaterial({ color: 0x0b0f18, roughness: 0.9 });
-    const sideWallGeo = new THREE.BoxGeometry(0.3, hallHeight, totalDepth + 4);
-    const leftWall = new THREE.Mesh(sideWallGeo, wallMat);
+    // 4. Walls & Ceiling (single-sided inward planes so zooming out outside the hall never blocks the view)
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0x0b0f18, roughness: 0.9, side: THREE.FrontSide });
+    const leftWall = new THREE.Mesh(new THREE.PlaneGeometry(totalDepth + 4, hallHeight), wallMat);
+    leftWall.rotation.y = Math.PI / 2;
     leftWall.position.set(-hallWidth / 2, hallHeight / 2, totalDepth / 2 - 1);
-    const rightWall = new THREE.Mesh(sideWallGeo, wallMat);
+
+    const rightWall = new THREE.Mesh(new THREE.PlaneGeometry(totalDepth + 4, hallHeight), wallMat);
+    rightWall.rotation.y = -Math.PI / 2;
     rightWall.position.set(hallWidth / 2, hallHeight / 2, totalDepth / 2 - 1);
-    const backWall = new THREE.Mesh(new THREE.BoxGeometry(hallWidth, hallHeight, 0.3), wallMat);
+
+    const backWall = new THREE.Mesh(new THREE.PlaneGeometry(hallWidth, hallHeight), wallMat);
+    backWall.rotation.y = Math.PI;
     backWall.position.set(0, hallHeight / 2, totalDepth + 1);
+
     const ceiling = new THREE.Mesh(
       new THREE.PlaneGeometry(hallWidth, totalDepth + 4),
-      new THREE.MeshStandardMaterial({ color: 0x05070d, roughness: 0.95 })
+      new THREE.MeshStandardMaterial({ color: 0x05070d, roughness: 0.95, side: THREE.FrontSide })
     );
     ceiling.rotation.x = Math.PI / 2;
     ceiling.position.set(0, hallHeight, totalDepth / 2 - 1);
@@ -335,21 +340,23 @@ class CineverseAuditorium3D {
     if (!this.webglSupported || !this.layout) return;
     this.povMode = false;
     const midZ = this.layout.screenDistanceMeters + (this.layout.totalRows * this.layout.rowSpacingMeters) * 0.5;
+    const lookY = (this.screenCenterY || 8.0) * 0.65;
     this.controls.enabled = true;
 
     let toPos, toTarget;
     if (preset === 'front') {
-      toPos = new THREE.Vector3(0, 5.5, 2.5);
-      toTarget = new THREE.Vector3(0, 2.0, midZ + 2);
+      toPos = new THREE.Vector3(0, 7.5, 4.0);
+      toTarget = new THREE.Vector3(0, 3.0, midZ + 4);
     } else if (preset === 'top') {
-      toPos = new THREE.Vector3(0, 24, midZ);
+      toPos = new THREE.Vector3(0, 34, midZ + 2);
       toTarget = new THREE.Vector3(0, 1.0, midZ);
     } else if (preset === 'iso') {
-      toPos = new THREE.Vector3(14, 11, midZ + 11);
-      toTarget = new THREE.Vector3(0, 2.0, midZ - 2);
+      toPos = new THREE.Vector3(20, 15, midZ + 20);
+      toTarget = new THREE.Vector3(0, lookY, 4);
     } else {
-      toPos = new THREE.Vector3(0, 9.5, midZ + 13);
-      toTarget = new THREE.Vector3(0, 2.2, midZ - 3);
+      // Zoomed out default view showing the entire towering IMAX screen & all seats
+      toPos = new THREE.Vector3(0, 13.5, midZ + 22);
+      toTarget = new THREE.Vector3(0, lookY, 3);
     }
 
     this.cameraAnim = {
@@ -442,8 +449,11 @@ class CineverseAuditorium3D {
     div.style.width = '1280px';
     div.style.height = '895px'; // 1.43:1 IMAX GT ratio
     div.style.background = '#000';
+    div.style.overflow = 'hidden';
+    div.style.position = 'relative';
     const sep = trailerUrl.includes('?') ? '&' : '?';
-    div.innerHTML = `<iframe src="${trailerUrl}${sep}autoplay=1&rel=0" style="width:100%;height:100%;border:0;" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+    // Scale 16:9 YouTube iframe to cover 100% of the 1.43:1 IMAX screen with no black bars
+    div.innerHTML = `<iframe src="${trailerUrl}${sep}autoplay=1&rel=0&controls=0&modestbranding=1" style="position:absolute;top:50%;left:50%;width:1620px;height:910px;transform:translate(-50%,-50%);border:0;" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
 
     const obj = new THREE.CSS3DObject(div);
     obj.position.set(0, this.screenCenterY || 9.0, -0.33);
