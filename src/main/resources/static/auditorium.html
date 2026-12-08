@@ -10,8 +10,7 @@
 <body>
   <nav class="navbar">
     <a href="/" class="brand"><img src="/images/cineverse-logo.svg" alt="Cineverse Logo" class="brand-logo" /><span>CINEVERSE</span></a>
-    <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
-      <span id="show-header-title" style="font-weight:700;font-size:0.95rem;">Loading Show...</span>
+    <div style="display:flex;align-items:center;gap:0.65rem;">
       <span id="show-comfort-badge" class="badge"></span>
     </div>
     <div class="nav-actions" id="nav-auth-slot"></div>
@@ -21,11 +20,18 @@
     <!-- Left: 3D Viewport -->
     <section class="viewport-panel">
       <div class="hud-top">
-        <div class="camera-toolbar">
-          <button class="btn btn-sm btn-outline" data-cam="reset">Reset</button>
-          <button class="btn btn-sm btn-outline" data-cam="front">Front</button>
-          <button class="btn btn-sm btn-outline" data-cam="top">Top</button>
-          <button class="btn btn-sm btn-outline" data-cam="iso">Isometric</button>
+        <div style="display:flex;flex-direction:column;gap:0.45rem;align-items:flex-start;">
+          <div id="corner-show-hud" style="background:rgba(7,9,13,0.82);backdrop-filter:blur(10px);border:1px solid var(--border-glass);border-radius:10px;padding:0.35rem 0.7rem;max-width:290px;">
+            <div id="show-header-title" style="font-weight:700;font-size:0.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Loading Show...</div>
+            <div id="show-header-sub" style="font-size:0.72rem;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">—</div>
+          </div>
+          <div class="camera-toolbar">
+            <button class="btn btn-sm btn-outline" data-cam="reset">Reset</button>
+            <button class="btn btn-sm btn-outline" data-cam="front">Front</button>
+            <button class="btn btn-sm btn-outline" data-cam="top">Top</button>
+            <button class="btn btn-sm btn-outline" data-cam="iso">Isometric</button>
+            <button id="screen-trailer-btn" class="btn btn-sm btn-primary">▶ Dolby Atmos Trailer</button>
+          </div>
         </div>
         <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
           <div id="hold-timer-pill" class="badge" style="display:none;background:rgba(59,130,246,0.25);border-color:#3b82f6;color:#bfdbfe;padding:0.4rem 0.8rem;">
@@ -37,6 +43,15 @@
       </div>
 
       <div id="three-canvas-container"></div>
+
+      <!-- Cinema Screen Trailer Player (Dolby Atmos) -->
+      <div id="screen-trailer-overlay" style="display:none;position:absolute;top:5.4rem;left:50%;transform:translateX(-50%);z-index:11;width:min(540px,86%);aspect-ratio:16/9;border-radius:12px;overflow:hidden;border:2px solid rgba(16,185,129,0.65);box-shadow:0 20px 60px rgba(0,0,0,0.85),0 0 30px rgba(16,185,129,0.3);background:#000;">
+        <div style="position:absolute;top:0.45rem;left:0.6rem;z-index:2;display:flex;gap:0.4rem;align-items:center;">
+          <span class="badge" style="background:rgba(7,9,13,0.85);border-color:#10b981;color:#34d399;font-size:0.7rem;">DOLBY ATMOS • SPATIAL AUDIO</span>
+        </div>
+        <button id="close-screen-trailer-btn" class="btn btn-sm btn-danger" style="position:absolute;top:0.4rem;right:0.5rem;z-index:2;padding:0.2rem 0.55rem;font-size:0.72rem;">✕ Close</button>
+        <iframe id="screen-trailer-iframe" src="" style="width:100%;height:100%;border:0;" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+      </div>
 
       <!-- Virtual Seat View Overlay -->
       <div id="pov-banner" class="pov-banner">

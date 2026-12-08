@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CINEVERSE 3D — Beyond Booking. Experience Every Seat.</title>
+  <title>CINEVERSE — Beyond Booking. Experience Every Seat.</title>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#07090d" />
   <link rel="icon" type="image/svg+xml" href="/images/cineverse-logo.svg" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="/css/styles.css" />
@@ -32,6 +34,7 @@
         <option value="ALL">All Locations (Global)</option>
       </select>
       <button id="detect-location-btn" class="btn btn-outline btn-sm" title="Detect nearest city & theatres">📍 Near Me</button>
+      <button id="install-app-btn" class="btn btn-outline btn-sm" style="display:none;" onclick="triggerPwaInstall()">⬇ Install App</button>
       <div class="nav-actions" id="nav-auth-slot">
         <a href="/login.html" class="btn btn-primary btn-sm">Sign In</a>
       </div>

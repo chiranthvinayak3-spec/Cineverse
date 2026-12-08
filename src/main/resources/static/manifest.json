@@ -1,0 +1,18 @@
+{
+  "name": "CINEVERSE — Intelligent Cinema Booking",
+  "short_name": "CINEVERSE",
+  "description": "Beyond Booking. Experience Every Seat. Interactive 3D Cinema Ticket Booking.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#07090d",
+  "theme_color": "#07090d",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/images/cineverse-logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

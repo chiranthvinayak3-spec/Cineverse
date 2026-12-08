@@ -1,19 +1,19 @@
 @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800;900&family=Rajdhani:wght@500;600;700&display=swap');
 
 :root {
-  --bg-primary: #030504;
-  --bg-secondary: #070c09;
-  --bg-card: rgba(9, 16, 12, 0.85);
-  --bg-glass: rgba(16, 185, 129, 0.06);
-  --border-glass: rgba(34, 197, 94, 0.26);
+  --bg-primary: #07090d;
+  --bg-secondary: #0c1016;
+  --bg-card: rgba(15, 20, 26, 0.82);
+  --bg-glass: rgba(255, 255, 255, 0.035);
+  --border-glass: rgba(255, 255, 255, 0.09);
   --text-primary: #f8fafc;
   --text-secondary: #94a3b8;
   --text-muted: #64748b;
   --accent-blue: #10b981;
-  --accent-violet: #16a34a;
-  --accent-cyan: #4ade80;
-  --gradient-brand: linear-gradient(135deg, #10b981 0%, #059669 55%, #22c55e 100%);
-  --gradient-hero: linear-gradient(180deg, rgba(3,5,4,0.22) 0%, rgba(3,5,4,0.88) 65%, #030504 100%);
+  --accent-violet: #059669;
+  --accent-cyan: #34d399;
+  --gradient-brand: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  --gradient-hero: linear-gradient(180deg, rgba(7,9,13,0.18) 0%, rgba(7,9,13,0.82) 68%, #07090d 100%);
   --status-green: #10b981;
   --status-red: #ef4444;
   --status-blue: #3b82f6;
@@ -22,7 +22,7 @@
   --radius-sm: 8px;
   --radius-md: 14px;
   --radius-lg: 20px;
-  --shadow-glow: 0 10px 36px -8px rgba(16, 185, 129, 0.48), 0 0 22px rgba(34, 197, 94, 0.22);
+  --shadow-glow: 0 12px 32px -10px rgba(16, 185, 129, 0.35);
 }
 
 [data-theme="cyber"] {
@@ -56,11 +56,8 @@
 html, body {
   background-color: var(--bg-primary);
   background-image:
-    radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.10), transparent 36%),
-    radial-gradient(circle at 85% 20%, rgba(34, 197, 94, 0.08), transparent 40%),
-    linear-gradient(rgba(16, 185, 129, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(16, 185, 129, 0.04) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+    radial-gradient(circle at 18% 12%, rgba(16, 185, 129, 0.07), transparent 42%),
+    radial-gradient(circle at 82% 18%, rgba(59, 130, 246, 0.05), transparent 45%);
   color: var(--text-primary);
   font-family: 'Rajdhani', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   font-size: 16px;

@@ -28,8 +28,11 @@ document.addEventListener('DOMContentLoaded', async () => {
 async function loadAuditorium(initial = false) {
   try {
     layout = await CineverseAPI.request(`/api/shows/${showId}/auditorium`);
-    document.getElementById('show-header-title').textContent =
-      `${layout.movie.title} • ${layout.theatreName} (${layout.screenName}) • ${layout.showDate} ${layout.startTime.slice(0, 5)}`;
+    document.getElementById('show-header-title').textContent = layout.movie.title;
+    const subEl = document.getElementById('show-header-sub');
+    if (subEl) {
+      subEl.textContent = `${layout.theatreName} • ${layout.screenName} • ${layout.showDate} ${layout.startTime.slice(0, 5)}`;
+    }
 
     const cc = layout.crowdComfort;
     const badge = document.getElementById('show-comfort-badge');
@@ -218,6 +221,34 @@ function stopHoldCountdown() {
   document.getElementById('hold-timer-pill').style.display = 'none';
 }
 
+function playDolbyAtmosChime() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const now = ctx.currentTime;
+    // Spatial sub-bass + surround harmonic sweep
+    [55, 110, 220, 330].forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const panner = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+      osc.type = idx === 0 ? 'sine' : 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(idx === 0 ? 0.14 : 0.05, now + 0.25);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.6);
+      if (panner) {
+        panner.pan.setValueAtTime(idx % 2 === 0 ? -0.6 : 0.6, now);
+        osc.connect(gain).connect(panner).connect(ctx.destination);
+      } else {
+        osc.connect(gain).connect(ctx.destination);
+      }
+      osc.start(now);
+      osc.stop(now + 1.65);
+    });
+  } catch {}
+}
+
 function bindUIEvents() {
   document.querySelectorAll('[data-cam]').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -225,6 +256,28 @@ function bindUIEvents() {
       engine3D.setCameraPreset(btn.dataset.cam);
     });
   });
+
+  const screenTrailerBtn = document.getElementById('screen-trailer-btn');
+  const screenOverlay = document.getElementById('screen-trailer-overlay');
+  const screenIframe = document.getElementById('screen-trailer-iframe');
+  const closeScreenTrailerBtn = document.getElementById('close-screen-trailer-btn');
+  if (screenTrailerBtn && screenOverlay && screenIframe) {
+    screenTrailerBtn.addEventListener('click', () => {
+      if (!layout || !layout.movie || !layout.movie.trailerUrl) {
+        return CineverseAPI.toast('Trailer unavailable for this movie.', 'info');
+      }
+      playDolbyAtmosChime();
+      const sep = layout.movie.trailerUrl.includes('?') ? '&' : '?';
+      screenIframe.src = `${layout.movie.trailerUrl}${sep}autoplay=1&rel=0`;
+      screenOverlay.style.display = 'block';
+    });
+  }
+  if (closeScreenTrailerBtn && screenOverlay && screenIframe) {
+    closeScreenTrailerBtn.addEventListener('click', () => {
+      screenIframe.src = '';
+      screenOverlay.style.display = 'none';
+    });
+  }
 
   document.getElementById('preview-pov-btn').addEventListener('click', () => {
     const selectedSeats = layout.seats.filter(s => selectedSeatIds.includes(s.id));

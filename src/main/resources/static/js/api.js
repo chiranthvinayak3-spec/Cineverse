@@ -6,6 +6,31 @@
   }
 })();
 
+// Register Service Worker & handle PWA Install prompt
+let deferredInstallPrompt = null;
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+}
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  const btn = document.getElementById('install-app-btn');
+  if (btn) btn.style.display = 'inline-flex';
+});
+window.triggerPwaInstall = async function() {
+  if (!deferredInstallPrompt) {
+    CineverseAPI.toast('To install: use your browser menu → "Install App" or "Add to Home Screen".', 'info');
+    return;
+  }
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+  const btn = document.getElementById('install-app-btn');
+  if (btn) btn.style.display = 'none';
+};
+
 const CineverseAPI = {
   currentUser: null,
 
