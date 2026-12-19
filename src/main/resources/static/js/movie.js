@@ -198,6 +198,13 @@ function renderMovie(m) {
   document.getElementById('movie-hero').style.backgroundImage = `url('${m.backdropUrl || m.posterUrl || CineverseAPI.fallbackPoster()}')`;
   const posterEl = document.getElementById('movie-poster');
   posterEl.onerror = () => { posterEl.onerror = null; posterEl.src = CineverseAPI.fallbackPoster(); };
+  posterEl.onload = () => {
+    if (posterEl.naturalWidth > posterEl.naturalHeight * 1.1) {
+      posterEl.style.width = '330px';
+    } else {
+      posterEl.style.width = '225px';
+    }
+  };
   posterEl.src = m.posterUrl || CineverseAPI.fallbackPoster();
   document.getElementById('movie-status-tag').textContent = m.status.replace('_', ' ');
   document.getElementById('movie-title').textContent = m.title;

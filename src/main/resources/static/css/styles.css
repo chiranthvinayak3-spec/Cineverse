@@ -757,19 +757,50 @@ a { color: inherit; text-decoration: none; }
   position: relative;
   aspect-ratio: 2 / 3;
   overflow: hidden;
-  background: #0d131c;
+  background: #0d111a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.movie-poster-wrap::before {
+  content: '';
+  position: absolute;
+  inset: -14px;
+  background-image: var(--poster-bg, none);
+  background-size: cover;
+  background-position: center;
+  filter: blur(18px) brightness(0.45) saturate(1.25);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: 0;
+}
+.movie-poster-wrap.is-landscape::before {
+  opacity: 1;
 }
 .movie-poster-wrap img {
+  position: relative;
+  z-index: 1;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: top center;
   transition: transform 0.4s var(--ease-smooth);
 }
-.movie-card:hover .movie-poster-wrap img { transform: scale(1.06); }
+.movie-poster-wrap.is-landscape img {
+  object-fit: contain;
+  object-position: center;
+  height: auto;
+  max-height: 100%;
+  width: 100%;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.72);
+}
+.movie-card:hover .movie-poster-wrap:not(.is-landscape) img { transform: scale(1.05); }
+.movie-card:hover .movie-poster-wrap.is-landscape img { transform: scale(1.04); }
 
 .poster-play-overlay {
   position: absolute;
   inset: 0;
+  z-index: 2;
   background: linear-gradient(180deg, transparent 45%, rgba(4, 7, 10, 0.88) 100%);
   opacity: 0;
   display: flex;
@@ -781,12 +812,12 @@ a { color: inherit; text-decoration: none; }
 .movie-card:hover .poster-play-overlay { opacity: 1; }
 .poster-tap-hint {
   font-size: 0.78rem;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #ecfdf5;
-  background: rgba(16, 185, 129, 0.28);
-  border: 1px solid rgba(52, 211, 153, 0.65);
+  color: #fef3c7;
+  background: rgba(245, 158, 11, 0.28);
+  border: 1px solid rgba(251, 191, 36, 0.72);
   padding: 0.24rem 0.68rem;
   border-radius: 999px;
 }
@@ -795,6 +826,7 @@ a { color: inherit; text-decoration: none; }
   position: absolute;
   top: 0.65rem;
   right: 0.65rem;
+  z-index: 3;
   background: rgba(6, 8, 12, 0.86);
   backdrop-filter: blur(8px);
   border: 1px solid rgba(250, 204, 21, 0.5);
@@ -809,9 +841,10 @@ a { color: inherit; text-decoration: none; }
   position: absolute;
   top: 0.65rem;
   left: 0.65rem;
-  background: rgba(6, 8, 12, 0.85);
-  border: 1px solid rgba(52, 211, 153, 0.5);
-  color: #6ee7b7;
+  z-index: 3;
+  background: rgba(6, 8, 12, 0.86);
+  border: 1px solid rgba(245, 158, 11, 0.55);
+  color: #fde68a;
   padding: 0.16rem 0.5rem;
   border-radius: 6px;
   font-size: 0.68rem;

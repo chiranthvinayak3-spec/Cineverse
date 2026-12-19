@@ -416,10 +416,11 @@ function renderMovieGrid(containerId, movies, trailersOnly = false) {
     const delay = Math.min(idx * 40, 320);
     const isUpcoming = trailersOnly || m.status === 'UPCOMING';
     const bookingUrl = `/movie.html?id=${m.id}`;
+    const safePoster = CineverseAPI.escapeHtml(m.posterUrl || '/images/poster-fallback.svg');
     return `
       <article class="movie-card" style="animation-delay:${delay}ms;" role="link" tabindex="0" data-id="${m.id}" data-upcoming="${isUpcoming}" data-href="${bookingUrl}" aria-label="${CineverseAPI.escapeHtml(m.title)}">
-        <div class="movie-poster-wrap">
-          <img src="${CineverseAPI.escapeHtml(m.posterUrl)}" alt="${CineverseAPI.escapeHtml(m.title)}" loading="lazy" onerror="this.onerror=null;this.src='/images/poster-fallback.svg';" />
+        <div class="movie-poster-wrap" style="--poster-bg:url('${safePoster}');">
+          <img src="${safePoster}" alt="${CineverseAPI.escapeHtml(m.title)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/images/poster-fallback.svg';" />
           <span class="status-ribbon ${isUpcoming ? 'upcoming' : ''}">${isUpcoming ? 'Trailer Only' : 'Now Showing'}</span>
           <span class="rating-pill">★ ${m.rating}</span>
           <div class="poster-play-overlay">
@@ -439,6 +440,31 @@ function renderMovieGrid(containerId, movies, trailersOnly = false) {
       </article>
     `;
   }).join('');
+
+  // Smart auto-framing: never crop landscape 16:9 trailer thumbnails inside portrait 2:3 cards!
+  grid.querySelectorAll('.movie-poster-wrap img').forEach(img => {
+    const applyFit = () => {
+      if (!img.naturalWidth || !img.naturalHeight) return;
+      const ratio = img.naturalWidth / img.naturalHeight;
+      if (ratio > 1.05) {
+        img.parentElement.classList.add('is-landscape');
+        // Upgrade YouTube 4:3 hqdefault (which has black bars) to crisp un-letterboxed maxresdefault if available
+        if (img.src.includes('i.ytimg.com/vi/') && img.src.includes('/hqdefault.jpg')) {
+          const hdUrl = img.src.replace('/hqdefault.jpg', '/maxresdefault.jpg');
+          const probe = new Image();
+          probe.onload = () => {
+            if (probe.naturalWidth >= 1200) {
+              img.src = hdUrl;
+              img.parentElement.style.setProperty('--poster-bg', `url('${hdUrl}')`);
+            }
+          };
+          probe.src = hdUrl;
+        }
+      }
+    };
+    if (img.complete) applyFit();
+    else img.addEventListener('load', applyFit, { once: true });
+  });
 
   grid.querySelectorAll('.movie-card').forEach(card => {
     const isUp = card.dataset.upcoming === 'true';
