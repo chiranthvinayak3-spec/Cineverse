@@ -37,6 +37,9 @@ public class PublicCinemaController {
     @Value("${cineverse.maps.api-key:}")
     private String googleMapsApiKey;
 
+    @Value("${cineverse.auth.google-client-id:}")
+    private String googleClientId;
+
     public PublicCinemaController(MovieAndShowService movieAndShowService,
                                   IndianMovieSyncService indianMovieSyncService,
                                   ReviewRepository reviewRepository,
@@ -51,6 +54,7 @@ public class PublicCinemaController {
     public ResponseEntity<Map<String, Object>> publicConfig() {
         return ResponseEntity.ok(Map.of(
                 "googleMapsApiKey", googleMapsApiKey != null ? googleMapsApiKey : "",
+                "googleClientId", googleClientId != null ? googleClientId : "",
                 "tmdbConfigured", indianMovieSyncService.isTmdbConfigured()
         ));
     }

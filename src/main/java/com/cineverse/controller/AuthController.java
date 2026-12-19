@@ -35,6 +35,11 @@ public class AuthController {
         return ResponseEntity.ok(authService.login(req, request));
     }
 
+    @PostMapping("/google")
+    public ResponseEntity<UserDto> googleLogin(@RequestBody Map<String, String> body, HttpServletRequest request) {
+        return ResponseEntity.ok(authService.loginWithGoogle(body.get("credential"), request));
+    }
+
     @PostMapping("/logout")
     public ResponseEntity<Map<String, String>> logout(HttpServletRequest request) {
         HttpSession session = request.getSession(false);

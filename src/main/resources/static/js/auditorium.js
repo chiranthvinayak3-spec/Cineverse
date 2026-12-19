@@ -25,11 +25,21 @@ document.addEventListener('DOMContentLoaded', async () => {
     onSnackStandClick: () => openSnacksModal()
   });
 
-  await Promise.all([loadAuditorium(true), loadConcessions()]);
+  await Promise.all([loadAuditorium(true), loadConcessions(), loadConcoursePosters()]);
   connectWebSocket();
   bindUIEvents();
   window.addEventListener('cineverse:currency', () => { renderSelectionPanel(); renderSnacksModal(); });
 });
+
+async function loadConcoursePosters() {
+  try {
+    const movies = await CineverseAPI.request('/api/movies');
+    const urls = movies.slice(0, 6).map(m => m.posterUrl).filter(Boolean);
+    if (engine3D && urls.length) {
+      engine3D.loadConcoursePosters(urls);
+    }
+  } catch {}
+}
 
 async function loadConcessions() {
   try {
@@ -256,6 +266,7 @@ function playDolbyAtmosChime() {
     lpf.frequency.setValueAtTime(135, now);
     lpf.connect(ctx.destination);
 
+    const bassScale = Math.max(0.05, Number(document.getElementById('bass-slider')?.value ?? 75) / 100);
     [36, 54].forEach((freq, i) => {
       const sub = ctx.createOscillator();
       const subGain = ctx.createGain();
@@ -263,7 +274,7 @@ function playDolbyAtmosChime() {
       sub.frequency.setValueAtTime(freq, now);
       sub.frequency.exponentialRampToValueAtTime(freq * 0.78, now + 2.2);
       subGain.gain.setValueAtTime(0.001, now);
-      subGain.gain.exponentialRampToValueAtTime(i === 0 ? 0.55 : 0.35, now + 0.18);
+      subGain.gain.exponentialRampToValueAtTime((i === 0 ? 0.55 : 0.35) * bassScale, now + 0.18);
       subGain.gain.exponentialRampToValueAtTime(0.0001, now + 2.3);
       sub.connect(subGain).connect(lpf);
       sub.start(now);
@@ -331,6 +342,12 @@ function bindUIEvents() {
   document.getElementById('apply-coupon-btn')?.addEventListener('click', applyCouponCode);
   document.getElementById('join-waitlist-btn')?.addEventListener('click', joinWaitlist);
 
+  document.getElementById('tour-btn')?.addEventListener('click', () => {
+    document.getElementById('pov-banner').style.display = 'none';
+    CineverseAPI.toast('Entering from Popcorn Concourse → Entry Gate → Center Seat...', 'info');
+    engine3D.startAisleTour();
+  });
+
   const screenTrailerBtn = document.getElementById('screen-trailer-btn');
   let trailerPlayingOnScreen = false;
   let lightsBeforeTrailer = true;
@@ -345,10 +362,31 @@ function bindUIEvents() {
         engine3D.setLightsOn(false);
         if (lightsBtn) lightsBtn.textContent = '🌙 Lights: OFF';
         playDolbyAtmosChime();
-        engine3D.projectTrailerOnScreen(layout.movie.trailerUrl);
-        trailerPlayingOnScreen = true;
-        screenTrailerBtn.textContent = '⏹ Stop Screen Trailer';
-        CineverseAPI.toast('House lights dimmed — Dolby Atmos screening started!', 'success');
+
+        // 2-second IMAX Pre-Show Countdown Sequence
+        const pre = document.getElementById('preshow-overlay');
+        const cnt = document.getElementById('preshow-count');
+        const ttl = document.getElementById('preshow-title');
+        if (pre && cnt) {
+          pre.style.display = 'flex';
+          cnt.textContent = '2';
+          ttl.textContent = 'DIMMING HOUSE LIGHTS';
+          setTimeout(() => {
+            cnt.textContent = '1';
+            ttl.textContent = 'DOLBY ATMOS CALIBRATING';
+          }, 900);
+          setTimeout(() => {
+            pre.style.display = 'none';
+            engine3D.projectTrailerOnScreen(layout.movie.trailerUrl);
+            trailerPlayingOnScreen = true;
+            screenTrailerBtn.textContent = '⏹ Stop Screen Trailer';
+            CineverseAPI.toast('Now Screening on IMAX GT Screen!', 'success');
+          }, 1850);
+        } else {
+          engine3D.projectTrailerOnScreen(layout.movie.trailerUrl);
+          trailerPlayingOnScreen = true;
+          screenTrailerBtn.textContent = '⏹ Stop Screen Trailer';
+        }
       } else {
         engine3D.stopScreenTrailer();
         lightsOn = lightsBeforeTrailer;
@@ -366,7 +404,7 @@ function bindUIEvents() {
     const seat = selectedSeats[0];
     const metrics = engine3D.enterSeatPOV(seat);
     document.getElementById('pov-metrics').textContent =
-      `Seat ${seat.seatCode} (${seat.category}) • Viewing Angle: ${metrics.viewingAngleDeg}° • Distance: ${metrics.distanceMeters}m`;
+      `Seat ${seat.seatCode} (${seat.category}) • Angle: ${metrics.viewingAngleDeg}° • Head-Tilt: ${metrics.headTiltDeg}° • Dist: ${metrics.distanceMeters}m • ${metrics.tier}`;
     document.getElementById('pov-banner').style.display = 'flex';
   });
 
@@ -421,7 +459,7 @@ window.jumpPov = function(seatId) {
   if (!seat) return;
   const metrics = engine3D.enterSeatPOV(seat);
   document.getElementById('pov-metrics').textContent =
-    `Seat ${seat.seatCode} (${seat.category}) • Viewing Angle: ${metrics.viewingAngleDeg}° • Distance: ${metrics.distanceMeters}m`;
+    `Seat ${seat.seatCode} (${seat.category}) • Angle: ${metrics.viewingAngleDeg}° • Head-Tilt: ${metrics.headTiltDeg}° • Dist: ${metrics.distanceMeters}m • ${metrics.tier}`;
   document.getElementById('pov-banner').style.display = 'flex';
 };
 

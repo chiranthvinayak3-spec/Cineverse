@@ -33,10 +33,14 @@
             <button class="btn btn-sm btn-outline" data-cam="front">Front</button>
             <button class="btn btn-sm btn-outline" data-cam="top">Top</button>
             <button class="btn btn-sm btn-outline" data-cam="iso">Iso</button>
+            <button id="tour-btn" class="btn btn-sm btn-outline" title="Walk from popcorn concourse into the hall">🚶 Tour</button>
             <button id="heatmap-toggle-btn" class="btn btn-sm btn-outline" title="Dolby Atmos viewing quality heatmap">🎧 Atmos Map</button>
             <button id="snacks-open-btn" class="btn btn-sm btn-outline" title="Pre-order popcorn & combos">🍿 Snacks</button>
             <button id="lights-toggle-btn" class="btn btn-sm btn-outline">💡 Lights: ON</button>
             <button id="screen-trailer-btn" class="btn btn-sm btn-primary">▶ Dolby Atmos Trailer</button>
+            <label style="display:inline-flex;align-items:center;gap:0.3rem;font-size:0.72rem;color:var(--text-secondary);padding:0 0.35rem;" title="Dolby Atmos Sub-Bass Level">
+              🔊<input id="bass-slider" type="range" min="0" max="100" value="75" style="width:56px;accent-color:#10b981;" />
+            </label>
           </div>
         </div>
         <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
@@ -49,6 +53,13 @@
       </div>
 
       <div id="three-canvas-container"></div>
+
+      <!-- Pre-Show Countdown Overlay -->
+      <div id="preshow-overlay" style="display:none;position:absolute;inset:0;z-index:20;background:radial-gradient(circle, rgba(2,6,12,0.86) 0%, rgba(0,0,0,0.96) 100%);align-items:center;justify-content:center;flex-direction:column;gap:0.7rem;text-align:center;pointer-events:none;">
+        <div style="font-size:0.78rem;letter-spacing:0.22em;color:var(--accent-cyan);font-weight:700;">CINEVERSE IMAX • DOLBY ATMOS</div>
+        <div id="preshow-title" style="font-family:'Orbitron',sans-serif;font-size:clamp(1.3rem,3vw,2.2rem);font-weight:800;">DIMMING HOUSE LIGHTS</div>
+        <div id="preshow-count" style="font-family:'Orbitron',sans-serif;font-size:3rem;color:#34d399;font-weight:900;">2</div>
+      </div>
 
       <!-- Virtual Seat View Overlay -->
       <div id="pov-banner" class="pov-banner">

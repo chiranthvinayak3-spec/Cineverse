@@ -1138,7 +1138,14 @@ th { color: var(--text-secondary); font-weight: 700; font-size: 0.78rem; text-tr
   .review-form-grid { grid-template-columns: 1fr !important; }
   .viewport-panel { min-height: 400px; }
   #three-canvas-container { min-height: 330px; }
-  .camera-toolbar .btn-sm { padding: 0.34rem 0.58rem; font-size: 0.75rem; }
+  .camera-toolbar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    max-width: calc(100vw - 2rem);
+    scrollbar-width: none;
+  }
+  .camera-toolbar::-webkit-scrollbar { display: none; }
+  .camera-toolbar .btn-sm { padding: 0.34rem 0.58rem; font-size: 0.75rem; flex-shrink: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

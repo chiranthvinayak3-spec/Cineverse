@@ -55,4 +55,66 @@ document.addEventListener('DOMContentLoaded', () => {
       CineverseAPI.toast(err.message, 'error');
     }
   });
+
+  initGoogleSignIn(redirectTarget);
 });
+
+async function initGoogleSignIn(redirectTarget) {
+  const slot = document.getElementById('google-signin-slot');
+  const fallbackBtn = document.getElementById('google-setup-btn');
+  const note = document.getElementById('google-config-note');
+  if (!slot || !fallbackBtn) return;
+
+  try {
+    const cfg = await CineverseAPI.request('/api/config/public');
+    const clientId = (cfg && cfg.googleClientId) ? cfg.googleClientId.trim() : '';
+    if (!clientId) {
+      slot.style.display = 'none';
+      fallbackBtn.style.display = 'inline-flex';
+      if (note) note.style.display = 'block';
+      fallbackBtn.addEventListener('click', () => {
+        CineverseAPI.toast('Google Login requires GOOGLE_CLIENT_ID (OAuth 2.0 Web Client ID) in your environment variables.', 'info');
+      });
+      return;
+    }
+
+    const script = document.createElement('script');
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true;
+    script.defer = true;
+    script.onload = () => {
+      if (!window.google || !window.google.accounts || !window.google.accounts.id) return;
+      window.google.accounts.id.initialize({
+        client_id: clientId,
+        callback: async (response) => {
+          try {
+            const user = await CineverseAPI.request('/api/auth/google', {
+              method: 'POST',
+              body: JSON.stringify({ credential: response.credential })
+            });
+            CineverseAPI.toast(`Signed in with Google as ${user.fullName}!`, 'success');
+            window.location.href = user.role === 'ADMIN' && redirectTarget === '/' ? '/admin.html' : redirectTarget;
+          } catch (err) {
+            CineverseAPI.toast(err.message, 'error');
+          }
+        }
+      });
+      window.google.accounts.id.renderButton(slot, {
+        theme: 'outline',
+        size: 'large',
+        shape: 'pill',
+        text: 'continue_with',
+        width: 340
+      });
+    };
+    script.onerror = () => {
+      slot.style.display = 'none';
+      fallbackBtn.style.display = 'inline-flex';
+      fallbackBtn.addEventListener('click', () => CineverseAPI.toast('Could not load Google Identity Services.', 'error'));
+    };
+    document.head.appendChild(script);
+  } catch {
+    slot.style.display = 'none';
+    fallbackBtn.style.display = 'inline-flex';
+  }
+}
