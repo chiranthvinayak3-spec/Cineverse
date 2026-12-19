@@ -171,6 +171,7 @@ a { color: inherit; text-decoration: none; }
   align-items: center;
   gap: 0.65rem;
   min-width: 0;
+  flex-shrink: 0;
 }
 
 .hamburger-btn {
@@ -215,12 +216,14 @@ a { color: inherit; text-decoration: none; }
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 1.2rem;
+  gap: 0.95rem;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .nav-link {
   color: var(--text-secondary);
-  font-size: 0.92rem;
+  font-size: 0.86rem;
   font-weight: 600;
   white-space: nowrap;
   position: relative;
@@ -860,10 +863,17 @@ a { color: inherit; text-decoration: none; }
 /* 3D Auditorium Workspace */
 .auditorium-layout {
   display: grid;
-  grid-template-columns: 1fr 380px;
+  grid-template-columns: minmax(0, 1fr) 370px;
   gap: 1.15rem;
   padding: 1rem 3%;
   min-height: calc(100vh - 64px);
+  width: 100%;
+  max-width: 100%;
+}
+
+.auditorium-layout > * {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .viewport-panel {
@@ -873,6 +883,8 @@ a { color: inherit; text-decoration: none; }
   background: radial-gradient(circle at 50% 25%, #111827 0%, #05060a 100%);
   overflow: hidden;
   min-height: 600px;
+  min-width: 0;
+  max-width: 100%;
   display: flex;
   flex-direction: column;
 }
@@ -1116,31 +1128,39 @@ th { color: var(--text-secondary); font-weight: 700; font-size: 0.78rem; text-tr
 }
 
 /* Responsive Breakpoints */
-@media (max-width: 1120px) {
+@media (max-width: 1420px) {
+  .live-pill { display: none; }
+}
+
+@media (max-width: 1180px) {
   .nav-links { display: none; }
   .desktop-only { display: none !important; }
 }
 
 @media (max-width: 1024px) {
-  .auditorium-layout { grid-template-columns: 1fr; padding: 0.75rem 3%; gap: 1rem; }
-  .viewport-panel { min-height: auto; overflow: visible; }
-  /* Stack HUD & POV cleanly outside the 3D canvas so NOTHING ever overlaps on phones */
+  .auditorium-layout { grid-template-columns: minmax(0, 1fr); padding: 0.7rem 2.5%; gap: 0.9rem; width: 100%; overflow-x: hidden; }
+  .viewport-panel { min-height: auto; overflow: hidden; width: 100%; max-width: 100%; }
+  /* Stack HUD & POV cleanly outside the 3D canvas so NOTHING ever overlaps or overflows on phones */
   .hud-top {
     position: static;
-    padding: 0.7rem;
+    padding: 0.65rem;
     background: rgba(12, 12, 20, 0.96);
     border-bottom: 1px solid var(--border-glass);
     pointer-events: auto;
     flex-direction: column;
     align-items: stretch;
-    gap: 0.55rem;
+    gap: 0.5rem;
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
   }
-  .hud-top > div { width: 100%; max-width: 100% !important; }
+  .hud-top > div { width: 100%; max-width: 100% !important; min-width: 0; }
   #corner-show-hud { max-width: 100% !important; width: 100%; }
-  #three-canvas-container { min-height: 320px; height: 320px; flex: none; }
+  #three-canvas-container { min-height: 300px; height: 300px; width: 100%; max-width: 100%; flex: none; overflow: hidden; }
   .pov-banner {
     position: static;
     transform: none;
+    width: 100%;
     max-width: 100%;
     border-radius: 0;
     border-left: 0;
@@ -1148,7 +1168,8 @@ th { color: var(--text-secondary); font-weight: 700; font-size: 0.78rem; text-tr
     margin: 0;
     justify-content: space-between;
   }
-  .sidebar-panel { max-height: none; padding-right: 0; }
+  .sidebar-panel { max-height: none; padding-right: 0; width: 100%; min-width: 0; }
+  .sidebar-panel .glass-card { width: 100%; max-width: 100%; min-width: 0; }
   .filter-bar { grid-template-columns: 1fr 1fr; }
   .profile-grid { grid-template-columns: 1fr; }
 }
