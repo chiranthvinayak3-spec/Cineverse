@@ -59,7 +59,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Home Theatre Trailer Modal close handlers
   const modal = document.getElementById('home-trailer-modal');
   const closeModal = () => {
-    document.getElementById('home-trailer-iframe').src = '';
+    const shell = modal.querySelector('.cinema-screen-shell');
+    if (shell) shell.innerHTML = '<iframe id="home-trailer-iframe" src="" allowfullscreen></iframe>';
     modal.classList.remove('open');
   };
   document.getElementById('home-close-trailer-btn').addEventListener('click', closeModal);
@@ -374,14 +375,34 @@ function openHomeCinemaModal(movie) {
   }
   playTheatreBassIntro();
   const modal = document.getElementById('home-trailer-modal');
-  const origin = encodeURIComponent(window.location.origin);
-  const sep = movie.trailerUrl.includes('?') ? '&' : '?';
-  document.getElementById('home-trailer-title').textContent = `${movie.title} — Official Trailer`;
-  document.getElementById('home-trailer-iframe').src =
-    `${movie.trailerUrl}${sep}autoplay=1&mute=0&rel=0&modestbranding=1&playsinline=1&origin=${origin}`;
-  document.getElementById('home-trailer-book-link').href = `/movie.html?id=${movie.id}`;
-  document.getElementById('home-trailer-yt-link').href = movie.trailerUrl.replace('/embed/', '/watch?v=');
+  const titleEl = document.getElementById('home-trailer-title');
+  const bookLink = document.getElementById('home-trailer-book-link');
+  const ytLink = document.getElementById('home-trailer-yt-link');
+  const shell = modal.querySelector('.cinema-screen-shell');
+
+  titleEl.textContent = `${movie.title} — Official Trailer`;
+  if (bookLink) {
+    if (movie.status === 'UPCOMING') {
+      bookLink.href = `/movie.html?id=${movie.id}`;
+      bookLink.textContent = 'View Details';
+    } else {
+      bookLink.href = `/movie.html?id=${movie.id}`;
+      bookLink.textContent = 'Book Tickets';
+    }
+  }
+  const vidMatch = movie.trailerUrl.match(/\/embed\/([a-zA-Z0-9_-]{11})/);
+  const vidId = vidMatch ? vidMatch[1] : null;
+  ytLink.href = vidId ? `https://www.youtube.com/watch?v=${vidId}` : movie.trailerUrl.replace('/embed/', '/watch?v=');
+
+  // Open modal FIRST so browser treats iframe as visible during playback
   modal.classList.add('open');
+
+  // Create a brand-new iframe every time with controls=1 & no conflicting origin param
+  const embedSrc = vidId
+    ? `https://www.youtube.com/embed/${vidId}?autoplay=1&rel=0&modestbranding=1&playsinline=1&controls=1`
+    : `${movie.trailerUrl}${movie.trailerUrl.includes('?') ? '&' : '?'}autoplay=1&rel=0&playsinline=1&controls=1`;
+
+  shell.innerHTML = `<iframe id="home-trailer-iframe" src="${embedSrc}" title="${CineverseAPI.escapeHtml(movie.title)} Trailer" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
 }
 
 function playTheatreBassIntro() {
@@ -441,25 +462,24 @@ function renderMovieGrid(containerId, movies, trailersOnly = false) {
     `;
   }).join('');
 
-  // Smart auto-framing: never crop landscape 16:9 trailer thumbnails inside portrait 2:3 cards!
+  // Fill every poster box cleanly edge-to-edge: upgrade YouTube hqdefault (black bars) to maxresdefault,
+  // or crop out baked-in bars cleanly with .yt-hq-fallback scale if no HD still exists
   grid.querySelectorAll('.movie-poster-wrap img').forEach(img => {
     const applyFit = () => {
       if (!img.naturalWidth || !img.naturalHeight) return;
-      const ratio = img.naturalWidth / img.naturalHeight;
-      if (ratio > 1.05) {
-        img.parentElement.classList.add('is-landscape');
-        // Upgrade YouTube 4:3 hqdefault (which has black bars) to crisp un-letterboxed maxresdefault if available
-        if (img.src.includes('i.ytimg.com/vi/') && img.src.includes('/hqdefault.jpg')) {
-          const hdUrl = img.src.replace('/hqdefault.jpg', '/maxresdefault.jpg');
-          const probe = new Image();
-          probe.onload = () => {
-            if (probe.naturalWidth >= 1200) {
-              img.src = hdUrl;
-              img.parentElement.style.setProperty('--poster-bg', `url('${hdUrl}')`);
-            }
-          };
-          probe.src = hdUrl;
-        }
+      if (img.src.includes('i.ytimg.com/vi/') && img.src.includes('/hqdefault.jpg')) {
+        const hdUrl = img.src.replace('/hqdefault.jpg', '/maxresdefault.jpg');
+        const probe = new Image();
+        probe.onload = () => {
+          if (probe.naturalWidth >= 1200) {
+            img.src = hdUrl;
+            img.parentElement.classList.remove('yt-hq-fallback');
+          } else {
+            img.parentElement.classList.add('yt-hq-fallback');
+          }
+        };
+        probe.onerror = () => img.parentElement.classList.add('yt-hq-fallback');
+        probe.src = hdUrl;
       }
     };
     if (img.complete) applyFit();

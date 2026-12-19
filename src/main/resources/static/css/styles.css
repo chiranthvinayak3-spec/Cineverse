@@ -755,47 +755,24 @@ a { color: inherit; text-decoration: none; }
 
 .movie-poster-wrap {
   position: relative;
-  aspect-ratio: 2 / 3;
+  aspect-ratio: 3 / 4;
   overflow: hidden;
   background: #0d111a;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.movie-poster-wrap::before {
-  content: '';
-  position: absolute;
-  inset: -14px;
-  background-image: var(--poster-bg, none);
-  background-size: cover;
-  background-position: center;
-  filter: blur(18px) brightness(0.45) saturate(1.25);
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  z-index: 0;
-}
-.movie-poster-wrap.is-landscape::before {
-  opacity: 1;
 }
 .movie-poster-wrap img {
-  position: relative;
-  z-index: 1;
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: top center;
+  object-position: center 18%;
   transition: transform 0.4s var(--ease-smooth);
 }
-.movie-poster-wrap.is-landscape img {
-  object-fit: contain;
-  object-position: center;
-  height: auto;
-  max-height: 100%;
-  width: 100%;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.72);
+.movie-poster-wrap.yt-hq-fallback img {
+  transform: scale(1.36);
+  object-position: center center;
 }
-.movie-card:hover .movie-poster-wrap:not(.is-landscape) img { transform: scale(1.05); }
-.movie-card:hover .movie-poster-wrap.is-landscape img { transform: scale(1.04); }
+.movie-card:hover .movie-poster-wrap:not(.yt-hq-fallback) img { transform: scale(1.06); }
+.movie-card:hover .movie-poster-wrap.yt-hq-fallback img { transform: scale(1.44); }
 
 .poster-play-overlay {
   position: absolute;

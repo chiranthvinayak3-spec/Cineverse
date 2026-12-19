@@ -160,7 +160,7 @@ public class DataInitializer implements CommandLineRunner {
 
                 createMovie("Maatrubhumi: May War Rest in Peace",
                         "A gripping military action-drama set in the freezing heights of the Galwan Valley, honoring courage and sacrifice on the frontier.",
-                        "Salman Khan (Col. Bikkumalla), Chitrangda Singh (Lead), Apoorva Lakhia (Director)",
+                        "Salman Khan (Col. Bikkumalla), Chitrangda Singh (Lead), Abhilash Chaudhary (Cast), Ankur Bhatia (Cast), Pritam (Music), Salma Khan (Producer)",
                         "Apoorva Lakhia", 158, "War / Action", "Hindi", "UA", 8.8,
                         LocalDate.of(2026, 12, 4),
                         "https://upload.wikimedia.org/wikipedia/en/f/f0/Maatrubhumi_film_poster.jpg",
@@ -170,7 +170,7 @@ public class DataInitializer implements CommandLineRunner {
 
                 createMovie("Eetha",
                         "Maddock Films' musical biographical drama chronicling the extraordinary life and resilience of legendary Lavani artist Vithabai Narayangaonkar.",
-                        "Shraddha Kapoor (Vithabai), Randeep Hooda (Lead), Nana Patekar (Cast), Laxman Utekar (Director)",
+                        "Shraddha Kapoor (Vithabai), Randeep Hooda (Lead), Nana Patekar (Cast), Mohd. Zeeshan Ayyub (Cast), Ajay-Atul (Music), Dinesh Vijan (Producer)",
                         "Laxman Utekar", 152, "Drama / Musical", "Hindi", "UA", 9.0,
                         LocalDate.of(2026, 12, 4),
                         "https://upload.wikimedia.org/wikipedia/en/3/31/Eetha_poster.jpg",
@@ -180,7 +180,7 @@ public class DataInitializer implements CommandLineRunner {
 
                 createMovie("Vrushakarma",
                         "A pan-India mythological action-thriller following a treasure hunter chosen by destiny to confront an ancient supernatural force.",
-                        "Naga Chaitanya (Arjun), Meenakshi Chaudhary (Lead), Sparsh Shrivastava (Cast), Karthik Varma Dandu (Director)",
+                        "Naga Chaitanya (Arjun), Meenakshi Chaudhary (Lead), Sparsh Shrivastava (Cast), Jaya Prakash (Cast), B. Ajaneesh Loknath (Music), B. V. S. N. Prasad (Producer), Sukumar (Writer)",
                         "Karthik Varma Dandu", 160, "Thriller / Mythology", "Telugu", "UA", 8.9,
                         LocalDate.of(2026, 12, 4),
                         "https://upload.wikimedia.org/wikipedia/en/e/ef/Vrushakarma_%28film%29_poster.jpg",
@@ -240,7 +240,7 @@ public class DataInitializer implements CommandLineRunner {
 
                 createMovie("Patri Sarkar 1942",
                         "An inspiring Marathi historical drama portraying the fearless underground freedom movement of Satara during the 1942 Quit India era.",
-                        "Pravin Tarde (Lead), Ramesh Pardeshi (Cast), Sayaji Shinde (Cast)",
+                        "Pravin Tarde (Lead), Ramesh Pardeshi (Cast), Sayaji Shinde (Cast), Upendra Limaye (Cast), Harshada Khanvilkar (Cast), Devdutta Manisha Baji (Music)",
                         "Marathi Ensemble", 148, "Historical / Drama", "Marathi", "UA", 8.7,
                         LocalDate.of(2026, 11, 27),
                         "https://i.ytimg.com/vi/cB889yO9Ups/hqdefault.jpg",
@@ -250,7 +250,7 @@ public class DataInitializer implements CommandLineRunner {
 
                 createMovie("Sanjog",
                         "A heartfelt Punjabi family drama starring Jassie Gill and Neha Sharma weaving destiny, love, and redemption.",
-                        "Jassie Gill (Lead), Neha Sharma (Lead), Happy Raikoti (Cast)",
+                        "Jassie Gill (Lead), Neha Sharma (Lead), Happy Raikoti (Cast), Yograj Singh (Cast), Nirmal Rishi (Cast), Avvy Sra (Music)",
                         "Punjabi Ensemble", 144, "Drama / Romance", "Punjabi", "UA", 8.6,
                         LocalDate.of(2026, 11, 27),
                         "https://i.ytimg.com/vi/Xzn_71fpTS8/hqdefault.jpg",
@@ -260,7 +260,7 @@ public class DataInitializer implements CommandLineRunner {
 
                 createMovie("Anna From Mexico",
                         "Daali Dhananjay and Reeshma Nanaiah star in Shankar Guru's vibrant Sandalwood action-family entertainer packed with humor and heart.",
-                        "Daali Dhananjay (Lead), Reeshma Nanaiah (Lead), Vasuki Vaibhav (Music), Shankar Guru (Director)",
+                        "Daali Dhananjay (Lead), Reeshma Nanaiah (Lead), Rangayana Raghu (Cast), Chikkanna (Cast), Sadhu Kokila (Cast), Vasuki Vaibhav (Music), Kartik Gowda (Producer), Yogi G Raj (Producer)",
                         "Shankar Guru", 150, "Action / Drama", "Kannada", "UA", 8.9,
                         LocalDate.of(2026, 12, 11),
                         "https://i.ytimg.com/vi/iR4BZa1fneQ/hqdefault.jpg",
@@ -271,7 +271,7 @@ public class DataInitializer implements CommandLineRunner {
                 // === UPCOMING (TRAILERS ONLY — NO BOOKING YET) ===
                 createMovie("MissMatch",
                         "A breezy Kannada romantic-comedy family entertainer filled with sharp humor and modern relationships.",
-                        "Koushik Gowda (Lead), Ashwitha Hegde (Lead), Judah Sandhy (Music)",
+                        "Koushik Gowda (Lead), Ashwitha Hegde (Lead), Rangayana Raghu (Cast), Chikkanna (Cast), Judah Sandhy (Music), Sai Shrinidhi (Director)",
                         "Sai Shrinidhi", 140, "Romance / Comedy", "Kannada", "U", 8.6,
                         LocalDate.of(2027, 1, 8),
                         "https://i.ytimg.com/vi/IeJqBq6zhds/hqdefault.jpg",
@@ -281,7 +281,7 @@ public class DataInitializer implements CommandLineRunner {
 
                 createMovie("Sathya S/O Harishchandra",
                         "Nirup Bhandari and Sai Kumar lead this gripping Kannada drama balancing truth, family honor, and redemption.",
-                        "Nirup Bhandari (Lead), Sai Kumar (Cast), Brinda Acharya (Cast), Ankita Amar (Cast), Sachin Basrur (Music)",
+                        "Nirup Bhandari (Lead), Sai Kumar (Cast), Brinda Acharya (Cast), Ankita Amar (Cast), Sachin Basrur (Music), Pavan Kumar (Producer)",
                         "Kannada Ensemble", 148, "Drama / Thriller", "Kannada", "UA", 8.8,
                         LocalDate.of(2027, 1, 14),
                         "https://i.ytimg.com/vi/oxiGn2BIX4U/hqdefault.jpg",
@@ -291,7 +291,7 @@ public class DataInitializer implements CommandLineRunner {
 
                 createMovie("Vettuvam",
                         "Pa. Ranjith returns with a raw, hard-hitting Tamil social-action drama featuring Arya and an ensemble cast.",
-                        "Arya (Lead), Attakathi Dinesh (Cast), Pa. Ranjith (Director), Neelam Productions (Producer)",
+                        "Arya (Lead), Attakathi Dinesh (Cast), Ashok Selvan (Cast), Kalaiyarasan (Cast), Santhosh Narayanan (Music), Pa. Ranjith (Director)",
                         "Pa. Ranjith", 156, "Action / Drama", "Tamil", "UA", 9.0,
                         LocalDate.of(2027, 1, 14),
                         "https://i.ytimg.com/vi/ibXQvW6R0XE/hqdefault.jpg",
@@ -301,7 +301,7 @@ public class DataInitializer implements CommandLineRunner {
 
                 createMovie("Purushan",
                         "Vishal, Tamannaah Bhatia, and Yogi Babu reunite with Sundar C for a riotous Pongal Tamil action-comedy.",
-                        "Vishal (Lead), Tamannaah Bhatia (Lead), Yogi Babu (Cast), Hiphop Tamizha (Music)",
+                        "Vishal (Lead), Tamannaah Bhatia (Lead), Yogi Babu (Cast), VTV Ganesh (Cast), Hiphop Tamizha (Music), Sundar C (Director)",
                         "Sundar C", 152, "Action / Comedy", "Tamil", "UA", 8.7,
                         LocalDate.of(2027, 1, 15),
                         "https://i.ytimg.com/vi/q0N7kKRHbmM/hqdefault.jpg",
@@ -311,7 +311,7 @@ public class DataInitializer implements CommandLineRunner {
 
                 createMovie("Demonte Colony 3",
                         "Arulnithi faces an even darker supernatural force in R. Ajay Gnanamuthu's chilling Tamil horror-thriller trilogy finale.",
-                        "Arulnithi (Lead), Priya Bhavani Shankar (Lead), Sam C.S. (Music)",
+                        "Arulnithi (Lead), Priya Bhavani Shankar (Lead), Muthukumar (Cast), Meenakshi Govindarajan (Cast), Sam C.S. (Music), R. Ajay Gnanamuthu (Director)",
                         "R. Ajay Gnanamuthu", 145, "Horror / Thriller", "Tamil", "UA", 8.8,
                         LocalDate.of(2027, 1, 22),
                         "https://i.ytimg.com/vi/7Q81hnY9C0A/hqdefault.jpg",
@@ -321,7 +321,7 @@ public class DataInitializer implements CommandLineRunner {
 
                 createMovie("Mahakali",
                         "Prasanth Varma's grand PVCU mythological superhero epic expanding the HanuMan universe with Akshaye Khanna as Shukracharya.",
-                        "Akshaye Khanna (Shukracharya), Sriya Reddy (Cast), Prasanth Varma (Director)",
+                        "Akshaye Khanna (Shukracharya), Sriya Reddy (Cast), Teja Sajja (Cameo), Gowra Hari (Music), RKD Studios (Producer), Prasanth Varma (Director)",
                         "Prasanth Varma", 162, "Mythology / Action", "Telugu", "UA", 9.1,
                         LocalDate.of(2027, 1, 8),
                         "https://i.ytimg.com/vi/vk8lGBifxgM/hqdefault.jpg",
@@ -330,7 +330,7 @@ public class DataInitializer implements CommandLineRunner {
                         MovieStatus.UPCOMING, true, false),
                 createMovie("Bike Ambulance Dada",
                         "Inspired by a real-life hero from Bengal, Dev headlines this emotional Christmas theatrical release about selfless service.",
-                        "Dev (Lead), Vinay M Mudgil (Director), Nandy Movies (Producer)",
+                        "Dev (Lead), Rukmini Maitra (Lead), Saswata Chatterjee (Cast), Kharaj Mukherjee (Cast), Anupam Roy (Music), Vinay M Mudgil (Director)",
                         "Vinay M Mudgil", 146, "Drama / Biopic", "Bengali", "U", 8.9,
                         LocalDate.of(2026, 12, 24),
                         "https://i.ytimg.com/vi/Wisw3aOnS4Q/hqdefault.jpg",
@@ -450,32 +450,32 @@ public class DataInitializer implements CommandLineRunner {
         LocalDate tomorrow = today.plusDays(1);
         LocalDate dayAfter = today.plusDays(2);
 
-        // Schedule full daily timings (09:45, 13:15, 16:45, 20:15, 22:45) across Mysore, India & Global theatres
+        // Schedule rich daily timings across 15–20 worldwide theatres for EVERY NOW_SHOWING movie
         int scheduledIdx = 0;
         for (int i = 0; i < movies.size(); i++) {
             Movie m = movies.get(i);
             if (m.getStatus() != MovieStatus.NOW_SHOWING) {
                 continue;
             }
-            Screen s1 = screens.get(scheduledIdx % screens.size());
-            Screen s2 = screens.get((scheduledIdx + 3) % screens.size());
-            Screen s3 = screens.get((scheduledIdx + 6) % screens.size());
-            Screen s4 = screens.get((scheduledIdx + 11) % screens.size());
-            Screen mysScreen = screens.get(scheduledIdx % 3); // Ensure Mysuru always has live shows!
-            Screen blrScreen = screens.get(3); // Ensure Bengaluru IMAX always has rich Dec 2026 slate!
             scheduledIdx++;
-
-            createShow(m, s1, today, LocalTime.of(9, 45), BigDecimal.ONE);
-            createShow(m, s1, today, LocalTime.of(16, 45), BigDecimal.valueOf(1.10));
-            createShow(m, s1, today, LocalTime.of(20, 15), BigDecimal.valueOf(1.20));
-            createShow(m, s2, today, LocalTime.of(13, 15), BigDecimal.ONE);
-            createShow(m, s2, today, LocalTime.of(22, 45), BigDecimal.valueOf(1.15));
-            createShow(m, s4, today, LocalTime.of(15, 30), BigDecimal.ONE);
-            createShow(m, blrScreen, today, LocalTime.of(11, 15 + (scheduledIdx % 4) * 10), BigDecimal.ONE);
-            createShow(m, mysScreen, today, LocalTime.of(18, 30), BigDecimal.ONE);
-            createShow(m, mysScreen, tomorrow, LocalTime.of(14, 15), BigDecimal.ONE);
-            createShow(m, s3, tomorrow, LocalTime.of(17, 0), BigDecimal.valueOf(1.10));
-            createShow(m, s1, dayAfter, LocalTime.of(19, 30), BigDecimal.ONE);
+            // Every active release plays across 16 UNIQUE real theatres globally (including all Mysuru & Bengaluru IMAX halls!)
+            List<Screen> remainingScreens = screens.subList(4, screens.size());
+            for (int t = 0; t < 16 && t < screens.size(); t++) {
+                Screen sc = (t < 4)
+                        ? screens.get(t)
+                        : remainingScreens.get(((t - 4) + scheduledIdx) % remainingScreens.size());
+                LocalTime morning = LocalTime.of(9 + (t % 3), (scheduledIdx * 5 + t * 10) % 60);
+                LocalTime afternoon = LocalTime.of(13 + (t % 3), (scheduledIdx * 10) % 55);
+                LocalTime evening = LocalTime.of(18 + (t % 3), (t * 15) % 60);
+                createShow(m, sc, today, morning, BigDecimal.ONE);
+                if (t < 8) {
+                    createShow(m, sc, today, afternoon, BigDecimal.valueOf(1.05));
+                    createShow(m, sc, today, evening, BigDecimal.valueOf(1.15));
+                    createShow(m, sc, tomorrow, evening, BigDecimal.ONE);
+                } else {
+                    createShow(m, sc, tomorrow, afternoon, BigDecimal.ONE);
+                }
+            }
         }
 
         // Seed realistic Audience Reviews for all movies

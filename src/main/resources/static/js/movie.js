@@ -45,7 +45,35 @@ const WIKI_PORTRAITS = {
   'S. S. Rajamouli': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/SS_Rajamouli%2C_2021.jpg/330px-SS_Rajamouli%2C_2021.jpg',
   'Anupama Parameswaran': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/AnupamaParameswaran_%28cropped%29.jpg/330px-AnupamaParameswaran_%28cropped%29.jpg',
   'Jason Momoa': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Jason_Momoa_%2843055621224%29_%28cropped%29.jpg/330px-Jason_Momoa_%2843055621224%29_%28cropped%29.jpg',
-  'Florence Pugh': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/Florence_Pugh_2026.jpg/330px-Florence_Pugh_2026.jpg'
+  'Florence Pugh': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/Florence_Pugh_2026.jpg/330px-Florence_Pugh_2026.jpg',
+  'Daali Dhananjay': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Dhananjaya-profile.jpg/330px-Dhananjaya-profile.jpg',
+  'Dhananjay': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Dhananjaya-profile.jpg/330px-Dhananjaya-profile.jpg',
+  'Reeshma Nanaiah': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Reeshma_Nanaiah.png/330px-Reeshma_Nanaiah.png',
+  'Naga Chaitanya': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Naga_Chaitanya_%28cropped%29.jpg/330px-Naga_Chaitanya_%28cropped%29.jpg',
+  'Meenakshi Chaudhary': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Meenakshi_in_an_interview.png/330px-Meenakshi_in_an_interview.png',
+  'Shraddha Kapoor': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Shraddha_Kapoor_snapped_at_Shreya_Ghoshal%27s_Unstoppable_India_Tour_kickoff_concert_in_Bengaluru_%28cropped%29.jpg/330px-Shraddha_Kapoor_snapped_at_Shreya_Ghoshal%27s_Unstoppable_India_Tour_kickoff_concert_in_Bengaluru_%28cropped%29.jpg',
+  'Randeep Hooda': 'https://upload.wikimedia.org/wikipedia/commons/e/eb/Randeep_Hooda_BIG_Star_Entertainment_Awards.jpg',
+  'Nana Patekar': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Nana_Patekar_2025.jpg/330px-Nana_Patekar_2025.jpg',
+  'Salman Khan': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Salman_Khan_January_2015.jpg/330px-Salman_Khan_January_2015.jpg',
+  'Chitrangda Singh': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Chitrangda_Singh_snapped_in_Bandra.jpg/330px-Chitrangda_Singh_snapped_in_Bandra.jpg',
+  'Nayanthara': 'https://upload.wikimedia.org/wikipedia/commons/f/fb/Nayanthara_in_2023_%28cropped%29.jpg',
+  'Priya Bhavani Shankar': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/PriyaBhavaniShankar2024.jpg/330px-PriyaBhavaniShankar2024.jpg',
+  'Vishal': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Vishal_at_CCL_4_Launch_%28cropped%29.jpg/330px-Vishal_at_CCL_4_Launch_%28cropped%29.jpg',
+  'Tamannaah Bhatia': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Tamannaah_Bhatia_at_a_song_launch_from_the_film_Vedaa_%28cropped%29.jpg/330px-Tamannaah_Bhatia_at_a_song_launch_from_the_film_Vedaa_%28cropped%29.jpg',
+  'Yogi Babu': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Yogi_Babu_at_the_Sema_Press_Meet.jpg/330px-Yogi_Babu_at_the_Sema_Press_Meet.jpg',
+  'Arya': 'https://upload.wikimedia.org/wikipedia/commons/5/58/Arya_viewing_CCL_match%2C_India_%28cropped%29.jpg',
+  'Pa. Ranjith': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Tamil_Director_Pa._Ranjith.jpg/330px-Tamil_Director_Pa._Ranjith.jpg',
+  'Brinda Acharya': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Thumbnail_IMG_1403.jpg/330px-Thumbnail_IMG_1403.jpg',
+  'Dwayne Johnson': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Dwayne_Johnson-1764_%284x5_cropped_with_moderate_headroom%29.jpg/330px-Dwayne_Johnson-1764_%284x5_cropped_with_moderate_headroom%29.jpg',
+  'Kevin Hart': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Kevin_Hart_2014_%28cropped_2%29.jpg/330px-Kevin_Hart_2014_%28cropped_2%29.jpg',
+  'Meena': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Meena_at_Viscosity_Dance_Academy_Launch_2%28cropped%29.jpg/330px-Meena_at_Viscosity_Dance_Academy_Launch_2%28cropped%29.jpg',
+  'M. M. Keeravani': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/M._M._Keeravani_at_Inji_Iduppazhagi_Audio_Launch_%28cropped%29.jpg/330px-M._M._Keeravani_at_Inji_Iduppazhagi_Audio_Launch_%28cropped%29.jpg',
+  'Anthony Mackie': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Anthony_Mackie_on_the_Green_Carpet_at_the_2025_Zurich_Film_Festival_03_%28cropped%29.jpg/330px-Anthony_Mackie_on_the_Green_Carpet_at_the_2025_Zurich_Film_Festival_03_%28cropped%29.jpg',
+  'Joseph Zada': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Joseph_Zada_at_the_world_premiere_of_the_hunger_games_sunrise_on_the_reaping%2C_New_York_02_%28cropped2%29.jpg/330px-Joseph_Zada_at_the_world_premiere_of_the_hunger_games_sunrise_on_the_reaping%2C_New_York_02_%28cropped2%29.jpg',
+  'Ralph Fiennes': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/ConclaveBFILFF101024_%2816_of_44%29_%2854062064271%29_%28cropped%29.jpg/330px-ConclaveBFILFF101024_%2816_of_44%29_%2854062064271%29_%28cropped%29.jpg',
+  'Sreeleela': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Sreeleela_in_2026.png/330px-Sreeleela_in_2026.png',
+  'Jeethu Joseph': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Jeethu_Joseph_%28director%29_%282019%29.jpg/330px-Jeethu_Joseph_%28director%29_%282019%29.jpg',
+  'Sundar C': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Sundar_C_at_Muthina_Kathirikai_Audio_Launch_%28cropped%29.jpg/330px-Sundar_C_at_Muthina_Kathirikai_Audio_Launch_%28cropped%29.jpg'
 };
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -125,7 +153,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   const trailerModal = document.getElementById('trailer-modal');
   const closeTrailer = () => {
-    document.getElementById('trailer-iframe').src = '';
+    const shell = trailerModal.querySelector('.cinema-screen-shell');
+    if (shell) shell.innerHTML = '<iframe id="trailer-iframe" src="" allowfullscreen></iframe>';
     trailerModal.classList.remove('open');
   };
 
@@ -134,13 +163,21 @@ document.addEventListener('DOMContentLoaded', async () => {
       return CineverseAPI.toast('Trailer unavailable for this title.', 'info');
     }
     playTheatreBassChime();
-    const origin = encodeURIComponent(window.location.origin);
-    const sep = currentMovie.trailerUrl.includes('?') ? '&' : '?';
+    const vidMatch = currentMovie.trailerUrl.match(/\/embed\/([a-zA-Z0-9_-]{11})/);
+    const vidId = vidMatch ? vidMatch[1] : null;
     document.getElementById('trailer-title').textContent = `${currentMovie.title} — Official Trailer`;
-    document.getElementById('trailer-iframe').src = `${currentMovie.trailerUrl}${sep}autoplay=1&mute=0&rel=0&modestbranding=1&playsinline=1&origin=${origin}`;
-    const ytWatch = currentMovie.trailerUrl.replace('/embed/', '/watch?v=');
-    document.getElementById('trailer-youtube-link').href = ytWatch;
+    document.getElementById('trailer-youtube-link').href = vidId
+      ? `https://www.youtube.com/watch?v=${vidId}`
+      : currentMovie.trailerUrl.replace('/embed/', '/watch?v=');
     trailerModal.classList.add('open');
+
+    const embedSrc = vidId
+      ? `https://www.youtube.com/embed/${vidId}?autoplay=1&rel=0&modestbranding=1&playsinline=1&controls=1`
+      : `${currentMovie.trailerUrl}${currentMovie.trailerUrl.includes('?') ? '&' : '?'}autoplay=1&rel=0&playsinline=1&controls=1`;
+    const shell = trailerModal.querySelector('.cinema-screen-shell');
+    if (shell) {
+      shell.innerHTML = `<iframe id="trailer-iframe" src="${embedSrc}" title="${CineverseAPI.escapeHtml(currentMovie.title)} Trailer" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+    }
   });
 
   document.getElementById('close-trailer-btn').addEventListener('click', closeTrailer);
@@ -199,10 +236,14 @@ function renderMovie(m) {
   const posterEl = document.getElementById('movie-poster');
   posterEl.onerror = () => { posterEl.onerror = null; posterEl.src = CineverseAPI.fallbackPoster(); };
   posterEl.onload = () => {
-    if (posterEl.naturalWidth > posterEl.naturalHeight * 1.1) {
-      posterEl.style.width = '330px';
-    } else {
-      posterEl.style.width = '225px';
+    // Keep movie detail poster box neatly filled edge-to-edge
+    if (posterEl.src.includes('i.ytimg.com/vi/') && posterEl.src.includes('/hqdefault.jpg')) {
+      const hdUrl = posterEl.src.replace('/hqdefault.jpg', '/maxresdefault.jpg');
+      const probe = new Image();
+      probe.onload = () => {
+        if (probe.naturalWidth >= 1200) posterEl.src = hdUrl;
+      };
+      probe.src = hdUrl;
     }
   };
   posterEl.src = m.posterUrl || CineverseAPI.fallbackPoster();
@@ -248,29 +289,52 @@ async function renderCastAndCrew(director, castStr) {
     const cachedUrl = WIKI_PORTRAITS[p.name] || '';
     return `
       <div style="text-align:center;padding:0.75rem;border-radius:12px;background:var(--bg-glass);border:1px solid var(--border-glass);">
-        <div style="width:78px;height:78px;margin:0 auto 0.55rem;border-radius:50%;overflow:hidden;border:2px solid rgba(16,185,129,0.55);background:linear-gradient(135deg,#064e3b,#090d0b);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.2rem;color:#d1fae5;">
+        <div style="width:78px;height:78px;margin:0 auto 0.55rem;border-radius:50%;overflow:hidden;border:2px solid rgba(245,158,11,0.6);background:linear-gradient(135deg,#2a1a0b,#0d0d14);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.2rem;color:#fde68a;">
           ${cachedUrl
-            ? `<img id="person-img-${idx}" src="${cachedUrl}" alt="${CineverseAPI.escapeHtml(p.name)}" style="width:100%;height:100%;object-fit:cover;" onerror="this.outerHTML='${initials}'" />`
+            ? `<img id="person-img-${idx}" src="${cachedUrl}" alt="${CineverseAPI.escapeHtml(p.name)}" style="width:100%;height:100%;object-fit:cover;object-position:center 18%;" onerror="this.outerHTML='<span>${initials}</span>'" />`
             : `<span id="person-slot-${idx}">${initials}</span>`}
         </div>
         <div style="font-weight:700;font-size:0.86rem;line-height:1.25;">${CineverseAPI.escapeHtml(p.name)}</div>
-        <div style="font-size:0.74rem;color:var(--accent-cyan);margin-top:0.2rem;">${CineverseAPI.escapeHtml(p.role)}</div>
+        <div style="font-size:0.74rem;color:var(--accent-gold, #fbbf24);margin-top:0.2rem;">${CineverseAPI.escapeHtml(p.role)}</div>
       </div>
     `;
   }).join('');
 
+  const applyWikiImage = (idx, name, initials, url) => {
+    const slot = document.getElementById(`person-slot-${idx}`);
+    if (!slot || !slot.parentElement || !url) return;
+    const img = document.createElement('img');
+    img.src = url;
+    img.alt = name;
+    img.style.cssText = 'width:100%;height:100%;object-fit:cover;object-position:center 18%;';
+    img.onerror = () => {
+      if (img.parentElement) img.parentElement.innerHTML = `<span id="person-slot-${idx}">${initials}</span>`;
+    };
+    slot.parentElement.innerHTML = '';
+    slot.parentElement.appendChild(img);
+  };
+
   people.forEach(async (p, idx) => {
     if (WIKI_PORTRAITS[p.name]) return;
+    const initials = p.name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
     try {
       const slug = encodeURIComponent(p.name.replaceAll(' ', '_'));
       const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${slug}`);
-      if (!res.ok) return;
-      const data = await res.json();
-      if (data.thumbnail && data.thumbnail.source) {
-        const slot = document.getElementById(`person-slot-${idx}`);
-        if (slot && slot.parentElement) {
-          slot.parentElement.innerHTML = `<img src="${data.thumbnail.source}" alt="${CineverseAPI.escapeHtml(p.name)}" style="width:100%;height:100%;object-fit:cover;" />`;
+      if (res.ok) {
+        const data = await res.json();
+        if (data.thumbnail && data.thumbnail.source) {
+          applyWikiImage(idx, p.name, initials, data.thumbnail.source);
+          return;
         }
+      }
+      // Fallback: Wikipedia Search API with pageimages
+      const q = encodeURIComponent(`${p.name} actor film`);
+      const sRes = await fetch(`https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${q}&gsrlimit=1&prop=pageimages&piprop=thumbnail&pithumbsize=320&format=json&origin=*`);
+      if (!sRes.ok) return;
+      const sData = await sRes.json();
+      const pages = sData && sData.query && sData.query.pages ? Object.values(sData.query.pages) : [];
+      if (pages.length && pages[0].thumbnail && pages[0].thumbnail.source) {
+        applyWikiImage(idx, p.name, initials, pages[0].thumbnail.source);
       }
     } catch {}
   });
