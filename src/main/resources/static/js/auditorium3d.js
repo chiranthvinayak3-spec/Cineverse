@@ -42,10 +42,10 @@ class CineverseAuditorium3D {
 
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(0x040608);
-    this.scene.fog = new THREE.FogExp2(0x040608, 0.017);
+    this.scene.fog = new THREE.FogExp2(0x040608, 0.0085);
 
-    this.camera = new THREE.PerspectiveCamera(56, w / h, 0.1, 200);
-    this.camera.position.set(0, 14, 34);
+    this.camera = new THREE.PerspectiveCamera(58, w / h, 0.1, 450);
+    this.camera.position.set(0, 18, 48);
 
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     this.renderer.setSize(w, h);
@@ -69,10 +69,15 @@ class CineverseAuditorium3D {
     this.controls = new THREE.OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.08;
-    this.controls.maxPolarAngle = Math.PI / 2.02;
-    this.controls.minDistance = 4;
-    this.controls.maxDistance = 60;
-    this.controls.target.set(0, 5.0, 8);
+    this.controls.maxPolarAngle = Math.PI / 1.98;
+    this.controls.minDistance = 2.5;
+    this.controls.maxDistance = 125;
+    this.controls.enablePan = true;
+    this.controls.screenSpacePanning = true;
+    this.controls.panSpeed = 1.25;
+    this.controls.zoomSpeed = 1.25;
+    this.controls.rotateSpeed = 0.85;
+    this.controls.target.set(0, 7.0, 12);
 
     this.raycaster = new THREE.Raycaster();
     this.pointer = new THREE.Vector2(-99, -99);
@@ -226,13 +231,13 @@ class CineverseAuditorium3D {
     this.seatGroups.clear();
     this.selectableMeshes = [];
 
-    const seatZOffset = 5.5; // Push seats back from the giant IMAX screen
-    const totalDepth = layout.screenDistanceMeters + seatZOffset + (layout.totalRows * layout.rowSpacingMeters) + 6.0;
-    const imaxWidth = Math.max(layout.screenWidthMeters * 1.65, 28.0);
-    const screenHeight = imaxWidth / 1.43; // Towering IMAX GT 1.43:1 ratio (~19.6m tall)
-    const screenCenterY = (screenHeight / 2) + 0.8;
-    const hallWidth = Math.max(imaxWidth + 6.0, layout.seatsPerRow * layout.seatSpacingMeters + 9.0);
-    const hallHeight = screenHeight + 3.5;
+    const seatZOffset = 8.0; // Spacious breathing room between giant IMAX screen and Row A
+    const totalDepth = layout.screenDistanceMeters + seatZOffset + (layout.totalRows * layout.rowSpacingMeters) + 14.0;
+    const imaxWidth = Math.max(layout.screenWidthMeters * 1.65, 30.0);
+    const screenHeight = imaxWidth / 1.43; // Towering IMAX GT 1.43:1 ratio (~21m tall)
+    const screenCenterY = (screenHeight / 2) + 1.2;
+    const hallWidth = Math.max(imaxWidth + 18.0, layout.seatsPerRow * layout.seatSpacingMeters + 22.0);
+    const hallHeight = screenHeight + 10.5;
     this.imaxWidth = imaxWidth;
     this.screenHeight = screenHeight;
     this.screenCenterY = screenCenterY;
@@ -440,9 +445,9 @@ class CineverseAuditorium3D {
     makeGate('ENTRY', '#059669', -hallWidth * 0.28, totalDepth + 0.85);
     makeGate('EXIT', '#dc2626', hallWidth * 0.28, totalDepth + 0.85);
 
-    // Full 360° Cinema Mall Concourse Surroundings (no blank black void when zooming out)
+    // Full 360° Spacious Cinema Mall Concourse Surroundings (no cramped black void)
     const mallFloor = new THREE.Mesh(
-      new THREE.PlaneGeometry(95, 95),
+      new THREE.PlaneGeometry(165, 165),
       new THREE.MeshStandardMaterial({ color: 0x151c28, roughness: 0.35, metalness: 0.25 })
     );
     mallFloor.rotation.x = -Math.PI / 2;
@@ -703,24 +708,26 @@ class CineverseAuditorium3D {
   setCameraPreset(preset) {
     if (!this.webglSupported || !this.layout) return;
     this.povMode = false;
-    const midZ = this.layout.screenDistanceMeters + (this.layout.totalRows * this.layout.rowSpacingMeters) * 0.5;
-    const lookY = (this.screenCenterY || 8.0) * 0.65;
+    this.tourWaypoints = null;
+    const sOff = this.seatZOffset || 8.0;
+    const midZ = this.layout.screenDistanceMeters + sOff + (this.layout.totalRows * this.layout.rowSpacingMeters) * 0.5;
+    const lookY = (this.screenCenterY || 9.0) * 0.62;
     this.controls.enabled = true;
 
     let toPos, toTarget;
     if (preset === 'front') {
-      toPos = new THREE.Vector3(0, 7.5, 4.0);
-      toTarget = new THREE.Vector3(0, 3.0, midZ + 4);
+      toPos = new THREE.Vector3(0, 10.5, 4.5);
+      toTarget = new THREE.Vector3(0, 5.2, midZ + 6);
     } else if (preset === 'top') {
-      toPos = new THREE.Vector3(0, 34, midZ + 2);
-      toTarget = new THREE.Vector3(0, 1.0, midZ);
+      toPos = new THREE.Vector3(0, 52, midZ + 4);
+      toTarget = new THREE.Vector3(0, 2.0, midZ);
     } else if (preset === 'iso') {
-      toPos = new THREE.Vector3(20, 15, midZ + 20);
-      toTarget = new THREE.Vector3(0, lookY, 4);
+      toPos = new THREE.Vector3(34, 24, midZ + 32);
+      toTarget = new THREE.Vector3(0, lookY, midZ * 0.45);
     } else {
-      // Zoomed out default view showing the entire towering IMAX screen & all seats
-      toPos = new THREE.Vector3(0, 13.5, midZ + 22);
-      toTarget = new THREE.Vector3(0, lookY, 3);
+      // Wide grand view framing the entire towering IMAX screen, stalls & balcony comfortably
+      toPos = new THREE.Vector3(0, 18.5, midZ + 34);
+      toTarget = new THREE.Vector3(0, lookY, midZ * 0.32);
     }
 
     this.cameraAnim = {
