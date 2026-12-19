@@ -1,8 +1,10 @@
-// Apply saved futuristic trend theme immediately
+// Apply saved theme immediately (default: Midnight Obsidian & IMAX Gold matching new logo)
 (function initTheme() {
-  const saved = localStorage.getItem('cineverse_theme') || 'doomsday';
-  if (saved !== 'doomsday') {
+  const saved = localStorage.getItem('cineverse_theme_v2') || 'obsidian';
+  if (saved !== 'obsidian') {
     document.documentElement.setAttribute('data-theme', saved);
+  } else {
+    document.documentElement.removeAttribute('data-theme');
   }
   // Ensure manifest & apple-touch-icon exist on every page for mobile PWA install
   if (!document.querySelector('link[rel="manifest"]')) {
@@ -144,7 +146,7 @@ function injectSidebarDrawer() {
   overlay.id = 'sidebar-overlay';
   overlay.className = 'sidebar-overlay';
 
-  const savedTheme = localStorage.getItem('cineverse_theme') || 'doomsday';
+  const savedTheme = localStorage.getItem('cineverse_theme_v2') || 'obsidian';
   const drawer = document.createElement('aside');
   drawer.id = 'app-drawer';
   drawer.className = 'app-drawer';
@@ -152,7 +154,7 @@ function injectSidebarDrawer() {
   drawer.innerHTML = `
     <div class="drawer-header">
       <a href="/" class="brand" style="font-size:1.05rem;">
-        <img src="/images/cineverse-logo.svg" alt="Cineverse Logo" class="brand-logo" style="width:28px;height:28px;" />
+        <img src="/images/cineverse-logo.png" alt="Cineverse Logo" class="brand-logo" style="width:32px;height:32px;" />
         <span>CINEVERSE</span>
       </a>
       <button type="button" id="sidebar-close-btn" class="hamburger-btn" style="width:34px;height:34px;" aria-label="Close Menu">✕</button>
@@ -183,7 +185,8 @@ function injectSidebarDrawer() {
     <div class="drawer-section">
       <span class="drawer-label">Visual Theme</span>
       <select id="drawer-theme-selector" class="select">
-        <option value="doomsday">Doomsday (Emerald / Obsidian)</option>
+        <option value="obsidian">Obsidian Gold (IMAX Copper)</option>
+        <option value="doomsday">Doomsday (Emerald / Black)</option>
         <option value="inferno">Inferno (Crimson / Gold)</option>
         <option value="cyber">Cyber (Blue / Violet)</option>
       </select>
@@ -234,8 +237,8 @@ function injectSidebarDrawer() {
     dTheme.value = savedTheme;
     dTheme.addEventListener('change', () => {
       const val = dTheme.value;
-      localStorage.setItem('cineverse_theme', val);
-      if (val === 'doomsday') document.documentElement.removeAttribute('data-theme');
+      localStorage.setItem('cineverse_theme_v2', val);
+      if (val === 'obsidian') document.documentElement.removeAttribute('data-theme');
       else document.documentElement.setAttribute('data-theme', val);
       const navTheme = document.getElementById('theme-selector');
       if (navTheme) navTheme.value = val;

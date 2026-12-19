@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cineverse-pwa-v5';
+const CACHE_NAME = 'cineverse-pwa-v6';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -11,7 +11,7 @@ const STATIC_ASSETS = [
   '/js/api.js',
   '/js/home.js',
   '/js/movie.js',
-  '/images/cineverse-logo.svg',
+  '/images/cineverse-logo.png',
   '/images/icon-192.png',
   '/images/icon-512.png',
   '/manifest.json'
@@ -39,9 +39,9 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/ws')) return;
 
-  // Network-first with fast cache fallback for fresh UI updates on mobile
+  // Network-first with no-cache so phones & Render always pick up the newest UI immediately
   event.respondWith(
-    fetch(req)
+    fetch(req, { cache: 'no-store' })
       .then((res) => {
         if (res && res.status === 200) {
           const copy = res.clone();

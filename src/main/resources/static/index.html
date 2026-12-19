@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>CINEVERSE — Beyond Booking. Experience Every Seat.</title>
   <link rel="manifest" href="/manifest.json" />
-  <meta name="theme-color" content="#07090d" />
+  <meta name="theme-color" content="#0a0a0f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="apple-touch-icon" href="/images/icon-192.png" />
-  <link rel="icon" type="image/svg+xml" href="/images/cineverse-logo.svg" />
+  <link rel="icon" type="image/png" href="/images/cineverse-logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -18,7 +18,7 @@
 <body>
   <nav class="navbar">
     <a href="/" class="brand">
-      <img src="/images/cineverse-logo.svg" alt="Cineverse Logo" class="brand-logo" />
+      <img src="/images/cineverse-logo.png" alt="Cineverse Logo" class="brand-logo" />
       <span>CINEVERSE</span>
     </a>
 
@@ -36,7 +36,8 @@
         <option value="ALL">All Locations</option>
       </select>
       <button id="detect-location-btn" class="btn btn-outline btn-sm desktop-only" title="Detect nearest city & theatres">📍 Near Me</button>
-      <select id="theme-selector" class="select desktop-only" style="width:auto;max-width:130px;padding:0.38rem 0.55rem;font-size:0.8rem;" title="Visual Theme" aria-label="Theme">
+      <select id="theme-selector" class="select desktop-only" style="width:auto;max-width:140px;padding:0.38rem 0.55rem;font-size:0.8rem;" title="Visual Theme" aria-label="Theme">
+        <option value="obsidian">Obsidian Gold</option>
         <option value="doomsday">Doomsday</option>
         <option value="inferno">Inferno</option>
         <option value="cyber">Cyber</option>

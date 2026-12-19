@@ -1,19 +1,19 @@
 @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800;900&family=Rajdhani:wght@500;600;700&display=swap');
 
 :root {
-  --bg-primary: #07090d;
-  --bg-secondary: #0c1016;
-  --bg-card: rgba(13, 18, 25, 0.86);
-  --bg-glass: rgba(255, 255, 255, 0.04);
-  --border-glass: rgba(255, 255, 255, 0.09);
-  --text-primary: #f8fafc;
-  --text-secondary: #94a3b8;
-  --text-muted: #64748b;
-  --accent-blue: #10b981;
-  --accent-violet: #059669;
-  --accent-cyan: #34d399;
-  --gradient-brand: linear-gradient(135deg, #10b981 0%, #059669 100%);
-  --gradient-hero: linear-gradient(180deg, rgba(7,9,13,0.14) 0%, rgba(7,9,13,0.45) 55%, rgba(7,9,13,0.92) 88%, #07090d 100%);
+  --bg-primary: #0a0a0f;
+  --bg-secondary: #11111a;
+  --bg-card: rgba(18, 18, 28, 0.88);
+  --bg-glass: rgba(255, 255, 255, 0.045);
+  --border-glass: rgba(255, 255, 255, 0.11);
+  --text-primary: #fafafa;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+  --accent-blue: #f59e0b;
+  --accent-violet: #d97706;
+  --accent-cyan: #fbbf24;
+  --gradient-brand: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+  --gradient-hero: linear-gradient(180deg, rgba(10,10,15,0.12) 0%, rgba(10,10,15,0.52) 55%, rgba(10,10,15,0.94) 88%, #0a0a0f 100%);
   --status-green: #10b981;
   --status-red: #ef4444;
   --status-blue: #3b82f6;
@@ -22,8 +22,19 @@
   --radius-sm: 8px;
   --radius-md: 14px;
   --radius-lg: 20px;
-  --shadow-glow: 0 12px 32px -10px rgba(16, 185, 129, 0.38);
+  --shadow-glow: 0 12px 34px -10px rgba(245, 158, 11, 0.42);
   --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme="doomsday"] {
+  --bg-primary: #07090d;
+  --bg-secondary: #0c1016;
+  --bg-card: rgba(13, 18, 25, 0.86);
+  --accent-blue: #10b981;
+  --accent-violet: #059669;
+  --accent-cyan: #34d399;
+  --gradient-brand: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  --shadow-glow: 0 12px 32px -10px rgba(16, 185, 129, 0.38);
 }
 
 [data-theme="cyber"] {
@@ -67,8 +78,8 @@ html {
 body {
   background-color: var(--bg-primary);
   background-image:
-    radial-gradient(circle at 18% 12%, rgba(16, 185, 129, 0.08), transparent 42%),
-    radial-gradient(circle at 82% 18%, rgba(59, 130, 246, 0.06), transparent 45%);
+    radial-gradient(circle at 18% 12%, rgba(245, 158, 11, 0.09), transparent 42%),
+    radial-gradient(circle at 82% 18%, rgba(234, 88, 12, 0.06), transparent 45%);
   color: var(--text-primary);
   font-family: 'Rajdhani', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   font-size: 16px;
@@ -193,10 +204,12 @@ a { color: inherit; text-decoration: none; }
 }
 
 .brand-logo {
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   flex-shrink: 0;
-  filter: drop-shadow(0 0 10px rgba(16, 185, 129, 0.48));
+  border-radius: 50%;
+  object-fit: cover;
+  filter: drop-shadow(0 0 10px rgba(245, 158, 11, 0.45));
 }
 
 .nav-links {
@@ -418,7 +431,8 @@ a { color: inherit; text-decoration: none; }
 
 .btn-primary {
   background: var(--gradient-brand);
-  color: #fff;
+  color: #111116;
+  font-weight: 800;
   box-shadow: var(--shadow-glow);
 }
 .btn-primary:hover { transform: translateY(-1px); filter: brightness(1.08); }
@@ -635,9 +649,9 @@ a { color: inherit; text-decoration: none; }
   gap: 0.4rem;
   padding: 0.26rem 0.78rem;
   border-radius: 999px;
-  background: rgba(16, 185, 129, 0.18);
-  border: 1px solid rgba(16, 185, 129, 0.45);
-  color: #86efac;
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: #fde68a;
   font-size: 0.76rem;
   font-weight: 700;
   margin-bottom: 0.85rem;
@@ -1108,10 +1122,33 @@ th { color: var(--text-secondary); font-weight: 700; font-size: 0.78rem; text-tr
 }
 
 @media (max-width: 1024px) {
-  .auditorium-layout { grid-template-columns: 1fr; padding: 0.85rem 3%; }
-  .viewport-panel { min-height: 460px; }
-  #three-canvas-container { min-height: 380px; }
-  .sidebar-panel { max-height: none; }
+  .auditorium-layout { grid-template-columns: 1fr; padding: 0.75rem 3%; gap: 1rem; }
+  .viewport-panel { min-height: auto; overflow: visible; }
+  /* Stack HUD & POV cleanly outside the 3D canvas so NOTHING ever overlaps on phones */
+  .hud-top {
+    position: static;
+    padding: 0.7rem;
+    background: rgba(12, 12, 20, 0.96);
+    border-bottom: 1px solid var(--border-glass);
+    pointer-events: auto;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.55rem;
+  }
+  .hud-top > div { width: 100%; max-width: 100% !important; }
+  #corner-show-hud { max-width: 100% !important; width: 100%; }
+  #three-canvas-container { min-height: 320px; height: 320px; flex: none; }
+  .pov-banner {
+    position: static;
+    transform: none;
+    max-width: 100%;
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+    margin: 0;
+    justify-content: space-between;
+  }
+  .sidebar-panel { max-height: none; padding-right: 0; }
   .filter-bar { grid-template-columns: 1fr 1fr; }
   .profile-grid { grid-template-columns: 1fr; }
 }
@@ -1136,16 +1173,22 @@ th { color: var(--text-secondary); font-weight: 700; font-size: 0.78rem; text-tr
   .movie-meta { font-size: 0.74rem; }
   .ticket-grid { grid-template-columns: 1fr; text-align: left; }
   .review-form-grid { grid-template-columns: 1fr !important; }
-  .viewport-panel { min-height: 400px; }
-  #three-canvas-container { min-height: 330px; }
+  .viewport-panel { min-height: auto; }
+  #three-canvas-container { min-height: 290px; height: 290px; }
   .camera-toolbar {
     flex-wrap: nowrap;
     overflow-x: auto;
-    max-width: calc(100vw - 2rem);
+    max-width: 100%;
     scrollbar-width: none;
+    padding: 0.3rem;
   }
   .camera-toolbar::-webkit-scrollbar { display: none; }
-  .camera-toolbar .btn-sm { padding: 0.34rem 0.58rem; font-size: 0.75rem; flex-shrink: 0; }
+  .camera-toolbar .btn-sm { padding: 0.34rem 0.62rem; font-size: 0.76rem; flex-shrink: 0; }
+  .legend-bar { font-size: 0.72rem; gap: 0.55rem; padding: 0.55rem 0.75rem; }
+  .legend-hint-desktop { display: none; }
+  .legend-hint-mobile { display: inline !important; }
+  .nav-comfort-badge { display: none !important; }
+  .hud-actions-row .btn-sm { flex: 1 1 auto; font-size: 0.76rem; padding: 0.36rem 0.6rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

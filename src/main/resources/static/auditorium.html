@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Cinema Auditorium — CINEVERSE</title>
   <link rel="manifest" href="/manifest.json" />
-  <meta name="theme-color" content="#07090d" />
+  <meta name="theme-color" content="#0a0a0f" />
   <link rel="apple-touch-icon" href="/images/icon-192.png" />
-  <link rel="icon" type="image/svg+xml" href="/images/cineverse-logo.svg" />
+  <link rel="icon" type="image/png" href="/images/cineverse-logo.png" />
   <link rel="stylesheet" href="/css/styles.css" />
 </head>
 <body>
   <nav class="navbar">
-    <a href="/" class="brand"><img src="/images/cineverse-logo.svg" alt="Cineverse Logo" class="brand-logo" /><span>CINEVERSE</span></a>
-    <div style="display:flex;align-items:center;gap:0.65rem;">
+    <a href="/" class="brand"><img src="/images/cineverse-logo.png" alt="Cineverse Logo" class="brand-logo" /><span>CINEVERSE</span></a>
+    <div class="nav-comfort-badge" style="display:flex;align-items:center;gap:0.65rem;">
       <span id="show-comfort-badge" class="badge"></span>
     </div>
     <div class="nav-actions" id="nav-auth-slot"></div>
@@ -43,11 +43,11 @@
             </label>
           </div>
         </div>
-        <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
-          <div id="hold-timer-pill" class="badge" style="display:none;background:rgba(59,130,246,0.25);border-color:#3b82f6;color:#bfdbfe;padding:0.4rem 0.8rem;">
+        <div class="hud-actions-row" style="display:flex;gap:0.45rem;align-items:center;flex-wrap:wrap;">
+          <div id="hold-timer-pill" class="badge" style="display:none;background:rgba(59,130,246,0.22);border-color:#3b82f6;color:#bfdbfe;padding:0.35rem 0.7rem;">
             Hold expires in: <strong id="hold-countdown" style="margin-left:4px;">05:00</strong>
           </div>
-          <button id="preview-pov-btn" class="btn btn-sm btn-primary" disabled>Preview View From This Seat</button>
+          <button id="preview-pov-btn" class="btn btn-sm btn-primary" disabled>Preview Seat View</button>
           <button id="compare-seats-btn" class="btn btn-sm btn-outline" style="display:none;">Compare 2 Seats</button>
         </div>
       </div>
@@ -72,11 +72,12 @@
 
       <div class="legend-bar">
         <span class="legend-item"><span class="dot" style="background:var(--status-green);"></span> Available</span>
-        <span class="legend-item"><span class="dot" style="background:var(--status-blue);"></span> Selected by You</span>
-        <span class="legend-item"><span class="dot" style="background:var(--status-yellow);"></span> Temporarily Held</span>
+        <span class="legend-item"><span class="dot" style="background:var(--status-blue);"></span> Selected</span>
+        <span class="legend-item"><span class="dot" style="background:var(--status-yellow);"></span> Held</span>
         <span class="legend-item"><span class="dot" style="background:var(--status-red);"></span> Booked</span>
         <span class="legend-item"><span class="dot" style="background:var(--status-grey);"></span> Blocked</span>
-        <span style="margin-left:auto;color:var(--text-muted);">Drag to rotate • Scroll to zoom • Right-drag to pan</span>
+        <span class="legend-hint-desktop" style="margin-left:auto;color:var(--text-muted);">Drag to rotate • Scroll to zoom • Right-drag to pan</span>
+        <span class="legend-hint-mobile" style="display:none;width:100%;color:var(--text-muted);font-size:0.7rem;">1 finger: rotate • 2 fingers: pinch zoom • Tap seat to select</span>
       </div>
     </section>
 

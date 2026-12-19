@@ -260,44 +260,10 @@ function renderMovieMap(theatres) {
     document.getElementById('movie-theatre-map').style.display = 'none';
     return;
   }
-
-  let fellBack = false;
-  const fallbackToLeaflet = () => {
-    if (fellBack) return;
-    fellBack = true;
-    sub.textContent = `Interactive Map — Theatres screening ${currentMovie.title} (Click pin for Google Maps Directions)`;
-    initMovieLeafletMap(withCoords);
-  };
-
-  window.gm_authFailure = fallbackToLeaflet;
-
-  if (publicConfig.googleMapsApiKey) {
-    sub.textContent = `Google Maps — Theatres screening ${currentMovie.title}`;
-    if (window.google && window.google.maps) {
-      try { initMovieGoogleMap(withCoords); } catch { fallbackToLeaflet(); }
-    } else {
-      const timeoutId = setTimeout(fallbackToLeaflet, 4500);
-      window.__initMovieGMap = () => {
-        clearTimeout(timeoutId);
-        if (fellBack) return;
-        try {
-          initMovieGoogleMap(withCoords);
-          setTimeout(() => {
-            if (document.querySelector('#movie-theatre-map .gm-err-container')) fallbackToLeaflet();
-          }, 1200);
-        } catch {
-          fallbackToLeaflet();
-        }
-      };
-      const s = document.createElement('script');
-      s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(publicConfig.googleMapsApiKey)}&callback=__initMovieGMap`;
-      s.async = true;
-      s.onerror = () => { clearTimeout(timeoutId); fallbackToLeaflet(); };
-      document.head.appendChild(s);
-    }
-  } else {
-    fallbackToLeaflet();
+  if (sub) {
+    sub.textContent = `Interactive Map — Theatres screening ${currentMovie.title} (Click any pin for Google Maps Directions)`;
   }
+  initMovieLeafletMap(withCoords);
 }
 
 function initMovieGoogleMap(theatres) {

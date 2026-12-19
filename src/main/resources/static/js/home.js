@@ -17,11 +17,11 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   const themeSel = document.getElementById('theme-selector');
   if (themeSel) {
-    themeSel.value = localStorage.getItem('cineverse_theme') || 'doomsday';
+    themeSel.value = localStorage.getItem('cineverse_theme_v2') || 'obsidian';
     themeSel.addEventListener('change', () => {
       const val = themeSel.value;
-      localStorage.setItem('cineverse_theme', val);
-      if (val === 'doomsday') document.documentElement.removeAttribute('data-theme');
+      localStorage.setItem('cineverse_theme_v2', val);
+      if (val === 'obsidian') document.documentElement.removeAttribute('data-theme');
       else document.documentElement.setAttribute('data-theme', val);
       const dTheme = document.getElementById('drawer-theme-selector');
       if (dTheme) dTheme.value = val;
@@ -543,17 +543,16 @@ function detectNearestLocation() {
   });
 }
 
-// Public-ready Map: uses Google Maps JS API if publicly valid, otherwise instant CARTO/OSM Leaflet map (zero API key required)
+// Public-ready Map: always renders crisp OpenStreetMap dark-mode map instantly on Render, phones & localhost
+// (no API key or referrer restriction failures ever!)
 function renderTheatreMap(theatres) {
   const withCoords = theatres.filter(t => t.latitude != null && t.longitude != null);
   if (!withCoords.length) return;
-
-  if (publicConfig.googleMapsApiKey) {
-    loadGoogleMapsAndRender(withCoords);
-  } else {
-    document.getElementById('map-subtitle').textContent = 'Public Live Map (OpenStreetMap / CARTO) — Works on all devices & domains';
-    renderLeafletMap(withCoords);
+  const sub = document.getElementById('map-subtitle');
+  if (sub) {
+    sub.textContent = 'Interactive Worldwide Map (OpenStreetMap) — Works on all phones & Render with Google Maps directions';
   }
+  renderLeafletMap(withCoords);
 }
 
 function loadGoogleMapsAndRender(theatres) {

@@ -19,7 +19,6 @@ class CineverseAuditorium3D {
     this.lightsLevel = 1.0;
     this.posterMeshes = [];
     this.ceilingBulbs = [];
-    this.projectorBeamMat = null;
     this.stageGlowMat = null;
     this.clock = new THREE.Clock();
 
@@ -269,16 +268,16 @@ class CineverseAuditorium3D {
     screenCanvas.height = 450;
     const ctx = screenCanvas.getContext('2d');
     const grad = ctx.createLinearGradient(0, 0, 1024, 450);
-    grad.addColorStop(0, '#022c22');
-    grad.addColorStop(0.5, '#030706');
-    grad.addColorStop(1, '#064e3b');
+    grad.addColorStop(0, '#1c1208');
+    grad.addColorStop(0.5, '#09090d');
+    grad.addColorStop(1, '#2b180a');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 1024, 450);
     ctx.fillStyle = 'rgba(255,255,255,0.95)';
     ctx.font = 'bold 44px Inter, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(layout.movie.title.toUpperCase(), 512, 210);
-    ctx.fillStyle = '#34d399';
+    ctx.fillStyle = '#fbbf24';
     ctx.font = '24px Inter, sans-serif';
     ctx.fillText(`${layout.theatreName} • ${layout.screenName}`, 512, 265);
 
@@ -383,28 +382,18 @@ class CineverseAuditorium3D {
       });
     }
 
-    // Rear Glass Projection Booth & Volumetric Light Beam Cone
+    // Rear Projection Booth (clean subtle architectural window, no distracting torch beam cone)
     const booth = new THREE.Mesh(
-      new THREE.BoxGeometry(6.8, 2.8, 2.2),
-      new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4, metalness: 0.5 })
+      new THREE.BoxGeometry(5.6, 2.2, 1.8),
+      new THREE.MeshStandardMaterial({ color: 0x0b0f17, roughness: 0.5, metalness: 0.4 })
     );
-    booth.position.set(0, hallHeight - 2.6, totalDepth + 1.0);
+    booth.position.set(0, hallHeight - 2.4, totalDepth + 1.0);
     const boothGlass = new THREE.Mesh(
-      new THREE.PlaneGeometry(3.6, 1.3),
-      new THREE.MeshBasicMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.35, side: THREE.DoubleSide })
+      new THREE.PlaneGeometry(2.6, 0.9),
+      new THREE.MeshBasicMaterial({ color: 0x334155, transparent: true, opacity: 0.45, side: THREE.DoubleSide })
     );
-    boothGlass.position.set(0, hallHeight - 2.6, totalDepth - 0.12);
+    boothGlass.position.set(0, hallHeight - 2.4, totalDepth - 0.12);
     this.auditoriumGroup.add(booth, boothGlass);
-
-    const beamLen = totalDepth - 0.3;
-    const beamGeo = new THREE.ConeGeometry(imaxWidth * 0.42, beamLen, 24, 1, true);
-    this.projectorBeamMat = new THREE.MeshBasicMaterial({
-      color: 0xdbeafe, transparent: true, opacity: 0.035, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending
-    });
-    const beam = new THREE.Mesh(beamGeo, this.projectorBeamMat);
-    beam.rotation.x = Math.PI / 2;
-    beam.position.set(0, (hallHeight - 2.6 + screenCenterY) * 0.5, totalDepth / 2);
-    this.auditoriumGroup.add(beam);
 
     // Acoustic Ribbed Side Wall Panels + Large IMAX Wall Logo + Entry/Exit Gates
     const acousticMat = new THREE.MeshStandardMaterial({ color: 0x141b26, roughness: 0.75, metalness: 0.2 });
@@ -947,11 +936,6 @@ class CineverseAuditorium3D {
     if (this.ceilingBulbs.length) {
       const bulbOpacity = 0.12 + this.lightsLevel * 0.85;
       this.ceilingBulbs.forEach(bm => { bm.opacity = bulbOpacity; });
-    }
-    if (this.projectorBeamMat) {
-      const dimBoost = (1 - this.lightsLevel) * 0.055;
-      const playBoost = this.trailerActive ? 0.045 + Math.sin(elapsed * 2.5) * 0.015 : 0;
-      this.projectorBeamMat.opacity = 0.018 + dimBoost + playBoost;
     }
 
     // 3D tap bounce & selected seat pulse animations
