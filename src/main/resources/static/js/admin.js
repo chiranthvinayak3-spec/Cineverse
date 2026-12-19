@@ -413,6 +413,16 @@ function bindForms() {
     }
   });
 
+  document.getElementById('refresh-lifecycle-btn')?.addEventListener('click', async () => {
+    try {
+      const res = await CineverseAPI.request('/api/admin/movies/refresh-lifecycle', { method: 'POST' });
+      CineverseAPI.toast(`Lifecycle refreshed: ${res.promotedToNowShowing} promoted, ${res.archivedEndedRuns} archived.`, 'success');
+      await refreshAllAdminData();
+    } catch (err) {
+      CineverseAPI.toast(err.message, 'error');
+    }
+  });
+
   document.getElementById('sync-india-btn').addEventListener('click', async () => {
     try {
       const res = await CineverseAPI.request('/api/admin/movies/sync-india', { method: 'POST' });

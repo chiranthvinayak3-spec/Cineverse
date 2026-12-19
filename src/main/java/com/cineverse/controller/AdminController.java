@@ -25,10 +25,19 @@ public class AdminController {
 
     private final AdminService adminService;
     private final IndianMovieSyncService indianMovieSyncService;
+    private final com.cineverse.service.MovieLifecycleScheduler lifecycleScheduler;
 
-    public AdminController(AdminService adminService, IndianMovieSyncService indianMovieSyncService) {
+    public AdminController(AdminService adminService,
+                           IndianMovieSyncService indianMovieSyncService,
+                           com.cineverse.service.MovieLifecycleScheduler lifecycleScheduler) {
         this.adminService = adminService;
         this.indianMovieSyncService = indianMovieSyncService;
+        this.lifecycleScheduler = lifecycleScheduler;
+    }
+
+    @PostMapping("/movies/refresh-lifecycle")
+    public ResponseEntity<Map<String, Object>> refreshMovieLifecycle() {
+        return ResponseEntity.ok(lifecycleScheduler.runLifecycleUpdate());
     }
 
     @PostMapping("/movies/sync-india")

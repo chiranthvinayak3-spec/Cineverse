@@ -40,7 +40,10 @@
     <section id="tab-movies" class="admin-panel glass-card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:0.75rem;">
         <h2>Manage Movies</h2>
-        <button id="sync-india-btn" class="btn btn-outline btn-sm">Sync Latest Indian Movies (TMDB IN)</button>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <button id="refresh-lifecycle-btn" class="btn btn-outline btn-sm">↻ Refresh Movie Lifecycle</button>
+          <button id="sync-india-btn" class="btn btn-outline btn-sm">Sync Latest Indian Movies (TMDB IN)</button>
+        </div>
       </div>
       <form id="movie-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0.75rem;margin-bottom:1.5rem;">
         <input type="hidden" id="m-id" />

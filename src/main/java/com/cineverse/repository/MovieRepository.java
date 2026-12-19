@@ -21,7 +21,7 @@ public interface MovieRepository extends JpaRepository<Movie, Long> {
           AND (:language IS NULL OR LOWER(m.language) = LOWER(:language))
           AND (:genre IS NULL OR LOWER(m.genre) LIKE LOWER(CONCAT('%', :genre, '%')))
           AND (:minRating IS NULL OR m.rating >= :minRating)
-          AND (:status IS NULL OR m.status = :status)
+          AND (:status IS NULL AND m.status <> com.cineverse.entity.MovieStatus.ARCHIVED OR m.status = :status)
           AND (:city IS NULL OR m.status = com.cineverse.entity.MovieStatus.UPCOMING OR EXISTS (
                SELECT 1 FROM Show s
                WHERE s.movie.id = m.id

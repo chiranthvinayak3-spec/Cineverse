@@ -71,7 +71,7 @@ class CineverseAuditorium3D {
     this.controls.dampingFactor = 0.08;
     this.controls.maxPolarAngle = Math.PI / 1.98;
     this.controls.minDistance = 2.5;
-    this.controls.maxDistance = 125;
+    this.controls.maxDistance = 160;
     this.controls.enablePan = true;
     this.controls.screenSpacePanning = true;
     this.controls.panSpeed = 1.25;
@@ -231,13 +231,13 @@ class CineverseAuditorium3D {
     this.seatGroups.clear();
     this.selectableMeshes = [];
 
-    const seatZOffset = 8.0; // Spacious breathing room between giant IMAX screen and Row A
-    const totalDepth = layout.screenDistanceMeters + seatZOffset + (layout.totalRows * layout.rowSpacingMeters) + 14.0;
-    const imaxWidth = Math.max(layout.screenWidthMeters * 1.65, 30.0);
-    const screenHeight = imaxWidth / 1.43; // Towering IMAX GT 1.43:1 ratio (~21m tall)
-    const screenCenterY = (screenHeight / 2) + 1.2;
-    const hallWidth = Math.max(imaxWidth + 18.0, layout.seatsPerRow * layout.seatSpacingMeters + 22.0);
-    const hallHeight = screenHeight + 10.5;
+    const seatZOffset = 10.5; // Generous IMAX GT front buffer so the colossal screen commands the hall
+    const totalDepth = layout.screenDistanceMeters + seatZOffset + (layout.totalRows * layout.rowSpacingMeters) + 16.0;
+    const imaxWidth = Math.max(layout.screenWidthMeters * 2.15, 42.0); // Massive real-world IMAX GT width
+    const screenHeight = imaxWidth / 1.43; // Towering 1.43:1 IMAX GT ratio (~29.4m tall!)
+    const screenCenterY = (screenHeight / 2) + 1.0;
+    const hallWidth = Math.max(imaxWidth + 14.0, layout.seatsPerRow * layout.seatSpacingMeters + 24.0);
+    const hallHeight = screenHeight + 8.5;
     this.imaxWidth = imaxWidth;
     this.screenHeight = screenHeight;
     this.screenCenterY = screenCenterY;
@@ -301,11 +301,11 @@ class CineverseAuditorium3D {
     frame.position.set(0, screenCenterY, -0.45);
     this.auditoriumGroup.add(frame);
 
-    // 3b. Cinema Array Speakers Behind the Projection Screen
+    // 3b. Massive Cinema Array Speakers Behind the Projection Screen
     const speakerMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.5, metalness: 0.4 });
-    [-6.5, 0, 6.5].forEach(sx => {
-      const spk = new THREE.Mesh(new THREE.BoxGeometry(2.2, 4.2, 1.2), speakerMat);
-      spk.position.set(sx, screenCenterY - 0.5, -1.6);
+    [-11.0, 0, 11.0].forEach(sx => {
+      const spk = new THREE.Mesh(new THREE.BoxGeometry(3.0, 6.2, 1.5), speakerMat);
+      spk.position.set(sx, screenCenterY - 1.0, -1.8);
       this.auditoriumGroup.add(spk);
     });
 
@@ -716,18 +716,18 @@ class CineverseAuditorium3D {
 
     let toPos, toTarget;
     if (preset === 'front') {
-      toPos = new THREE.Vector3(0, 10.5, 4.5);
-      toTarget = new THREE.Vector3(0, 5.2, midZ + 6);
+      toPos = new THREE.Vector3(0, 13.5, 5.5);
+      toTarget = new THREE.Vector3(0, 6.0, midZ + 7);
     } else if (preset === 'top') {
-      toPos = new THREE.Vector3(0, 52, midZ + 4);
+      toPos = new THREE.Vector3(0, 64, midZ + 4);
       toTarget = new THREE.Vector3(0, 2.0, midZ);
     } else if (preset === 'iso') {
-      toPos = new THREE.Vector3(34, 24, midZ + 32);
-      toTarget = new THREE.Vector3(0, lookY, midZ * 0.45);
+      toPos = new THREE.Vector3(44, 30, midZ + 42);
+      toTarget = new THREE.Vector3(0, lookY + 2.0, midZ * 0.36);
     } else {
-      // Wide grand view framing the entire towering IMAX screen, stalls & balcony comfortably
-      toPos = new THREE.Vector3(0, 18.5, midZ + 34);
-      toTarget = new THREE.Vector3(0, lookY, midZ * 0.32);
+      // Wide grand view framing the massive 42m × 29.4m IMAX GT screen, stalls & balcony
+      toPos = new THREE.Vector3(0, 22.0, midZ + 46);
+      toTarget = new THREE.Vector3(0, lookY + 2.5, midZ * 0.25);
     }
 
     this.cameraAnim = {
