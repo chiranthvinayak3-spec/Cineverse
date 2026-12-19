@@ -90,7 +90,7 @@ public class DataInitializer implements CommandLineRunner {
             return;
         }
 
-        // 17 Latest 2026/2027 Indian Regional & Global Cinema Releases with real posters & real movie screenshots
+        // 24 Latest 2026/2027 Indian Regional & Global Cinema Releases with real posters & verified official trailers
         List<Movie> movies = movieRepository.saveAll(List.of(
                 createMovie("Ramayana: Part 1",
                         "Nitesh Tiwari's epic mythological spectacle based on the Valmiki Ramayana, featuring music by A.R. Rahman and Hans Zimmer.",
@@ -260,6 +260,76 @@ public class DataInitializer implements CommandLineRunner {
                         "https://upload.wikimedia.org/wikipedia/en/2/20/Varanasi_%282027_film%29_poster.jpg",
                         "https://i.ytimg.com/vi/jtW9E0cm5WQ/maxresdefault.jpg",
                         "https://www.youtube.com/embed/DMD2uthghWE",
+                        MovieStatus.UPCOMING, true, false),
+
+                createMovie("Maatrubhumi: May War Rest in Peace",
+                        "A gripping military action-drama set in the freezing heights of the Galwan Valley, honoring courage and sacrifice on the frontier.",
+                        "Salman Khan (Col. Bikkumalla), Chitrangda Singh (Lead), Apoorva Lakhia (Director)",
+                        "Apoorva Lakhia", 158, "War / Action", "Hindi", "UA", 8.8,
+                        LocalDate.of(2026, 12, 4),
+                        "https://upload.wikimedia.org/wikipedia/en/f/f0/Maatrubhumi_film_poster.jpg",
+                        "https://i.ytimg.com/vi/fA8-gXDoAk8/hqdefault.jpg",
+                        "https://www.youtube.com/embed/fA8-gXDoAk8",
+                        MovieStatus.NOW_SHOWING, true, true),
+
+                createMovie("Eetha",
+                        "Maddock Films' musical biographical drama chronicling the extraordinary life and resilience of legendary Lavani artist Vithabai Narayangaonkar.",
+                        "Shraddha Kapoor (Vithabai), Randeep Hooda (Lead), Nana Patekar (Cast), Laxman Utekar (Director)",
+                        "Laxman Utekar", 152, "Drama / Musical", "Hindi", "UA", 9.0,
+                        LocalDate.of(2026, 12, 4),
+                        "https://upload.wikimedia.org/wikipedia/en/3/31/Eetha_poster.jpg",
+                        "https://i.ytimg.com/vi/nCa4BGy3MJ8/hqdefault.jpg",
+                        "https://www.youtube.com/embed/nCa4BGy3MJ8",
+                        MovieStatus.NOW_SHOWING, true, false),
+
+                createMovie("Vrushakarma",
+                        "A pan-India mythological action-thriller following a treasure hunter chosen by destiny to confront an ancient supernatural force.",
+                        "Naga Chaitanya (Arjun), Meenakshi Chaudhary (Lead), Sparsh Shrivastava (Cast), Karthik Varma Dandu (Director)",
+                        "Karthik Varma Dandu", 160, "Thriller / Mythology", "Telugu", "UA", 8.9,
+                        LocalDate.of(2026, 12, 4),
+                        "https://upload.wikimedia.org/wikipedia/en/e/ef/Vrushakarma_%28film%29_poster.jpg",
+                        "https://i.ytimg.com/vi/R3AzRsIqxb0/hqdefault.jpg",
+                        "https://www.youtube.com/embed/R3AzRsIqxb0",
+                        MovieStatus.NOW_SHOWING, true, true),
+
+                createMovie("Drishyam 3",
+                        "Georgekutty faces his final, most perilous battle of wits to protect his family as old secrets resurface in Jeethu Joseph's thriller finale.",
+                        "Mohanlal (Georgekutty), Meena (Rani), Ansiba Hassan (Anju), Esther Anil (Anu), Murali Gopy (Cast), Siddique (Cast)",
+                        "Jeethu Joseph", 166, "Thriller / Crime", "Malayalam", "UA", 9.3,
+                        LocalDate.of(2026, 5, 21),
+                        "https://upload.wikimedia.org/wikipedia/en/a/a1/Drishyam_3_poster.jpg",
+                        "https://i.ytimg.com/vi/2Q79yYfGFEM/hqdefault.jpg",
+                        "https://www.youtube.com/embed/2Q79yYfGFEM",
+                        MovieStatus.NOW_SHOWING, true, false),
+
+                createMovie("Mookuthi Amman 2",
+                        "Nayanthara returns as the fierce divine protector in Sundar C's grand devotional fantasy spectacle packed with emotion and spectacle.",
+                        "Nayanthara (Mookuthi Amman), Urvashi (Cast), Regina Cassandra (Cast), Hiphop Tamizha (Music)",
+                        "Sundar C", 150, "Fantasy / Drama", "Tamil", "UA", 8.7,
+                        LocalDate.of(2026, 11, 20),
+                        "https://upload.wikimedia.org/wikipedia/en/e/ef/Mookuthi_Amman_2_poster.jpg",
+                        "https://i.ytimg.com/vi/v263z3rTcLw/hqdefault.jpg",
+                        "https://www.youtube.com/embed/v263z3rTcLw",
+                        MovieStatus.NOW_SHOWING, false, false),
+
+                createMovie("Jumanji: Open World",
+                        "The video game breaks free into the real world in the high-stakes, hilarious final chapter of the modern Jumanji adventure trilogy.",
+                        "Dwayne Johnson (Dr. Bravestone), Kevin Hart (Mouse Finbar), Jack Black (Prof. Oberon), Karen Gillan (Ruby Roundhouse)",
+                        "Jake Kasdan", 138, "Action / Adventure", "English", "UA", 8.9,
+                        LocalDate.of(2026, 12, 25),
+                        "https://upload.wikimedia.org/wikipedia/en/1/1d/Jumanji_Open_World_poster.jpg",
+                        "https://i.ytimg.com/vi/zhApeaHMvfs/hqdefault.jpg",
+                        "https://www.youtube.com/embed/zhApeaHMvfs",
+                        MovieStatus.UPCOMING, true, true),
+
+                createMovie("Athimanoharam",
+                        "Tharun Moorthy directs Mohanlal and Meera Jasmine in a heartfelt, gripping Christmas holiday Malayalam drama.",
+                        "Mohanlal (Lead), Meera Jasmine (Lead), Jakes Bejoy (Music), Ashiq Usman (Producer)",
+                        "Tharun Moorthy", 148, "Drama / Family", "Malayalam", "U", 8.8,
+                        LocalDate.of(2026, 12, 24),
+                        "https://upload.wikimedia.org/wikipedia/en/1/14/Athimanoharam_Movie_Official_Poster.jpg",
+                        "https://i.ytimg.com/vi/OE0tIlx6smE/hqdefault.jpg",
+                        "https://www.youtube.com/embed/OE0tIlx6smE",
                         MovieStatus.UPCOMING, true, false)
         ));
 
@@ -315,12 +385,17 @@ public class DataInitializer implements CommandLineRunner {
         LocalDate dayAfter = today.plusDays(2);
 
         // Schedule full daily timings (09:45, 13:15, 16:45, 20:15, 22:45) across Mysore, India & Global theatres
-        for (int i = 0; i < 14; i++) {
+        int scheduledIdx = 0;
+        for (int i = 0; i < movies.size(); i++) {
             Movie m = movies.get(i);
-            Screen s1 = screens.get(i % screens.size());
-            Screen s2 = screens.get((i + 3) % screens.size());
-            Screen s3 = screens.get((i + 6) % screens.size());
-            Screen mysScreen = screens.get(i % 3); // Ensure Mysore always has live shows too!
+            if (m.getStatus() != MovieStatus.NOW_SHOWING) {
+                continue;
+            }
+            Screen s1 = screens.get(scheduledIdx % screens.size());
+            Screen s2 = screens.get((scheduledIdx + 3) % screens.size());
+            Screen s3 = screens.get((scheduledIdx + 6) % screens.size());
+            Screen mysScreen = screens.get(scheduledIdx % 3); // Ensure Mysore always has live shows too!
+            scheduledIdx++;
 
             createShow(m, s1, today, LocalTime.of(9, 45), BigDecimal.ONE);
             createShow(m, s1, today, LocalTime.of(16, 45), BigDecimal.valueOf(1.10));

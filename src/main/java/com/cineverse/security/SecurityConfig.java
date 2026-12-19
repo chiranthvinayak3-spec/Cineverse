@@ -35,7 +35,8 @@ public class SecurityConfig {
             .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/", "/index.html", "/movie.html", "/auditorium.html", "/ticket.html",
-                        "/profile.html", "/admin.html", "/login.html", "/css/**", "/js/**", "/images/**",
+                        "/profile.html", "/admin.html", "/login.html", "/manifest.json", "/sw.js",
+                        "/favicon.ico", "/css/**", "/js/**", "/images/**",
                         "/ws/**", "/h2-console/**").permitAll()
                 .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/movies/**", "/api/theatres/**", "/api/shows/**", "/api/config/public", "/api/cities").permitAll()

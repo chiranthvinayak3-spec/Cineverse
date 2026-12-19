@@ -39,8 +39,9 @@ class CineverseAuditorium3D {
 
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     this.renderer.setSize(w, h);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
     this.renderer.shadowMap.enabled = false;
+    this.trailerActive = false;
     this.container.innerHTML = '';
     this.container.appendChild(this.renderer.domElement);
 
@@ -631,7 +632,7 @@ class CineverseAuditorium3D {
     const sep = trailerUrl.includes('?') ? '&' : '?';
     const origin = encodeURIComponent(window.location.origin);
     // Sound ON (mute=0) since user clicked the Play Trailer button
-    div.innerHTML = `<iframe src="${trailerUrl}${sep}autoplay=1&mute=0&rel=0&controls=0&modestbranding=1&origin=${origin}" referrerpolicy="strict-origin-when-cross-origin" style="position:absolute;top:50%;left:50%;width:1620px;height:910px;transform:translate(-50%,-50%);border:0;" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+    div.innerHTML = `<iframe src="${trailerUrl}${sep}autoplay=1&mute=0&rel=0&controls=0&modestbranding=1&playsinline=1&origin=${origin}" referrerpolicy="strict-origin-when-cross-origin" style="position:absolute;top:50%;left:50%;width:1620px;height:910px;transform:translate(-50%,-50%);border:0;" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
 
     const obj = new THREE.CSS3DObject(div);
     obj.position.set(0, this.screenCenterY || 10.6, -0.33);
@@ -640,6 +641,17 @@ class CineverseAuditorium3D {
     obj.scale.set(w / 1280, h / 895, 1);
     this.cssScene.add(obj);
     this.screenCssObject = obj;
+    this.trailerActive = true;
+
+    // Smoothly glide camera to the optimal IMAX sweet-spot center view for theatre-level immersion
+    const midZ = this.layout.screenDistanceMeters + (this.seatZOffset || 5.5) + (this.layout.totalRows * this.layout.rowSpacingMeters) * 0.52;
+    this.cameraAnim = {
+      fromPos: this.camera.position.clone(),
+      toPos: new THREE.Vector3(0, 6.2, midZ + 11),
+      fromTarget: this.controls.target.clone(),
+      toTarget: new THREE.Vector3(0, this.screenCenterY || 9.8, -0.35),
+      progress: 0
+    };
     return true;
   }
 
@@ -647,6 +659,11 @@ class CineverseAuditorium3D {
     if (this.screenCssObject && this.cssScene) {
       this.cssScene.remove(this.screenCssObject);
       this.screenCssObject = null;
+    }
+    this.trailerActive = false;
+    if (this.screenLight) {
+      this.screenLight.color.setHex(0x10b981);
+      this.screenLight.intensity = 1.5;
     }
   }
 
@@ -716,7 +733,15 @@ class CineverseAuditorium3D {
       this.aisleMat.opacity = 0.65 + Math.sin(elapsed * 2.2) * 0.25;
     }
     if (this.screenLight) {
-      this.screenLight.intensity = 1.55 + Math.sin(elapsed * 1.7) * 0.2;
+      if (this.trailerActive) {
+        // Dynamic cinematic screen bounce lighting across the plush seats while trailer projects
+        const pulse = 2.1 + Math.sin(elapsed * 3.1) * 0.55 + Math.cos(elapsed * 1.9) * 0.3;
+        this.screenLight.intensity = pulse;
+        const hue = (0.52 + Math.sin(elapsed * 0.45) * 0.08 + 1) % 1;
+        this.screenLight.color.setHSL(hue, 0.72, 0.62);
+      } else {
+        this.screenLight.intensity = 1.55 + Math.sin(elapsed * 1.7) * 0.2;
+      }
     }
 
     if (this.controls && this.controls.enabled) {

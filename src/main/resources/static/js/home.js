@@ -1,25 +1,81 @@
 let featuredMovies = [];
 let heroIdx = 0;
+let activeBgLayer = 'a';
 let publicConfig = { googleMapsApiKey: '', tmdbConfigured: false };
 let allTheatres = [];
 let userCoords = null;
 let leafletMap = null;
 let googleMap = null;
+let googleScriptPromise = null;
+let heroTrailerTimer = null;
+let heroTrailerMuted = true;
+let heroTrailerPaused = false;
+let heroCurrentVidId = null;
 
 document.addEventListener('DOMContentLoaded', async () => {
+  initScrollReveal();
+
   const themeSel = document.getElementById('theme-selector');
   if (themeSel) {
     themeSel.value = localStorage.getItem('cineverse_theme') || 'doomsday';
     themeSel.addEventListener('change', () => {
       const val = themeSel.value;
       localStorage.setItem('cineverse_theme', val);
-      if (val === 'doomsday') {
-        document.documentElement.removeAttribute('data-theme');
-      } else {
-        document.documentElement.setAttribute('data-theme', val);
-      }
+      if (val === 'doomsday') document.documentElement.removeAttribute('data-theme');
+      else document.documentElement.setAttribute('data-theme', val);
+      const dTheme = document.getElementById('drawer-theme-selector');
+      if (dTheme) dTheme.value = val;
     });
   }
+
+  // Whole Hero Banner clickable to open booking
+  const heroSection = document.getElementById('hero-section');
+  const openHeroBooking = () => {
+    const movie = featuredMovies[heroIdx];
+    if (movie && movie.id) {
+      window.location.href = `/movie.html?id=${movie.id}`;
+    }
+  };
+  heroSection.addEventListener('click', (e) => {
+    if (e.target.closest('button, a, .hero-dots')) return;
+    openHeroBooking();
+  });
+  heroSection.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      if (e.target.closest('button, a')) return;
+      e.preventDefault();
+      openHeroBooking();
+    }
+  });
+
+  // Hero trailer controls (stopPropagation so they don't trigger banner navigation)
+  document.getElementById('hero-prev-arrow').addEventListener('click', (e) => { e.stopPropagation(); prevHeroMovie(); });
+  document.getElementById('hero-next-arrow').addEventListener('click', (e) => { e.stopPropagation(); nextHeroMovie(); });
+  document.getElementById('hero-cinema-btn').addEventListener('click', (e) => { e.stopPropagation(); openHomeCinemaModal(featuredMovies[heroIdx]); });
+  document.getElementById('hero-mute-btn').addEventListener('click', (e) => { e.stopPropagation(); toggleHeroMute(); });
+  document.getElementById('hero-toggle-vid-btn').addEventListener('click', (e) => { e.stopPropagation(); toggleHeroPlayPause(); });
+  document.getElementById('hero-replay-btn').addEventListener('click', (e) => { e.stopPropagation(); replayHeroTrailer(); });
+
+  // Home Theatre Trailer Modal close handlers
+  const modal = document.getElementById('home-trailer-modal');
+  const closeModal = () => {
+    document.getElementById('home-trailer-iframe').src = '';
+    modal.classList.remove('open');
+  };
+  document.getElementById('home-close-trailer-btn').addEventListener('click', closeModal);
+  modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modal.classList.contains('open')) closeModal(); });
+
+  // Touch swipe support on hero for mobile phones
+  let touchStartX = 0;
+  heroSection.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].clientX; }, { passive: true });
+  heroSection.addEventListener('touchend', (e) => {
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(dx) > 55) {
+      if (dx < 0) nextHeroMovie();
+      else prevHeroMovie();
+    }
+  }, { passive: true });
 
   await CineverseAPI.loadCurrentUser();
   try {
@@ -29,19 +85,26 @@ document.addEventListener('DOMContentLoaded', async () => {
   await loadCities();
   await Promise.all([applyFilters(), loadTheatres()]);
 
-  document.getElementById('city-selector').addEventListener('change', async () => {
-    const city = document.getElementById('city-selector').value;
-    localStorage.setItem('cineverse_city', city);
+  const onCityChange = async (val) => {
+    document.getElementById('city-selector').value = val;
+    const dCity = document.getElementById('drawer-city-selector');
+    if (dCity) dCity.value = val;
+    localStorage.setItem('cineverse_city', val);
     await Promise.all([applyFilters(), loadTheatres()]);
-  });
+  };
+  document.getElementById('city-selector').addEventListener('change', (e) => onCityChange(e.target.value));
+  const dCity = document.getElementById('drawer-city-selector');
+  if (dCity) dCity.addEventListener('change', (e) => onCityChange(e.target.value));
 
   document.getElementById('detect-location-btn').addEventListener('click', detectNearestLocation);
+  document.getElementById('drawer-near-me-btn')?.addEventListener('click', detectNearestLocation);
+
   const tSearch = document.getElementById('theatre-search-input');
   if (tSearch) {
     tSearch.addEventListener('input', debounce(() => renderTheatresListAndMap(tSearch.value.trim()), 200));
   }
-  document.getElementById('search-input').addEventListener('input', debounce(applyFilters, 250));
-  document.getElementById('filter-language').addEventListener('change', applyFilters);
+  document.getElementById('search-input').addEventListener('input', debounce(applyFilters, 220));
+  document.getElementById('filter-language').addEventListener('change', syncChipToLangAndFilter);
   document.getElementById('filter-genre').addEventListener('change', applyFilters);
   document.getElementById('filter-rating').addEventListener('change', applyFilters);
   document.getElementById('filter-reset-btn').addEventListener('click', () => {
@@ -49,24 +112,18 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('filter-language').value = 'ALL';
     document.getElementById('filter-genre').value = 'ALL';
     document.getElementById('filter-rating').value = '';
-    document.getElementById('city-selector').value = 'ALL';
-    localStorage.setItem('cineverse_city', 'ALL');
-    Promise.all([applyFilters(), loadTheatres()]);
+    document.querySelectorAll('#quick-lang-chips .chip-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === 'ALL'));
+    onCityChange('ALL');
   });
-
-  document.getElementById('hero-next-btn').addEventListener('click', nextHeroMovie);
-  document.getElementById('hero-next-arrow').addEventListener('click', nextHeroMovie);
-  document.getElementById('hero-prev-arrow').addEventListener('click', prevHeroMovie);
 
   // Live real-time clock in navbar
   const clockEl = document.getElementById('live-clock');
   if (clockEl) {
     const tick = () => {
-      const now = new Date();
-      clockEl.textContent = 'LIVE • ' + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      clockEl.textContent = 'LIVE • ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     };
     tick();
-    setInterval(tick, 1000);
+    setInterval(tick, 15000);
   }
 
   document.getElementById('launch-3d-demo-btn').addEventListener('click', launchDemoAuditorium);
@@ -81,21 +138,58 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 });
 
+function syncChipToLangAndFilter() {
+  const lang = document.getElementById('filter-language').value;
+  document.querySelectorAll('#quick-lang-chips .chip-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+  applyFilters();
+}
+
+function initScrollReveal() {
+  const els = document.querySelectorAll('.reveal-on-scroll');
+  if (!('IntersectionObserver' in window)) {
+    els.forEach(el => el.classList.add('visible'));
+    return;
+  }
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        obs.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.08 });
+  els.forEach(el => obs.observe(el));
+}
+
 async function loadCities() {
   try {
     const cities = await CineverseAPI.request('/api/cities');
     const sel = document.getElementById('city-selector');
+    const dSec = document.getElementById('drawer-city-section');
+    const dSel = document.getElementById('drawer-city-selector');
     cities.forEach(c => {
       const opt = document.createElement('option');
       opt.value = c;
       opt.textContent = c;
       sel.appendChild(opt);
+      if (dSel) {
+        const opt2 = opt.cloneNode(true);
+        dSel.appendChild(opt2);
+      }
     });
+    if (dSec) dSec.style.display = 'flex';
     const saved = localStorage.getItem('cineverse_city');
     if (saved && (saved === 'ALL' || cities.includes(saved))) {
       sel.value = saved;
+      if (dSel) dSel.value = saved;
     }
   } catch {}
+}
+
+function showSkeletons(containerId, count = 4) {
+  const grid = document.getElementById(containerId);
+  if (!grid) return;
+  grid.innerHTML = Array.from({ length: count }, () => `<div class="skeleton skeleton-card"></div>`).join('');
 }
 
 async function applyFilters() {
@@ -112,11 +206,15 @@ async function applyFilters() {
   if (minRating) params.set('minRating', minRating);
   if (city && city !== 'ALL') params.set('city', city);
 
+  showSkeletons('now-showing-grid', 4);
   try {
     const filtered = await CineverseAPI.request(`/api/movies?${params.toString()}`);
-    if (featuredMovies.length === 0) {
-      featuredMovies = filtered.length > 0 ? filtered : [];
-      if (featuredMovies.length > 0) renderHero(featuredMovies[0]);
+    if (featuredMovies.length === 0 && filtered.length > 0) {
+      featuredMovies = filtered.filter(m => m.featured).length >= 3
+        ? filtered.filter(m => m.featured)
+        : filtered.slice(0, 8);
+      renderHeroDots();
+      renderHero(featuredMovies[0]);
     }
     renderMovieGrid('now-showing-grid', filtered.filter(m => m.status === 'NOW_SHOWING'));
     renderMovieGrid('trending-grid', filtered.filter(m => m.trending));
@@ -126,129 +224,234 @@ async function applyFilters() {
   }
 }
 
-let heroTrailerTimer = null;
-let heroTrailerMuted = true;
-let heroTrailerPaused = false;
+function renderHeroDots() {
+  const dotsWrap = document.getElementById('hero-dots');
+  if (!dotsWrap) return;
+  dotsWrap.innerHTML = featuredMovies.map((_, idx) => `
+    <button type="button" class="hero-dot ${idx === heroIdx ? 'active' : ''}" data-slide="${idx}" aria-label="Slide ${idx + 1}"></button>
+  `).join('');
+  dotsWrap.querySelectorAll('.hero-dot').forEach(dot => {
+    dot.addEventListener('click', (e) => {
+      e.stopPropagation();
+      heroIdx = Number(dot.dataset.slide);
+      renderHero(featuredMovies[heroIdx]);
+    });
+  });
+}
 
 function nextHeroMovie() {
-  if (featuredMovies.length > 0) {
-    heroIdx = (heroIdx + 1) % featuredMovies.length;
-    renderHero(featuredMovies[heroIdx]);
-  }
+  if (!featuredMovies.length) return;
+  heroIdx = (heroIdx + 1) % featuredMovies.length;
+  renderHero(featuredMovies[heroIdx]);
 }
 
 function prevHeroMovie() {
-  if (featuredMovies.length > 0) {
-    heroIdx = (heroIdx - 1 + featuredMovies.length) % featuredMovies.length;
-    renderHero(featuredMovies[heroIdx]);
-  }
+  if (!featuredMovies.length) return;
+  heroIdx = (heroIdx - 1 + featuredMovies.length) % featuredMovies.length;
+  renderHero(featuredMovies[heroIdx]);
 }
 
 function renderHero(movie) {
+  if (!movie) return;
   const hero = document.getElementById('hero-section');
+  const content = document.getElementById('hero-content');
   const videoWrap = document.getElementById('hero-video-wrap');
   const muteBtn = document.getElementById('hero-mute-btn');
   const toggleBtn = document.getElementById('hero-toggle-vid-btn');
+  const replayBtn = document.getElementById('hero-replay-btn');
   const counterEl = document.getElementById('hero-counter');
-  if (counterEl && featuredMovies.length > 0) {
-    counterEl.textContent = `${heroIdx + 1} / ${featuredMovies.length}`;
-  }
 
-  hero.style.backgroundImage = `url('${movie.backdropUrl || movie.posterUrl}')`;
-  document.getElementById('hero-title').textContent = movie.title;
-  document.getElementById('hero-desc').textContent = movie.description;
-  document.getElementById('hero-meta').innerHTML = `
-    <span>★ ${movie.rating}</span>
-    <span>• ${CineverseAPI.escapeHtml(movie.genre)}</span>
-    <span>• ${CineverseAPI.escapeHtml(movie.language)}</span>
-    <span>• ${movie.durationMinutes} min</span>
-    <span>• ${CineverseAPI.escapeHtml(movie.certification)}</span>
-  `;
-  const btn = document.getElementById('hero-book-btn');
-  btn.href = `/movie.html?id=${movie.id}`;
-  btn.textContent = movie.status === 'UPCOMING' ? 'View Details' : 'Book Tickets';
+  if (counterEl) counterEl.textContent = `${heroIdx + 1} / ${featuredMovies.length}`;
+  document.querySelectorAll('#hero-dots .hero-dot').forEach((d, idx) => d.classList.toggle('active', idx === heroIdx));
 
-  // Reset trailer state and start playing movie trailer after 3.5 seconds
+  // Crossfade HD movie screenshot background layer
+  const nextLayerId = activeBgLayer === 'a' ? 'hero-bg-b' : 'hero-bg-a';
+  const curLayerId = activeBgLayer === 'a' ? 'hero-bg-a' : 'hero-bg-b';
+  const nextEl = document.getElementById(nextLayerId);
+  const curEl = document.getElementById(curLayerId);
+  const bgSrc = movie.backdropUrl || movie.posterUrl || CineverseAPI.fallbackPoster();
+  nextEl.style.backgroundImage = `url('${bgSrc}')`;
+  nextEl.classList.remove('active');
+  void nextEl.offsetWidth; // trigger smooth animation restart
+  nextEl.classList.add('active');
+  curEl.classList.remove('active');
+  activeBgLayer = activeBgLayer === 'a' ? 'b' : 'a';
+
+  // Smooth content slide/fade transition
+  content.classList.add('switching');
+  setTimeout(() => {
+    document.getElementById('hero-title').textContent = movie.title;
+    document.getElementById('hero-desc').textContent = movie.description;
+    document.getElementById('hero-meta').innerHTML = `
+      <span>★ ${movie.rating}</span>
+      <span>• ${CineverseAPI.escapeHtml(movie.genre)}</span>
+      <span>• ${CineverseAPI.escapeHtml(movie.language)}</span>
+      <span>• ${movie.durationMinutes} min</span>
+      <span>• ${CineverseAPI.escapeHtml(movie.certification)}</span>
+    `;
+    const btn = document.getElementById('hero-book-btn');
+    btn.href = `/movie.html?id=${movie.id}`;
+    btn.textContent = movie.status === 'UPCOMING' ? 'View Details' : 'Book Tickets';
+    content.classList.remove('switching');
+  }, 140);
+
+  // Clean reset & auto-start trailer stage after 2.6 seconds
   if (heroTrailerTimer) clearTimeout(heroTrailerTimer);
+  hero.classList.remove('trailer-active');
   videoWrap.classList.remove('playing');
   videoWrap.innerHTML = '';
   heroTrailerMuted = true;
   heroTrailerPaused = false;
   muteBtn.style.display = 'none';
   toggleBtn.style.display = 'none';
+  replayBtn.style.display = 'none';
 
   const vidMatch = movie.trailerUrl ? movie.trailerUrl.match(/\/embed\/([a-zA-Z0-9_-]{11})/) : null;
-  if (vidMatch) {
-    const vidId = vidMatch[1];
+  heroCurrentVidId = vidMatch ? vidMatch[1] : null;
+  if (heroCurrentVidId) {
     heroTrailerTimer = setTimeout(() => {
-      const origin = encodeURIComponent(window.location.origin);
-      videoWrap.innerHTML = `<iframe id="hero-yt-iframe" src="https://www.youtube.com/embed/${vidId}?autoplay=1&mute=1&controls=0&loop=1&playlist=${vidId}&modestbranding=1&rel=0&enablejsapi=1&origin=${origin}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
-      videoWrap.classList.add('playing');
-      muteBtn.style.display = 'inline-flex';
-      muteBtn.textContent = '🔇 Unmute Trailer';
-      toggleBtn.style.display = 'inline-flex';
-      toggleBtn.textContent = '⏸ Pause Trailer';
-    }, 3500);
+      startHeroTrailerIframe(heroCurrentVidId, true);
+    }, 2600);
   }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+function startHeroTrailerIframe(vidId, muted) {
+  const hero = document.getElementById('hero-section');
+  const videoWrap = document.getElementById('hero-video-wrap');
   const muteBtn = document.getElementById('hero-mute-btn');
   const toggleBtn = document.getElementById('hero-toggle-vid-btn');
-  if (muteBtn) {
-    muteBtn.addEventListener('click', () => {
-      const iframe = document.getElementById('hero-yt-iframe');
-      if (!iframe || !iframe.contentWindow) return;
-      heroTrailerMuted = !heroTrailerMuted;
-      iframe.contentWindow.postMessage(JSON.stringify({
-        event: 'command',
-        func: heroTrailerMuted ? 'mute' : 'unMute',
-        args: []
-      }), '*');
-      muteBtn.textContent = heroTrailerMuted ? '🔇 Unmute Trailer' : '🔊 Mute Trailer';
-    });
-  }
-  if (toggleBtn) {
-    toggleBtn.addEventListener('click', () => {
-      const iframe = document.getElementById('hero-yt-iframe');
-      const videoWrap = document.getElementById('hero-video-wrap');
-      if (!iframe || !iframe.contentWindow) return;
-      heroTrailerPaused = !heroTrailerPaused;
-      iframe.contentWindow.postMessage(JSON.stringify({
-        event: 'command',
-        func: heroTrailerPaused ? 'pauseVideo' : 'playVideo',
-        args: []
-      }), '*');
-      videoWrap.classList.toggle('playing', !heroTrailerPaused);
-      toggleBtn.textContent = heroTrailerPaused ? '▶ Resume Trailer' : '⏸ Pause Trailer';
-    });
-  }
-});
+  const replayBtn = document.getElementById('hero-replay-btn');
+  const origin = encodeURIComponent(window.location.origin);
 
+  videoWrap.innerHTML = `<iframe id="hero-yt-iframe" src="https://www.youtube.com/embed/${vidId}?autoplay=1&mute=${muted ? 1 : 0}&controls=0&loop=1&playlist=${vidId}&modestbranding=1&rel=0&playsinline=1&enablejsapi=1&origin=${origin}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+  videoWrap.classList.add('playing');
+  hero.classList.add('trailer-active');
+  heroTrailerMuted = muted;
+  heroTrailerPaused = false;
+
+  muteBtn.style.display = 'inline-flex';
+  muteBtn.textContent = muted ? '🔇 Unmute' : '🔊 Mute';
+  toggleBtn.style.display = 'inline-flex';
+  toggleBtn.textContent = '⏸ Pause';
+  replayBtn.style.display = 'inline-flex';
+}
+
+function toggleHeroMute() {
+  const iframe = document.getElementById('hero-yt-iframe');
+  const muteBtn = document.getElementById('hero-mute-btn');
+  if (!iframe || !iframe.contentWindow) return;
+  heroTrailerMuted = !heroTrailerMuted;
+  iframe.contentWindow.postMessage(JSON.stringify({
+    event: 'command', func: heroTrailerMuted ? 'mute' : 'unMute', args: []
+  }), '*');
+  muteBtn.textContent = heroTrailerMuted ? '🔇 Unmute' : '🔊 Mute';
+}
+
+function toggleHeroPlayPause() {
+  const iframe = document.getElementById('hero-yt-iframe');
+  const videoWrap = document.getElementById('hero-video-wrap');
+  const toggleBtn = document.getElementById('hero-toggle-vid-btn');
+  const hero = document.getElementById('hero-section');
+  if (!iframe || !iframe.contentWindow) return;
+  heroTrailerPaused = !heroTrailerPaused;
+  iframe.contentWindow.postMessage(JSON.stringify({
+    event: 'command', func: heroTrailerPaused ? 'pauseVideo' : 'playVideo', args: []
+  }), '*');
+  videoWrap.classList.toggle('playing', !heroTrailerPaused);
+  hero.classList.toggle('trailer-active', !heroTrailerPaused);
+  toggleBtn.textContent = heroTrailerPaused ? '▶ Resume' : '⏸ Pause';
+}
+
+function replayHeroTrailer() {
+  if (!heroCurrentVidId) return;
+  startHeroTrailerIframe(heroCurrentVidId, false);
+}
+
+function openHomeCinemaModal(movie) {
+  if (!movie || !movie.trailerUrl) {
+    return CineverseAPI.toast('Trailer unavailable for this movie.', 'info');
+  }
+  playTheatreBassIntro();
+  const modal = document.getElementById('home-trailer-modal');
+  const origin = encodeURIComponent(window.location.origin);
+  const sep = movie.trailerUrl.includes('?') ? '&' : '?';
+  document.getElementById('home-trailer-title').textContent = `${movie.title} — Official Trailer`;
+  document.getElementById('home-trailer-iframe').src =
+    `${movie.trailerUrl}${sep}autoplay=1&mute=0&rel=0&modestbranding=1&playsinline=1&origin=${origin}`;
+  document.getElementById('home-trailer-book-link').href = `/movie.html?id=${movie.id}`;
+  document.getElementById('home-trailer-yt-link').href = movie.trailerUrl.replace('/embed/', '/watch?v=');
+  modal.classList.add('open');
+}
+
+function playTheatreBassIntro() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(52, now);
+    osc.frequency.exponentialRampToValueAtTime(34, now + 0.9);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.exponentialRampToValueAtTime(0.28, now + 0.08);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.95);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 1.0);
+  } catch {}
+}
+
+// Every movie card banner is fully clickable to open booking
 function renderMovieGrid(containerId, movies) {
   const grid = document.getElementById(containerId);
+  if (!grid) return;
   if (!movies || movies.length === 0) {
-    grid.innerHTML = `<div class="glass-card" style="grid-column:1/-1;color:var(--text-secondary);">No movies currently scheduled for this location/filter. Try selecting "All India" or another city.</div>`;
+    grid.innerHTML = `<div class="glass-card" style="grid-column:1/-1;color:var(--text-secondary);">No movies currently match this location/filter. Try selecting "All Locations".</div>`;
     return;
   }
-  grid.innerHTML = movies.map(m => `
-    <article class="movie-card">
-      <div class="movie-poster-wrap">
-        <img src="${CineverseAPI.escapeHtml(m.posterUrl)}" alt="${CineverseAPI.escapeHtml(m.title)}" loading="lazy" />
-        <span class="rating-pill">★ ${m.rating}</span>
-      </div>
-      <div class="movie-body">
-        <h3 class="movie-title">${CineverseAPI.escapeHtml(m.title)}</h3>
-        <div class="movie-meta">${CineverseAPI.escapeHtml(m.genre)} • ${CineverseAPI.escapeHtml(m.language)}</div>
-        <div class="movie-meta">${m.durationMinutes} min • ${CineverseAPI.escapeHtml(m.certification)} • ${m.releaseDate}</div>
-        <div class="movie-actions">
-          <a href="/movie.html?id=${m.id}" class="btn btn-primary btn-sm" style="width:100%;">
-            ${m.status === 'UPCOMING' ? 'View Details' : 'Book Tickets'}
-          </a>
+  grid.innerHTML = movies.map((m, idx) => {
+    const delay = Math.min(idx * 40, 320);
+    const isUpcoming = m.status === 'UPCOMING';
+    const bookingUrl = `/movie.html?id=${m.id}`;
+    return `
+      <article class="movie-card" style="animation-delay:${delay}ms;" role="link" tabindex="0" data-href="${bookingUrl}" aria-label="${CineverseAPI.escapeHtml(m.title)} — ${isUpcoming ? 'View details' : 'Book tickets'}">
+        <div class="movie-poster-wrap">
+          <img src="${CineverseAPI.escapeHtml(m.posterUrl)}" alt="${CineverseAPI.escapeHtml(m.title)}" loading="lazy" onerror="this.onerror=null;this.src='/images/poster-fallback.svg';" />
+          <span class="status-ribbon ${isUpcoming ? 'upcoming' : ''}">${isUpcoming ? 'Upcoming' : 'Now Showing'}</span>
+          <span class="rating-pill">★ ${m.rating}</span>
+          <div class="poster-play-overlay">
+            <span class="poster-tap-hint">${isUpcoming ? 'Tap for Details →' : 'Tap to Book →'}</span>
+          </div>
         </div>
-      </div>
-    </article>
-  `).join('');
+        <div class="movie-body">
+          <h3 class="movie-title">${CineverseAPI.escapeHtml(m.title)}</h3>
+          <div class="movie-meta">${CineverseAPI.escapeHtml(m.genre)} • ${CineverseAPI.escapeHtml(m.language)}</div>
+          <div class="movie-meta">${m.durationMinutes} min • ${CineverseAPI.escapeHtml(m.certification)} • ${m.releaseDate}</div>
+          <div class="movie-actions">
+            <a href="${bookingUrl}" class="btn btn-primary btn-sm" style="width:100%;">
+              ${isUpcoming ? 'View Details' : 'Book Tickets'}
+            </a>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join('');
+
+  grid.querySelectorAll('.movie-card').forEach(card => {
+    const go = () => { window.location.href = card.dataset.href; };
+    card.addEventListener('click', (e) => {
+      if (e.target.closest('a, button')) return;
+      go();
+    });
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        go();
+      }
+    });
+  });
 }
 
 async function loadTheatres() {
@@ -267,7 +470,7 @@ async function loadTheatres() {
     }
 
     renderTheatresListAndMap('');
-  } catch (err) {
+  } catch {
     CineverseAPI.toast('Could not load theatres', 'error');
   }
 }
@@ -288,21 +491,21 @@ function renderTheatresListAndMap(query) {
   }
   grid.innerHTML = list.map(t => {
     const distBadge = t.distanceKm != null
-      ? `<span class="badge badge-spacious">${t.distanceKm.toFixed(1)} km away</span>`
-      : `<span class="badge">${t.totalScreens} Screens</span>`;
+      ? `<span class="badge badge-spacious">${t.distanceKm.toFixed(1)} km</span>`
+      : `<span class="badge">${t.totalScreens} Screen${t.totalScreens > 1 ? 's' : ''}</span>`;
     const dirUrl = (t.latitude != null && t.longitude != null)
       ? `https://www.google.com/maps/dir/?api=1&destination=${t.latitude},${t.longitude}`
       : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(t.name + ' ' + t.city)}`;
     return `
-      <div class="glass-card" style="display:flex;flex-direction:column;gap:0.45rem;">
+      <div class="glass-card" style="display:flex;flex-direction:column;gap:0.4rem;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
-          <h3 style="font-size:1.1rem;font-weight:700;">${CineverseAPI.escapeHtml(t.name)}</h3>
+          <h3 style="font-size:0.98rem;font-weight:700;">${CineverseAPI.escapeHtml(t.name)}</h3>
           ${distBadge}
         </div>
-        <div style="color:var(--accent-blue);font-size:0.86rem;font-weight:600;">${CineverseAPI.escapeHtml(t.city)}</div>
-        <p style="color:var(--text-secondary);font-size:0.86rem;margin-bottom:0.4rem;">${CineverseAPI.escapeHtml(t.address)}</p>
+        <div style="color:var(--accent-cyan);font-size:0.86rem;font-weight:700;">${CineverseAPI.escapeHtml(t.city)}</div>
+        <p style="color:var(--text-secondary);font-size:0.84rem;margin-bottom:0.35rem;">${CineverseAPI.escapeHtml(t.address)}</p>
         <a href="${dirUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" style="margin-top:auto;">
-          Get Directions (Google Maps) ↗
+          Directions (Google Maps) ↗
         </a>
       </div>
     `;
@@ -324,32 +527,31 @@ function detectNearestLocation() {
     for (const t of all) {
       if (t.latitude != null && t.longitude != null) {
         const d = haversineKm(userCoords.lat, userCoords.lng, t.latitude, t.longitude);
-        if (d < minKm) {
-          minKm = d;
-          nearest = t;
-        }
+        if (d < minKm) { minKm = d; nearest = t; }
       }
     }
     if (nearest) {
       document.getElementById('city-selector').value = nearest.city;
+      const dCity = document.getElementById('drawer-city-selector');
+      if (dCity) dCity.value = nearest.city;
       localStorage.setItem('cineverse_city', nearest.city);
-      CineverseAPI.toast(`Nearest location: ${nearest.city} (${minKm.toFixed(1)} km to ${nearest.name})`, 'success');
+      CineverseAPI.toast(`Nearest: ${nearest.city} (${minKm.toFixed(1)} km to ${nearest.name})`, 'success');
       await Promise.all([applyFilters(), loadTheatres()]);
     }
   }, () => {
-    CineverseAPI.toast('Location permission denied. Please choose a city from the dropdown.', 'error');
+    CineverseAPI.toast('Location permission denied. Choose a city from the menu.', 'error');
   });
 }
 
+// Public-ready Map: uses Google Maps JS API if publicly valid, otherwise instant CARTO/OSM Leaflet map (zero API key required)
 function renderTheatreMap(theatres) {
   const withCoords = theatres.filter(t => t.latitude != null && t.longitude != null);
   if (!withCoords.length) return;
 
   if (publicConfig.googleMapsApiKey) {
-    document.getElementById('map-subtitle').textContent = 'Interactive Theatre Map (Google Maps)';
     loadGoogleMapsAndRender(withCoords);
   } else {
-    document.getElementById('map-subtitle').textContent = 'Interactive Theatre Map — Click any pin for Google Maps Directions';
+    document.getElementById('map-subtitle').textContent = 'Public Live Map (OpenStreetMap / CARTO) — Works on all devices & domains';
     renderLeafletMap(withCoords);
   }
 }
@@ -359,36 +561,45 @@ function loadGoogleMapsAndRender(theatres) {
   const fallbackToLeaflet = () => {
     if (fellBack) return;
     fellBack = true;
-    document.getElementById('map-subtitle').textContent = 'Interactive Theatre Map — Click any pin for Google Maps Directions';
+    document.getElementById('map-subtitle').textContent = 'Public Live Map (OpenStreetMap / CARTO) — Click any pin for Google Maps Directions';
     renderLeafletMap(theatres);
   };
 
   window.gm_authFailure = fallbackToLeaflet;
 
   if (window.google && window.google.maps) {
-    try {
-      initGoogleMap(theatres);
-    } catch {
-      fallbackToLeaflet();
-    }
+    try { initGoogleMap(theatres); } catch { fallbackToLeaflet(); }
     return;
   }
-  window.__initCineverseGMap = () => {
+
+  const timeoutId = setTimeout(fallbackToLeaflet, 4500);
+  if (!googleScriptPromise) {
+    googleScriptPromise = new Promise((resolve, reject) => {
+      window.__initCineverseGMap = () => resolve();
+      const script = document.createElement('script');
+      script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(publicConfig.googleMapsApiKey)}&callback=__initCineverseGMap`;
+      script.async = true;
+      script.onerror = reject;
+      document.head.appendChild(script);
+    });
+  }
+
+  googleScriptPromise.then(() => {
+    clearTimeout(timeoutId);
+    if (fellBack) return;
     try {
+      document.getElementById('map-subtitle').textContent = 'Interactive Theatre Map (Google Maps)';
       initGoogleMap(theatres);
       setTimeout(() => {
-        const errEl = document.querySelector('#theatre-map .gm-err-container');
-        if (errEl) fallbackToLeaflet();
+        if (document.querySelector('#theatre-map .gm-err-container')) fallbackToLeaflet();
       }, 1200);
     } catch {
       fallbackToLeaflet();
     }
-  };
-  const script = document.createElement('script');
-  script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(publicConfig.googleMapsApiKey)}&callback=__initCineverseGMap`;
-  script.async = true;
-  script.onerror = fallbackToLeaflet;
-  document.head.appendChild(script);
+  }).catch(() => {
+    clearTimeout(timeoutId);
+    fallbackToLeaflet();
+  });
 }
 
 function initGoogleMap(theatres) {
@@ -416,7 +627,7 @@ function initGoogleMap(theatres) {
       content: `<div style="color:#111;font-family:sans-serif;max-width:220px;">
         <strong>${CineverseAPI.escapeHtml(t.name)}</strong><br/>
         <span>${CineverseAPI.escapeHtml(t.address)}</span><br/>
-        <a href="${dirUrl}" target="_blank" style="color:#2563eb;font-weight:600;">Get Directions</a>
+        <a href="${dirUrl}" target="_blank" style="color:#059669;font-weight:700;">Get Directions ↗</a>
       </div>`
     });
     marker.addListener('click', () => info.open(googleMap, marker));
@@ -426,16 +637,31 @@ function initGoogleMap(theatres) {
 
 function renderLeafletMap(theatres) {
   const container = document.getElementById('theatre-map');
+  if (!container || typeof L === 'undefined') return;
   if (leafletMap) {
     leafletMap.remove();
     leafletMap = null;
   }
   container.innerHTML = '';
-  leafletMap = L.map(container).setView([theatres[0].latitude, theatres[0].longitude], theatres.length === 1 ? 13 : 3);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+  leafletMap = L.map(container, { scrollWheelZoom: false }).setView(
+    [theatres[0].latitude, theatres[0].longitude],
+    theatres.length === 1 ? 13 : 3
+  );
+
+  const darkTiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
     attribution: '&copy; OpenStreetMap &copy; CARTO',
     maxZoom: 19
-  }).addTo(leafletMap);
+  });
+  let switchedToOsm = false;
+  darkTiles.on('tileerror', () => {
+    if (switchedToOsm) return;
+    switchedToOsm = true;
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
+      maxZoom: 19
+    }).addTo(leafletMap);
+  });
+  darkTiles.addTo(leafletMap);
 
   const bounds = [];
   theatres.forEach(t => {
@@ -443,12 +669,10 @@ function renderLeafletMap(theatres) {
     const dirUrl = `https://www.google.com/maps/dir/?api=1&destination=${t.latitude},${t.longitude}`;
     L.marker([t.latitude, t.longitude])
       .addTo(leafletMap)
-      .bindPopup(`<strong>${CineverseAPI.escapeHtml(t.name)}</strong><br/>${CineverseAPI.escapeHtml(t.city)}<br/><a href="${dirUrl}" target="_blank">Directions (Google Maps) ↗</a>`);
+      .bindPopup(`<strong>${CineverseAPI.escapeHtml(t.name)}</strong><br/>${CineverseAPI.escapeHtml(t.city)}<br/><a href="${dirUrl}" target="_blank" rel="noopener noreferrer">Directions (Google Maps) ↗</a>`);
   });
-  if (bounds.length > 1) {
-    leafletMap.fitBounds(bounds, { padding: [30, 30] });
-  }
-  setTimeout(() => leafletMap && leafletMap.invalidateSize(), 250);
+  if (bounds.length > 1) leafletMap.fitBounds(bounds, { padding: [32, 32] });
+  setTimeout(() => leafletMap && leafletMap.invalidateSize(), 280);
 }
 
 function haversineKm(lat1, lon1, lat2, lon2) {

@@ -290,18 +290,27 @@ function bindUIEvents() {
 
   const screenTrailerBtn = document.getElementById('screen-trailer-btn');
   let trailerPlayingOnScreen = false;
+  let lightsBeforeTrailer = true;
   if (screenTrailerBtn) {
     screenTrailerBtn.addEventListener('click', () => {
       if (!layout || !layout.movie || !layout.movie.trailerUrl) {
         return CineverseAPI.toast('Trailer unavailable for this movie.', 'info');
       }
       if (!trailerPlayingOnScreen) {
+        lightsBeforeTrailer = lightsOn;
+        lightsOn = false;
+        engine3D.setLightsOn(false);
+        if (lightsBtn) lightsBtn.textContent = '🌙 Lights: OFF';
         playDolbyAtmosChime();
         engine3D.projectTrailerOnScreen(layout.movie.trailerUrl);
         trailerPlayingOnScreen = true;
         screenTrailerBtn.textContent = '⏹ Stop Screen Trailer';
+        CineverseAPI.toast('House lights dimmed — Dolby Atmos screening started!', 'success');
       } else {
         engine3D.stopScreenTrailer();
+        lightsOn = lightsBeforeTrailer;
+        engine3D.setLightsOn(lightsOn);
+        if (lightsBtn) lightsBtn.textContent = lightsOn ? '💡 Lights: ON' : '🌙 Lights: OFF';
         trailerPlayingOnScreen = false;
         screenTrailerBtn.textContent = '▶ Dolby Atmos Trailer';
       }

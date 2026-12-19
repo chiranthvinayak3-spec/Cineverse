@@ -46,7 +46,7 @@ class CineverseIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(org.hamcrest.Matchers.greaterThan(0)));
 
-        MvcResult moviesRes = mockMvc.perform(get("/api/movies").param("city", "Bengaluru, India"))
+        MvcResult moviesRes = mockMvc.perform(get("/api/movies").param("city", "Bengaluru, India").param("status", "NOW_SHOWING"))
                 .andExpect(status().isOk())
                 .andReturn();
         JsonNode movies = objectMapper.readTree(moviesRes.getResponse().getContentAsString());

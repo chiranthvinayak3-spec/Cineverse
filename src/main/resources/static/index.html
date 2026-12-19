@@ -2,11 +2,16 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>CINEVERSE — Beyond Booking. Experience Every Seat.</title>
   <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#07090d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="apple-touch-icon" href="/images/icon-192.png" />
   <link rel="icon" type="image/svg+xml" href="/images/cineverse-logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="/css/styles.css" />
 </head>
@@ -16,52 +21,62 @@
       <img src="/images/cineverse-logo.svg" alt="Cineverse Logo" class="brand-logo" />
       <span>CINEVERSE</span>
     </a>
+
     <div class="nav-links">
-      <span class="live-pill" style="border-color:rgba(16,185,129,0.55);background:rgba(16,185,129,0.14);color:#4ade80;"><span class="live-dot" style="background:#22c55e;box-shadow:0 0 8px #22c55e;"></span> <span id="live-clock">LIVE</span></span>
+      <span class="live-pill"><span class="live-dot"></span> <span id="live-clock">LIVE</span></span>
       <a href="#now-showing" class="nav-link active">Now Showing</a>
       <a href="#trending" class="nav-link">Trending</a>
       <a href="#upcoming" class="nav-link">Upcoming</a>
       <a href="#theatres" class="nav-link">Theatres &amp; Map</a>
       <a href="#demo-3d" class="nav-link">3D Experience</a>
     </div>
-    <div style="display:flex;align-items:center;gap:0.55rem;flex-wrap:wrap;">
-      <select id="theme-selector" class="select" style="width:auto;padding:0.42rem 0.65rem;font-size:0.8rem;" title="Futuristic Trend Theme">
-        <option value="doomsday">Theme: Doomsday (Green/Black)</option>
-        <option value="inferno">Theme: Inferno (Red/Gold)</option>
-        <option value="cyber">Theme: Cyber (Blue/Violet)</option>
+
+    <div class="nav-right">
+      <select id="city-selector" class="select desktop-only" style="width:auto;max-width:175px;padding:0.38rem 0.65rem;font-size:0.84rem;" aria-label="Select city">
+        <option value="ALL">All Locations</option>
       </select>
-      <select id="city-selector" class="select" style="width:auto;padding:0.42rem 0.75rem;font-size:0.84rem;">
-        <option value="ALL">All Locations (Global)</option>
+      <button id="detect-location-btn" class="btn btn-outline btn-sm desktop-only" title="Detect nearest city & theatres">📍 Near Me</button>
+      <select id="theme-selector" class="select desktop-only" style="width:auto;max-width:130px;padding:0.38rem 0.55rem;font-size:0.8rem;" title="Visual Theme" aria-label="Theme">
+        <option value="doomsday">Doomsday</option>
+        <option value="inferno">Inferno</option>
+        <option value="cyber">Cyber</option>
       </select>
-      <button id="detect-location-btn" class="btn btn-outline btn-sm" title="Detect nearest city & theatres">📍 Near Me</button>
-      <button id="install-app-btn" class="btn btn-outline btn-sm" style="display:none;" onclick="triggerPwaInstall()">⬇ Install App</button>
+      <button id="install-app-btn" class="btn btn-outline btn-sm" style="display:none;" onclick="triggerPwaInstall()">⬇ Install</button>
       <div class="nav-actions" id="nav-auth-slot">
         <a href="/login.html" class="btn btn-primary btn-sm">Sign In</a>
       </div>
     </div>
   </nav>
 
-  <section id="hero-section" class="hero">
+  <!-- Whole Hero Banner is Clickable to Open Booking -->
+  <section id="hero-section" class="hero" role="link" tabindex="0" aria-label="Open featured movie booking">
+    <div id="hero-bg-a" class="hero-bg-layer active"></div>
+    <div id="hero-bg-b" class="hero-bg-layer"></div>
     <div id="hero-video-wrap" class="hero-video-wrap"></div>
-    <button id="hero-prev-arrow" class="hero-arrow hero-arrow-left" aria-label="Previous Movie" title="Previous Movie">&#10094;</button>
-    <button id="hero-next-arrow" class="hero-arrow hero-arrow-right" aria-label="Next Movie" title="Next Movie">&#10095;</button>
-    <div class="hero-content">
-      <div class="hero-tag" id="hero-tag">FEATURED IN 3D AUDITORIUM • <span id="hero-counter">1 / 17</span></div>
+
+    <button type="button" id="hero-prev-arrow" class="hero-arrow hero-arrow-left" aria-label="Previous Movie" title="Previous Movie">&#10094;</button>
+    <button type="button" id="hero-next-arrow" class="hero-arrow hero-arrow-right" aria-label="Next Movie" title="Next Movie">&#10095;</button>
+
+    <div class="hero-content" id="hero-content">
+      <div class="hero-tag" id="hero-tag">FEATURED • <span id="hero-counter">1 / 1</span></div>
       <h1 class="hero-title" id="hero-title">Loading Cinema Universe...</h1>
       <div class="hero-meta" id="hero-meta"></div>
-      <p class="hero-desc" id="hero-desc">Beyond Booking. Experience Every Seat.</p>
-      <div style="display:flex;gap:0.8rem;flex-wrap:wrap;align-items:center;">
+      <p class="hero-desc" id="hero-desc">Tap anywhere on this banner to view showtimes &amp; 3D seats.</p>
+      <div class="hero-controls">
         <a id="hero-book-btn" href="#now-showing" class="btn btn-primary">Book Tickets</a>
-        <button id="hero-next-btn" class="btn btn-outline">Next Movie ›</button>
-        <button id="hero-mute-btn" class="btn btn-outline btn-sm" style="display:none;">🔇 Unmute Trailer</button>
-        <button id="hero-toggle-vid-btn" class="btn btn-outline btn-sm" style="display:none;">⏸ Pause Trailer</button>
+        <button type="button" id="hero-cinema-btn" class="btn btn-outline">🎬 Theatre Trailer</button>
+        <button type="button" id="hero-mute-btn" class="btn btn-outline btn-sm" style="display:none;">🔇 Unmute</button>
+        <button type="button" id="hero-toggle-vid-btn" class="btn btn-outline btn-sm" style="display:none;">⏸ Pause</button>
+        <button type="button" id="hero-replay-btn" class="btn btn-outline btn-sm" style="display:none;">↻ Replay</button>
       </div>
     </div>
+
+    <div id="hero-dots" class="hero-dots" aria-label="Featured slides"></div>
   </section>
 
   <main class="container">
     <!-- Search & Filters -->
-    <section class="glass-card" style="margin-bottom:2.2rem;">
+    <section class="glass-card reveal-on-scroll" style="margin-bottom:2rem;">
       <div class="filter-bar" style="margin-bottom:0;">
         <input id="search-input" class="input" type="search" placeholder="Search movies, genres, or cast..." />
         <select id="filter-language" class="select">
@@ -78,8 +93,9 @@
           <option value="Action">Action</option>
           <option value="Drama">Drama</option>
           <option value="Thriller">Thriller</option>
-          <option value="Historical">Historical</option>
+          <option value="Mythology">Mythology</option>
           <option value="Folklore">Folklore</option>
+          <option value="Fantasy">Fantasy</option>
           <option value="Horror">Horror</option>
           <option value="Sci-Fi">Sci-Fi</option>
         </select>
@@ -89,75 +105,108 @@
           <option value="8.5">8.5+ ★</option>
           <option value="8.0">8.0+ ★</option>
         </select>
-        <button id="filter-reset-btn" class="btn btn-outline">Reset</button>
+        <button type="button" id="filter-reset-btn" class="btn btn-outline">Reset</button>
       </div>
       <div class="quick-chips" id="quick-lang-chips">
-        <button class="chip-btn active" data-lang="ALL">All Releases</button>
-        <button class="chip-btn" data-lang="Hindi">Hindi</button>
-        <button class="chip-btn" data-lang="Kannada">Kannada</button>
-        <button class="chip-btn" data-lang="Telugu">Telugu</button>
-        <button class="chip-btn" data-lang="Tamil">Tamil</button>
-        <button class="chip-btn" data-lang="Malayalam">Malayalam</button>
-        <button class="chip-btn" data-lang="English">English</button>
+        <button type="button" class="chip-btn active" data-lang="ALL">All Releases</button>
+        <button type="button" class="chip-btn" data-lang="Hindi">Hindi</button>
+        <button type="button" class="chip-btn" data-lang="Kannada">Kannada</button>
+        <button type="button" class="chip-btn" data-lang="Telugu">Telugu</button>
+        <button type="button" class="chip-btn" data-lang="Tamil">Tamil</button>
+        <button type="button" class="chip-btn" data-lang="Malayalam">Malayalam</button>
+        <button type="button" class="chip-btn" data-lang="English">English</button>
       </div>
     </section>
 
     <!-- Now Showing -->
-    <section id="now-showing" style="margin-bottom:3rem;">
+    <section id="now-showing" style="margin-bottom:2.8rem;">
       <div class="section-header">
         <div>
           <h2 class="section-title">Now Showing</h2>
-          <p class="section-subtitle">Select a movie to explore showtimes, crowd comfort, and 3D seats</p>
+          <p class="section-subtitle">Tap any movie banner to open showtimes, crowd comfort &amp; 3D seats</p>
         </div>
       </div>
-      <div id="now-showing-grid" class="movie-grid"></div>
+      <div id="now-showing-grid" class="movie-grid">
+        <div class="skeleton skeleton-card"></div>
+        <div class="skeleton skeleton-card"></div>
+        <div class="skeleton skeleton-card"></div>
+        <div class="skeleton skeleton-card"></div>
+      </div>
     </section>
 
     <!-- Featured 3D Booking Demonstration -->
-    <section id="demo-3d" class="glass-card" style="margin-bottom:3rem;background:linear-gradient(135deg, rgba(59,130,246,0.14), rgba(139,92,246,0.14));display:flex;justify-content:space-between;align-items:center;gap:1.5rem;flex-wrap:wrap;">
+    <section id="demo-3d" class="glass-card reveal-on-scroll" style="margin-bottom:2.8rem;background:linear-gradient(135deg, rgba(16,185,129,0.14), rgba(6,182,212,0.1));display:flex;justify-content:space-between;align-items:center;gap:1.25rem;flex-wrap:wrap;">
       <div style="max-width:680px;">
-        <span class="hero-tag" style="margin-bottom:0.6rem;">INTERACTIVE WEBGL AUDITORIUM</span>
-        <h2 class="section-title" style="margin-bottom:0.4rem;">Experience Every Seat Before You Book</h2>
-        <p class="section-subtitle">Rotate the 3D cinema hall, inspect real-time seat availability, preview the simulated screen perspective from any seat, and get smart viewing recommendations.</p>
+        <span class="hero-tag" style="margin-bottom:0.55rem;">INTERACTIVE WEBGL AUDITORIUM</span>
+        <h2 class="section-title" style="margin-bottom:0.35rem;">Experience Every Seat Before You Book</h2>
+        <p class="section-subtitle">Rotate the 3D cinema hall, watch the trailer live on the towering IMAX screen with Dolby Atmos bass, and preview the viewing angle from any seat.</p>
       </div>
-      <button id="launch-3d-demo-btn" class="btn btn-primary">Launch Live 3D Auditorium</button>
+      <button type="button" id="launch-3d-demo-btn" class="btn btn-primary">Launch Live 3D Auditorium</button>
     </section>
 
     <!-- Trending -->
-    <section id="trending" style="margin-bottom:3rem;">
+    <section id="trending" style="margin-bottom:2.8rem;">
       <div class="section-header">
         <div>
           <h2 class="section-title">Trending Now</h2>
-          <p class="section-subtitle">Top-rated experiences audience members are booking right now</p>
+          <p class="section-subtitle">Top-rated spectacles audiences are booking right now</p>
         </div>
       </div>
       <div id="trending-grid" class="movie-grid"></div>
     </section>
 
     <!-- Upcoming -->
-    <section id="upcoming" style="margin-bottom:3rem;">
+    <section id="upcoming" style="margin-bottom:2.8rem;">
       <div class="section-header">
         <div>
           <h2 class="section-title">Upcoming Releases</h2>
-          <p class="section-subtitle">Coming soon to Cineverse 3D screens</p>
+          <p class="section-subtitle">Holiday &amp; 2027 blockbusters coming soon to Cineverse screens</p>
         </div>
       </div>
       <div id="upcoming-grid" class="movie-grid"></div>
     </section>
 
-    <!-- Theatres & Interactive Map -->
-    <section id="theatres" style="margin-bottom:2rem;">
+    <!-- Theatres & Public Interactive Map -->
+    <section id="theatres" class="reveal-on-scroll" style="margin-bottom:2rem;">
       <div class="section-header">
         <div>
-          <h2 class="section-title">Theatres &amp; Interactive Location Map</h2>
-          <p class="section-subtitle" id="map-subtitle">Explore Cineverse auditoriums across the world with Google Maps directions</p>
+          <h2 class="section-title">Theatres &amp; Live Location Map</h2>
+          <p class="section-subtitle" id="map-subtitle">Public interactive map — explore theatres worldwide with instant Google Maps directions</p>
         </div>
-        <input id="theatre-search-input" class="input" type="search" placeholder="Search theatres, cities, or countries (e.g. Mysuru, London, Tokyo)..." style="max-width:340px;" />
+        <input id="theatre-search-input" class="input" type="search" placeholder="Search Mysuru, Bengaluru, London, Tokyo..." style="max-width:340px;" />
       </div>
       <div id="theatre-map" class="glass-card" style="height:360px;padding:0;overflow:hidden;margin-bottom:1.25rem;"></div>
-      <div id="theatres-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.25rem;"></div>
+      <div id="theatres-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:1rem;"></div>
     </section>
   </main>
+
+  <!-- Theatre-Level Trailer Modal on Home -->
+  <div id="home-trailer-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Cinema Trailer Player">
+    <div class="modal-box cinema-modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;gap:0.5rem;flex-wrap:wrap;">
+        <div>
+          <div style="font-size:0.72rem;color:var(--accent-cyan);font-weight:700;letter-spacing:0.12em;">CINEVERSE THEATRE SCREENING</div>
+          <h3 id="home-trailer-title" style="font-size:1.15rem;">Official Trailer</h3>
+        </div>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <a id="home-trailer-book-link" href="/" class="btn btn-sm btn-primary">Book Tickets</a>
+          <a id="home-trailer-yt-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline">YouTube ↗</a>
+          <button type="button" id="home-close-trailer-btn" class="btn btn-sm btn-danger">Close</button>
+        </div>
+      </div>
+      <div class="cinema-screen-shell">
+        <iframe id="home-trailer-iframe" src="" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      </div>
+      <div class="cinema-spec-bar">
+        <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+          <span class="spec-pill">IMAX 1.90:1</span>
+          <span class="spec-pill">DOLBY ATMOS</span>
+          <span class="spec-pill">4K LASER</span>
+        </div>
+        <span>Press ESC or tap outside to return</span>
+      </div>
+    </div>
+  </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="/js/api.js"></script>

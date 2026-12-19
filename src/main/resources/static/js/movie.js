@@ -107,27 +107,57 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('theatre-filter').addEventListener('change', filterShows);
   document.getElementById('date-filter').addEventListener('change', filterShows);
 
+  const trailerModal = document.getElementById('trailer-modal');
+  const closeTrailer = () => {
+    document.getElementById('trailer-iframe').src = '';
+    trailerModal.classList.remove('open');
+  };
+
   document.getElementById('watch-trailer-btn').addEventListener('click', () => {
     if (!currentMovie || !currentMovie.trailerUrl) {
       return CineverseAPI.toast('Trailer unavailable for this title.', 'info');
     }
+    playTheatreBassChime();
+    const origin = encodeURIComponent(window.location.origin);
+    const sep = currentMovie.trailerUrl.includes('?') ? '&' : '?';
     document.getElementById('trailer-title').textContent = `${currentMovie.title} — Official Trailer`;
-    document.getElementById('trailer-iframe').src = currentMovie.trailerUrl;
+    document.getElementById('trailer-iframe').src = `${currentMovie.trailerUrl}${sep}autoplay=1&mute=0&rel=0&modestbranding=1&playsinline=1&origin=${origin}`;
     const ytWatch = currentMovie.trailerUrl.replace('/embed/', '/watch?v=');
     document.getElementById('trailer-youtube-link').href = ytWatch;
-    document.getElementById('trailer-modal').classList.add('open');
+    trailerModal.classList.add('open');
   });
 
-  document.getElementById('close-trailer-btn').addEventListener('click', () => {
-    document.getElementById('trailer-iframe').src = '';
-    document.getElementById('trailer-modal').classList.remove('open');
-  });
+  document.getElementById('close-trailer-btn').addEventListener('click', closeTrailer);
+  trailerModal.addEventListener('click', (e) => { if (e.target === trailerModal) closeTrailer(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && trailerModal.classList.contains('open')) closeTrailer(); });
 });
+
+function playTheatreBassChime() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(52, now);
+    osc.frequency.exponentialRampToValueAtTime(34, now + 0.9);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.exponentialRampToValueAtTime(0.28, now + 0.08);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.95);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 1.0);
+  } catch {}
+}
 
 function renderMovie(m) {
   document.title = `${m.title} — CINEVERSE`;
-  document.getElementById('movie-hero').style.backgroundImage = `url('${m.backdropUrl || m.posterUrl}')`;
-  document.getElementById('movie-poster').src = m.posterUrl;
+  document.getElementById('movie-hero').style.backgroundImage = `url('${m.backdropUrl || m.posterUrl || CineverseAPI.fallbackPoster()}')`;
+  const posterEl = document.getElementById('movie-poster');
+  posterEl.onerror = () => { posterEl.onerror = null; posterEl.src = CineverseAPI.fallbackPoster(); };
+  posterEl.src = m.posterUrl || CineverseAPI.fallbackPoster();
   document.getElementById('movie-status-tag').textContent = m.status.replace('_', ' ');
   document.getElementById('movie-title').textContent = m.title;
   document.getElementById('movie-desc').textContent = m.description;
@@ -221,7 +251,10 @@ function renderMovieMap(theatres) {
     if (window.google && window.google.maps) {
       try { initMovieGoogleMap(withCoords); } catch { fallbackToLeaflet(); }
     } else {
+      const timeoutId = setTimeout(fallbackToLeaflet, 4500);
       window.__initMovieGMap = () => {
+        clearTimeout(timeoutId);
+        if (fellBack) return;
         try {
           initMovieGoogleMap(withCoords);
           setTimeout(() => {
@@ -234,7 +267,7 @@ function renderMovieMap(theatres) {
       const s = document.createElement('script');
       s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(publicConfig.googleMapsApiKey)}&callback=__initMovieGMap`;
       s.async = true;
-      s.onerror = fallbackToLeaflet;
+      s.onerror = () => { clearTimeout(timeoutId); fallbackToLeaflet(); };
       document.head.appendChild(s);
     }
   } else {
@@ -275,22 +308,33 @@ function initMovieGoogleMap(theatres) {
 
 function initMovieLeafletMap(theatres) {
   const container = document.getElementById('movie-theatre-map');
+  if (!container || typeof L === 'undefined') return;
   container.innerHTML = '';
-  const map = L.map(container).setView([theatres[0].latitude, theatres[0].longitude], theatres.length === 1 ? 13 : 3);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+  const map = L.map(container, { scrollWheelZoom: false }).setView([theatres[0].latitude, theatres[0].longitude], theatres.length === 1 ? 13 : 3);
+  const darkTiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
     attribution: '&copy; OpenStreetMap &copy; CARTO',
     maxZoom: 19
-  }).addTo(map);
+  });
+  let switchedOsm = false;
+  darkTiles.on('tileerror', () => {
+    if (switchedOsm) return;
+    switchedOsm = true;
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
+      maxZoom: 19
+    }).addTo(map);
+  });
+  darkTiles.addTo(map);
   const bounds = [];
   theatres.forEach(t => {
     bounds.push([t.latitude, t.longitude]);
     const dirUrl = `https://www.google.com/maps/dir/?api=1&destination=${t.latitude},${t.longitude}`;
     L.marker([t.latitude, t.longitude])
       .addTo(map)
-      .bindPopup(`<strong>${CineverseAPI.escapeHtml(t.name)}</strong><br/>${CineverseAPI.escapeHtml(t.city)}<br/><a href="${dirUrl}" target="_blank">Directions (Google Maps) ↗</a>`);
+      .bindPopup(`<strong>${CineverseAPI.escapeHtml(t.name)}</strong><br/>${CineverseAPI.escapeHtml(t.city)}<br/><a href="${dirUrl}" target="_blank" rel="noopener noreferrer">Directions (Google Maps) ↗</a>`);
   });
   if (bounds.length > 1) map.fitBounds(bounds, { padding: [30, 30] });
-  setTimeout(() => map.invalidateSize(), 250);
+  setTimeout(() => map.invalidateSize(), 260);
 }
 
 async function loadReviews(movieId) {
