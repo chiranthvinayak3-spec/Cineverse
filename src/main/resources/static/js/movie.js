@@ -80,7 +80,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           </div>
         `;
       }
-      await loadReviews(id);
+      await Promise.all([loadReviews(id), loadMoviePoll(id)]);
       return;
     }
 
@@ -93,7 +93,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       ? theatres.filter(t => showTheatreIds.has(t.id))
       : theatres;
     renderMovieMap(movieTheatres);
-    await loadReviews(id);
+    await Promise.all([loadReviews(id), loadMoviePoll(id)]);
   } catch (err) {
     CineverseAPI.toast(err.message, 'error');
   }
@@ -348,6 +348,62 @@ function initMovieLeafletMap(theatres) {
   });
   if (bounds.length > 1) map.fitBounds(bounds, { padding: [30, 30] });
   setTimeout(() => map.invalidateSize(), 260);
+}
+
+function getVoterKey() {
+  if (CineverseAPI.currentUser && CineverseAPI.currentUser.id) {
+    return `user-${CineverseAPI.currentUser.id}`;
+  }
+  let k = localStorage.getItem('cineverse_voter_key');
+  if (!k) {
+    k = 'guest-' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+    localStorage.setItem('cineverse_voter_key', k);
+  }
+  return k;
+}
+
+async function loadMoviePoll(movieId) {
+  try {
+    const data = await CineverseAPI.request(`/api/movies/${movieId}/poll?voterKey=${encodeURIComponent(getVoterKey())}`);
+    renderMoviePoll(movieId, data);
+  } catch {}
+}
+
+function renderMoviePoll(movieId, data) {
+  const sum = document.getElementById('poll-summary');
+  const win = document.getElementById('poll-winner-badge');
+  const list = document.getElementById('poll-options-list');
+  if (!list) return;
+  if (sum) sum.textContent = `${data.totalVotes} audience vote${data.totalVotes === 1 ? '' : 's'} — tap any vibe to vote or change your pick`;
+  if (win) win.textContent = `Top Vibe: ${data.topVibe}`;
+
+  list.innerHTML = (data.options || []).map(opt => {
+    const active = data.myVote === opt.key;
+    return `
+      <button type="button" class="poll-option-btn ${active ? 'voted' : ''}" data-option="${opt.key}">
+        <div class="poll-option-fill" style="width:${opt.percent}%;"></div>
+        <div class="poll-option-content">
+          <span class="poll-option-label">${opt.emoji} ${CineverseAPI.escapeHtml(opt.label)}${active ? ' ✓' : ''}</span>
+          <span class="poll-option-stat">${opt.percent}% <small>(${opt.votes})</small></span>
+        </div>
+      </button>
+    `;
+  }).join('');
+
+  list.querySelectorAll('.poll-option-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      try {
+        const updated = await CineverseAPI.request(`/api/movies/${movieId}/poll/vote`, {
+          method: 'POST',
+          body: JSON.stringify({ option: btn.dataset.option, voterKey: getVoterKey() })
+        });
+        renderMoviePoll(movieId, updated);
+        CineverseAPI.toast(`Vote recorded: ${btn.textContent.trim().split('  ')[0]}`, 'success');
+      } catch (err) {
+        CineverseAPI.toast(err.message, 'error');
+      }
+    });
+  });
 }
 
 async function loadReviews(movieId) {

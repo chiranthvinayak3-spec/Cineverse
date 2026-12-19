@@ -24,6 +24,7 @@ public class DataInitializer implements CommandLineRunner {
     private final ScreenRepository screenRepository;
     private final ShowRepository showRepository;
     private final ReviewRepository reviewRepository;
+    private final MoviePollVoteRepository moviePollVoteRepository;
     private final ConcessionItemRepository concessionItemRepository;
     private final CouponRepository couponRepository;
     private final AdminService adminService;
@@ -45,6 +46,7 @@ public class DataInitializer implements CommandLineRunner {
                            ScreenRepository screenRepository,
                            ShowRepository showRepository,
                            ReviewRepository reviewRepository,
+                           MoviePollVoteRepository moviePollVoteRepository,
                            ConcessionItemRepository concessionItemRepository,
                            CouponRepository couponRepository,
                            AdminService adminService,
@@ -56,6 +58,7 @@ public class DataInitializer implements CommandLineRunner {
         this.screenRepository = screenRepository;
         this.showRepository = showRepository;
         this.reviewRepository = reviewRepository;
+        this.moviePollVoteRepository = moviePollVoteRepository;
         this.concessionItemRepository = concessionItemRepository;
         this.couponRepository = couponRepository;
         this.adminService = adminService;
@@ -424,6 +427,22 @@ public class DataInitializer implements CommandLineRunner {
                 rev.setComment(comments[(i + j) % comments.length]);
                 rev.setVerifiedAudience(true);
                 reviewRepository.save(rev);
+            }
+        }
+
+        // Seed lively Audience Vibe Poll votes for every movie
+        String[] vibes = {"GOOSEBUMPS", "MASTERPIECE", "AUDIO_BLAST", "EMOTIONAL", "CROWD_PLEASER"};
+        for (int i = 0; i < movies.size(); i++) {
+            Movie m = movies.get(i);
+            int totalSeed = 14 + (i % 7) * 3;
+            for (int v = 0; v < totalSeed; v++) {
+                MoviePollVote pv = new MoviePollVote();
+                pv.setMovie(m);
+                pv.setVoterKey("seed-" + m.getId() + "-" + v);
+                // Bias slightly toward first two vibes per movie so a clear winner emerges
+                int pick = (v % 3 == 0) ? (i % vibes.length) : ((i + v) % vibes.length);
+                pv.setVibeOption(vibes[pick]);
+                moviePollVoteRepository.save(pv);
             }
         }
     }

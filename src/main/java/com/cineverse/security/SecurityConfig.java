@@ -41,6 +41,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/movies/**", "/api/theatres/**", "/api/shows/**",
                         "/api/config/public", "/api/cities", "/api/concessions", "/api/coupons/active").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/movies/*/poll/vote").permitAll()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/**").authenticated()
                 .anyRequest().permitAll()

@@ -372,31 +372,10 @@ function bindUIEvents() {
         engine3D.setLightsOn(false);
         if (lightsBtn) lightsBtn.textContent = '🌙 Lights: OFF';
         playDolbyAtmosChime();
-
-        // 2-second IMAX Pre-Show Countdown Sequence
-        const pre = document.getElementById('preshow-overlay');
-        const cnt = document.getElementById('preshow-count');
-        const ttl = document.getElementById('preshow-title');
-        if (pre && cnt) {
-          pre.style.display = 'flex';
-          cnt.textContent = '2';
-          ttl.textContent = 'DIMMING HOUSE LIGHTS';
-          setTimeout(() => {
-            cnt.textContent = '1';
-            ttl.textContent = 'DOLBY ATMOS CALIBRATING';
-          }, 900);
-          setTimeout(() => {
-            pre.style.display = 'none';
-            engine3D.projectTrailerOnScreen(layout.movie.trailerUrl);
-            trailerPlayingOnScreen = true;
-            screenTrailerBtn.textContent = '⏹ Stop Screen Trailer';
-            CineverseAPI.toast('Now Screening on IMAX GT Screen!', 'success');
-          }, 1850);
-        } else {
-          engine3D.projectTrailerOnScreen(layout.movie.trailerUrl);
-          trailerPlayingOnScreen = true;
-          screenTrailerBtn.textContent = '⏹ Stop Screen Trailer';
-        }
+        engine3D.projectTrailerOnScreen(layout.movie.trailerUrl);
+        trailerPlayingOnScreen = true;
+        screenTrailerBtn.textContent = '⏹ Stop Screen Trailer';
+        CineverseAPI.toast('Now Screening on IMAX GT Screen!', 'success');
       } else {
         engine3D.stopScreenTrailer();
         lightsOn = lightsBeforeTrailer;

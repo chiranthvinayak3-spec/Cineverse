@@ -25,15 +25,25 @@ public class FeatureController {
     private final WatchlistItemRepository watchlistItemRepository;
     private final WaitlistEntryRepository waitlistEntryRepository;
     private final MovieRepository movieRepository;
+    private final MoviePollVoteRepository moviePollVoteRepository;
     private final ShowRepository showRepository;
     private final UserRepository userRepository;
     private final DtoMapper mapper;
+
+    private static final List<Map<String, String>> POLL_OPTIONS = List.of(
+            Map.of("key", "GOOSEBUMPS", "emoji", "🔥", "label", "Mass Goosebumps"),
+            Map.of("key", "MASTERPIECE", "emoji", "🎭", "label", "Pure Masterpiece"),
+            Map.of("key", "AUDIO_BLAST", "emoji", "🔊", "label", "IMAX Audio Blast"),
+            Map.of("key", "EMOTIONAL", "emoji", "💔", "label", "Emotional Punch"),
+            Map.of("key", "CROWD_PLEASER", "emoji", "🍿", "label", "Crowd Pleaser")
+    );
 
     public FeatureController(ConcessionItemRepository concessionItemRepository,
                              CouponRepository couponRepository,
                              WatchlistItemRepository watchlistItemRepository,
                              WaitlistEntryRepository waitlistEntryRepository,
                              MovieRepository movieRepository,
+                             MoviePollVoteRepository moviePollVoteRepository,
                              ShowRepository showRepository,
                              UserRepository userRepository,
                              DtoMapper mapper) {
@@ -42,9 +52,90 @@ public class FeatureController {
         this.watchlistItemRepository = watchlistItemRepository;
         this.waitlistEntryRepository = waitlistEntryRepository;
         this.movieRepository = movieRepository;
+        this.moviePollVoteRepository = moviePollVoteRepository;
         this.showRepository = showRepository;
         this.userRepository = userRepository;
         this.mapper = mapper;
+    }
+
+    @GetMapping("/api/movies/{movieId}/poll")
+    @Transactional(readOnly = true)
+    public ResponseEntity<Map<String, Object>> getMoviePoll(
+            @PathVariable Long movieId,
+            @RequestParam(required = false) String voterKey) {
+        return ResponseEntity.ok(buildPollResponse(movieId, voterKey));
+    }
+
+    @PostMapping("/api/movies/{movieId}/poll/vote")
+    @Transactional
+    public ResponseEntity<Map<String, Object>> voteMoviePoll(
+            @PathVariable Long movieId,
+            @RequestBody Map<String, String> body,
+            @AuthenticationPrincipal CineverseUserPrincipal principal) {
+        String option = String.valueOf(body.getOrDefault("option", "")).trim().toUpperCase();
+        boolean valid = POLL_OPTIONS.stream().anyMatch(o -> o.get("key").equals(option));
+        if (!valid) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Invalid poll option.");
+        }
+        String voterKey = principal != null
+                ? ("user-" + principal.getId())
+                : String.valueOf(body.getOrDefault("voterKey", "")).trim();
+        if (voterKey.isBlank() || voterKey.length() > 110) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Invalid voter identifier.");
+        }
+        Movie movie = movieRepository.findById(movieId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Movie not found"));
+        MoviePollVote vote = moviePollVoteRepository.findByMovieIdAndVoterKey(movieId, voterKey)
+                .orElseGet(() -> {
+                    MoviePollVote v = new MoviePollVote();
+                    v.setMovie(movie);
+                    v.setVoterKey(voterKey);
+                    return v;
+                });
+        vote.setVibeOption(option);
+        vote.setUpdatedAt(java.time.Instant.now());
+        moviePollVoteRepository.save(vote);
+        return ResponseEntity.ok(buildPollResponse(movieId, voterKey));
+    }
+
+    private Map<String, Object> buildPollResponse(Long movieId, String voterKey) {
+        List<MoviePollVote> votes = moviePollVoteRepository.findByMovieId(movieId);
+        Map<String, Long> counts = new LinkedHashMap<>();
+        POLL_OPTIONS.forEach(o -> counts.put(o.get("key"), 0L));
+        String myVote = null;
+        for (MoviePollVote v : votes) {
+            counts.merge(v.getVibeOption(), 1L, Long::sum);
+            if (voterKey != null && !voterKey.isBlank() && voterKey.equals(v.getVoterKey())) {
+                myVote = v.getVibeOption();
+            }
+        }
+        long total = votes.size();
+        String topOption = null;
+        long topCount = -1;
+        List<Map<String, Object>> optionsOut = new ArrayList<>();
+        for (Map<String, String> opt : POLL_OPTIONS) {
+            String key = opt.get("key");
+            long c = counts.getOrDefault(key, 0L);
+            int pct = total > 0 ? (int) Math.round((c * 100.0) / total) : 0;
+            if (c > topCount && c > 0) {
+                topCount = c;
+                topOption = opt.get("emoji") + " " + opt.get("label");
+            }
+            optionsOut.add(Map.of(
+                    "key", key,
+                    "emoji", opt.get("emoji"),
+                    "label", opt.get("label"),
+                    "votes", c,
+                    "percent", pct
+            ));
+        }
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("movieId", movieId);
+        out.put("totalVotes", total);
+        out.put("myVote", myVote != null ? myVote : "");
+        out.put("topVibe", topOption != null ? topOption : "Be the first to vote!");
+        out.put("options", optionsOut);
+        return out;
     }
 
     @GetMapping("/api/concessions")
