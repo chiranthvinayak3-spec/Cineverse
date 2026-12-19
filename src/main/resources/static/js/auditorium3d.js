@@ -1,10 +1,13 @@
 class CineverseAuditorium3D {
-  constructor(container, { onSeatClick, onSeatHover }) {
+  constructor(container, { onSeatClick, onSeatHover, onSnackStandClick }) {
     this.container = container;
     this.onSeatClick = onSeatClick;
     this.onSeatHover = onSeatHover;
+    this.onSnackStandClick = onSnackStandClick;
     this.seatGroups = new Map(); // seatId -> { group, cushion, backrest, ring, seatData, baseY, tapTime }
     this.selectableMeshes = [];
+    this.snackMeshes = [];
+    this.heatmapMode = false;
     this.hoveredSeatId = null;
     this.povMode = false;
     this.webglSupported = this.checkWebGL();
@@ -350,6 +353,7 @@ class CineverseAuditorium3D {
     const kioskMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.4 });
     const snackCounter = new THREE.Mesh(new THREE.BoxGeometry(8.5, 1.3, 2.2), kioskMat);
     snackCounter.position.set(0, 0.65, totalDepth + 12);
+    snackCounter.userData = { isSnackStand: true };
     const snackSignCanvas = document.createElement('canvas');
     snackSignCanvas.width = 512; snackSignCanvas.height = 96;
     const snCtx = snackSignCanvas.getContext('2d');
@@ -363,6 +367,8 @@ class CineverseAuditorium3D {
     const snackSign = new THREE.Mesh(new THREE.PlaneGeometry(7.0, 1.2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(snackSignCanvas) }));
     snackSign.position.set(0, 3.8, totalDepth + 12);
     snackSign.rotation.y = Math.PI;
+    snackSign.userData = { isSnackStand: true };
+    this.snackMeshes = [snackCounter, snackSign];
     this.auditoriumGroup.add(snackCounter, snackSign);
 
     [-16, -8, 8, 16].forEach(px => {
@@ -481,10 +487,36 @@ class CineverseAuditorium3D {
       ring.visible = seat.status === 'HELD_BY_ME';
 
       group.add(cushion, centerCushion, backrest, centerBack, headrest, armL, armR, cupL, cupR, ring);
+      // Distinct plush sizing for VIP Recliners & Premium rows
+      if (seat.category === 'VIP') {
+        group.scale.set(1.14, 1.08, 1.16);
+      } else if (seat.category === 'PREMIUM') {
+        group.scale.set(1.06, 1.03, 1.06);
+      }
       this.auditoriumGroup.add(group);
 
-      this.seatGroups.set(seat.id, { group, cushion, backrest, headrest, ring, seatData: seat, baseY: seat.posY, tapTime: 0 });
+      this.seatGroups.set(seat.id, { group, cushion, backrest, headrest, ring, seatData: seat, baseY: seat.posY, tapTime: 0, baseScale: group.scale.clone() });
       this.selectableMeshes.push(cushion, backrest, headrest);
+    }
+
+    // Wheelchair-accessible aisle marker badge on front row edge
+    if (this.layout.seats.length > 0) {
+      const frontRow = this.layout.seats.filter(s => s.rowIndex === 0);
+      if (frontRow.length > 0) {
+        const wcCanvas = document.createElement('canvas');
+        wcCanvas.width = 96; wcCanvas.height = 96;
+        const wc = wcCanvas.getContext('2d');
+        wc.fillStyle = '#0284c7';
+        wc.beginPath(); wc.roundRect(8, 8, 80, 80, 18); wc.fill();
+        wc.fillStyle = '#ffffff';
+        wc.font = 'bold 52px sans-serif';
+        wc.textAlign = 'center'; wc.textBaseline = 'middle';
+        wc.fillText('♿', 48, 52);
+        const wcSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(wcCanvas), transparent: true }));
+        wcSprite.scale.set(0.62, 0.62, 1);
+        wcSprite.position.set(0, frontRow[0].posY + 0.55, frontRow[0].posZ + seatZOffset);
+        this.auditoriumGroup.add(wcSprite);
+      }
     }
 
     this.scene.add(this.auditoriumGroup);
@@ -603,6 +635,11 @@ class CineverseAuditorium3D {
           entry.tapTime = 1.0; // instant 3D tap feedback
           this.onSeatClick(entry.seatData);
         }
+        return;
+      }
+      if (this.snackMeshes.length > 0 && this.onSnackStandClick) {
+        const snackHits = this.raycaster.intersectObjects(this.snackMeshes, false);
+        if (snackHits.length > 0) this.onSnackStandClick();
       }
     });
 
@@ -667,6 +704,36 @@ class CineverseAuditorium3D {
     }
   }
 
+  computeAcousticScore(seat) {
+    if (!this.layout) return 75;
+    const midZ = this.layout.screenDistanceMeters + (this.layout.totalRows * this.layout.rowSpacingMeters) * 0.62;
+    const distFromSweetSpot = Math.hypot(seat.posX * 1.15, (seat.posZ - midZ) * 0.9);
+    const raw = Math.max(35, Math.min(100, Math.round(100 - distFromSweetSpot * 4.2)));
+    return raw;
+  }
+
+  setHeatmapMode(enabled) {
+    this.heatmapMode = enabled;
+    if (!this.webglSupported) return;
+    for (const entry of this.seatGroups.values()) {
+      const seat = entry.seatData;
+      if (enabled && seat.status === 'AVAILABLE') {
+        const score = this.computeAcousticScore(seat);
+        const hue = (score - 35) / 65 * 0.42; // amber (35%) -> green (70%) -> cyan (100%)
+        const color = new THREE.Color().setHSL(0.08 + hue, 0.85, 0.48);
+        const hmMat = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.25, roughness: 0.35 });
+        entry.cushion.material = hmMat;
+        entry.backrest.material = hmMat;
+        if (entry.headrest) entry.headrest.material = hmMat;
+      } else {
+        const mat = this.materials[seat.status] || this.materials.AVAILABLE;
+        entry.cushion.material = mat;
+        entry.backrest.material = mat;
+        if (entry.headrest) entry.headrest.material = mat;
+      }
+    }
+  }
+
   handleHover(clientX, clientY) {
     if (this.povMode) return;
     this.raycaster.setFromCamera(this.pointer, this.camera);
@@ -674,7 +741,7 @@ class CineverseAuditorium3D {
 
     if (this.hoveredSeatId && (!hits.length || hits[0].object.userData.seatId !== this.hoveredSeatId)) {
       const prev = this.seatGroups.get(this.hoveredSeatId);
-      if (prev) prev.group.scale.set(1, 1, 1);
+      if (prev && prev.baseScale) prev.group.scale.copy(prev.baseScale);
       this.hoveredSeatId = null;
     }
 
@@ -683,9 +750,9 @@ class CineverseAuditorium3D {
       const entry = this.seatGroups.get(seatId);
       if (entry) {
         this.hoveredSeatId = seatId;
-        entry.group.scale.set(1.12, 1.12, 1.12);
+        if (entry.baseScale) entry.group.scale.set(entry.baseScale.x * 1.1, entry.baseScale.y * 1.1, entry.baseScale.z * 1.1);
         this.renderer.domElement.style.cursor = 'pointer';
-        if (this.onSeatHover) this.onSeatHover(entry.seatData, clientX, clientY);
+        if (this.onSeatHover) this.onSeatHover(entry.seatData, clientX, clientY, this.computeAcousticScore(entry.seatData));
       }
     } else {
       this.renderer.domElement.style.cursor = 'grab';

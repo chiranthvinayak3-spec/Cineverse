@@ -4,6 +4,7 @@ import com.cineverse.entity.Role;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import java.math.BigDecimal;
 
 public final class AuthDtos {
     private AuthDtos() {}
@@ -26,6 +27,8 @@ public final class AuthDtos {
             String email,
             String phone,
             Role role,
-            boolean active
+            boolean active,
+            BigDecimal walletBalance,
+            int loyaltyPoints
     ) {}
 }

@@ -117,10 +117,21 @@ h1, h2, h3, .brand, .hero-title, .section-title, .movie-title {
 a { color: inherit; text-decoration: none; }
 
 .leaflet-container {
-  background: #040608 !important;
+  background: #070b11 !important;
   font-family: 'Rajdhani', sans-serif !important;
   z-index: 1;
 }
+.leaflet-tile-pane.cineverse-dark-map {
+  filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(88%) saturate(80%);
+}
+.leaflet-popup-content-wrapper {
+  background: #0d131d !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(16, 185, 129, 0.4) !important;
+  border-radius: 10px !important;
+}
+.leaflet-popup-tip { background: #0d131d !important; }
+.leaflet-popup-content a { color: #34d399 !important; font-weight: 700; }
 
 /* Navbar */
 .navbar {

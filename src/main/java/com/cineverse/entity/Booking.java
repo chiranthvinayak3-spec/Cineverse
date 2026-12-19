@@ -45,6 +45,18 @@ public class Booking {
     @Column(name = "total_amount", nullable = false, precision = 10, scale = 2)
     private BigDecimal totalAmount;
 
+    @Column(name = "snack_summary", length = 500)
+    private String snackSummary;
+
+    @Column(name = "snack_amount", nullable = false, precision = 10, scale = 2)
+    private BigDecimal snackAmount = BigDecimal.ZERO;
+
+    @Column(name = "coupon_code", length = 40)
+    private String couponCode;
+
+    @Column(name = "discount_amount", nullable = false, precision = 10, scale = 2)
+    private BigDecimal discountAmount = BigDecimal.ZERO;
+
     @Column(name = "qr_payload", nullable = false, length = 500)
     private String qrPayload;
 
@@ -83,6 +95,14 @@ public class Booking {
     public void setTaxAmount(BigDecimal taxAmount) { this.taxAmount = taxAmount; }
     public BigDecimal getTotalAmount() { return totalAmount; }
     public void setTotalAmount(BigDecimal totalAmount) { this.totalAmount = totalAmount; }
+    public String getSnackSummary() { return snackSummary; }
+    public void setSnackSummary(String snackSummary) { this.snackSummary = snackSummary; }
+    public BigDecimal getSnackAmount() { return snackAmount; }
+    public void setSnackAmount(BigDecimal snackAmount) { this.snackAmount = snackAmount; }
+    public String getCouponCode() { return couponCode; }
+    public void setCouponCode(String couponCode) { this.couponCode = couponCode; }
+    public BigDecimal getDiscountAmount() { return discountAmount; }
+    public void setDiscountAmount(BigDecimal discountAmount) { this.discountAmount = discountAmount; }
     public String getQrPayload() { return qrPayload; }
     public void setQrPayload(String qrPayload) { this.qrPayload = qrPayload; }
     public String getQrCodeBase64() { return qrCodeBase64; }

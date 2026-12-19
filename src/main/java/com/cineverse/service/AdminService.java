@@ -13,9 +13,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
 import java.time.LocalTime;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
 @Service
 public class AdminService {
@@ -29,6 +30,9 @@ public class AdminService {
     private final PaymentRepository paymentRepository;
     private final UserRepository userRepository;
     private final TicketVerificationRepository ticketVerificationRepository;
+    private final SeatHoldRepository seatHoldRepository;
+    private final AuditLogRepository auditLogRepository;
+    private final CouponRepository couponRepository;
     private final MovieAndShowService movieAndShowService;
     private final SeatLockService seatLockService;
     private final DtoMapper mapper;
@@ -42,6 +46,9 @@ public class AdminService {
                         PaymentRepository paymentRepository,
                         UserRepository userRepository,
                         TicketVerificationRepository ticketVerificationRepository,
+                        SeatHoldRepository seatHoldRepository,
+                        AuditLogRepository auditLogRepository,
+                        CouponRepository couponRepository,
                         MovieAndShowService movieAndShowService,
                         SeatLockService seatLockService,
                         DtoMapper mapper) {
@@ -54,9 +61,123 @@ public class AdminService {
         this.paymentRepository = paymentRepository;
         this.userRepository = userRepository;
         this.ticketVerificationRepository = ticketVerificationRepository;
+        this.seatHoldRepository = seatHoldRepository;
+        this.auditLogRepository = auditLogRepository;
+        this.couponRepository = couponRepository;
         this.movieAndShowService = movieAndShowService;
         this.seatLockService = seatLockService;
         this.mapper = mapper;
+    }
+
+    public void recordAudit(String actorEmail, String action, String details) {
+        AuditLog log = new AuditLog();
+        log.setActorEmail(actorEmail != null ? actorEmail : "system");
+        log.setAction(action);
+        log.setDetails(details != null && details.length() > 490 ? details.substring(0, 490) : details);
+        auditLogRepository.save(log);
+    }
+
+    @Transactional(readOnly = true)
+    public Map<String, Object> getAnalytics() {
+        List<Booking> confirmed = bookingRepository.findAllDetailed().stream()
+                .filter(b -> b.getStatus() == BookingStatus.CONFIRMED).toList();
+        Map<String, BigDecimal> revenueByMovie = new LinkedHashMap<>();
+        Map<String, Integer> bookingsByTheatre = new LinkedHashMap<>();
+        for (Booking b : confirmed) {
+            String movie = b.getShow().getMovie().getTitle();
+            revenueByMovie.merge(movie, b.getTotalAmount(), BigDecimal::add);
+            String theatre = b.getShow().getScreen().getTheatre().getName();
+            bookingsByTheatre.merge(theatre, 1, Integer::sum);
+        }
+        return Map.of(
+                "revenueByMovie", revenueByMovie.entrySet().stream()
+                        .sorted((a, b) -> b.getValue().compareTo(a.getValue()))
+                        .limit(8)
+                        .map(e -> Map.of("label", e.getKey(), "value", e.getValue())).toList(),
+                "bookingsByTheatre", bookingsByTheatre.entrySet().stream()
+                        .sorted((a, b) -> b.getValue().compareTo(a.getValue()))
+                        .limit(8)
+                        .map(e -> Map.of("label", e.getKey(), "value", e.getValue())).toList()
+        );
+    }
+
+    @Transactional(readOnly = true)
+    public List<Map<String, Object>> listActiveHolds() {
+        return seatHoldRepository.findAllActiveDetailed(Instant.now()).stream()
+                .map(h -> Map.<String, Object>of(
+                        "id", h.getId(),
+                        "showId", h.getShow().getId(),
+                        "movieTitle", h.getShow().getMovie().getTitle(),
+                        "seatCode", h.getSeat().getSeatCode(),
+                        "userEmail", h.getUser().getEmail(),
+                        "expiresAt", h.getExpiresAt().toString()
+                )).toList();
+    }
+
+    @Transactional
+    public void forceReleaseHold(Long holdId, String adminEmail) {
+        SeatHold hold = seatHoldRepository.findById(holdId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Seat hold not found"));
+        Long showId = hold.getShow().getId();
+        String desc = hold.getSeat().getSeatCode() + " (show #" + showId + ", user " + hold.getUser().getEmail() + ")";
+        seatHoldRepository.delete(hold);
+        recordAudit(adminEmail, "FORCE_RELEASE_HOLD", "Released seat hold " + desc);
+        seatLockService.broadcastSeatUpdate(showId, "HOLD_FORCE_RELEASED");
+    }
+
+    @Transactional(readOnly = true)
+    public List<AuditLog> getAuditLogs() {
+        return auditLogRepository.findTop100ByOrderByCreatedAtDesc();
+    }
+
+    @Transactional(readOnly = true)
+    public String exportBookingsCsv() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("BookingRef,Movie,Theatre,City,ShowDate,StartTime,Seats,Snacks,Coupon,Discount,TotalAmount,Status,CheckedIn\n");
+        for (Booking b : bookingRepository.findAllDetailed()) {
+            sb.append(csv(b.getBookingReference())).append(',')
+              .append(csv(b.getShow().getMovie().getTitle())).append(',')
+              .append(csv(b.getShow().getScreen().getTheatre().getName())).append(',')
+              .append(csv(b.getShow().getScreen().getTheatre().getCity())).append(',')
+              .append(b.getShow().getShowDate()).append(',')
+              .append(b.getShow().getStartTime()).append(',')
+              .append(csv(b.getSeatSummary())).append(',')
+              .append(csv(b.getSnackSummary())).append(',')
+              .append(csv(b.getCouponCode())).append(',')
+              .append(b.getDiscountAmount()).append(',')
+              .append(b.getTotalAmount()).append(',')
+              .append(b.getStatus()).append(',')
+              .append(b.isUsed()).append('\n');
+        }
+        return sb.toString();
+    }
+
+    private String csv(String s) {
+        if (s == null) return "";
+        return "\"" + s.replace("\"", "\"\"") + "\"";
+    }
+
+    @Transactional(readOnly = true)
+    public List<Coupon> listCoupons() {
+        return couponRepository.findAll();
+    }
+
+    @Transactional
+    public Coupon saveCoupon(Map<String, Object> body, String adminEmail) {
+        String code = String.valueOf(body.getOrDefault("code", "")).trim().toUpperCase();
+        if (code.length() < 3) throw new ApiException(HttpStatus.BAD_REQUEST, "Coupon code must be at least 3 chars.");
+        Coupon c = couponRepository.findByCodeIgnoreCaseAndActiveTrue(code).orElse(new Coupon());
+        c.setCode(code);
+        c.setDescription(String.valueOf(body.getOrDefault("description", "")));
+        c.setDiscountType(String.valueOf(body.getOrDefault("discountType", "FLAT")).toUpperCase());
+        c.setDiscountValue(new BigDecimal(String.valueOf(body.getOrDefault("discountValue", "50"))));
+        c.setMinOrderAmount(new BigDecimal(String.valueOf(body.getOrDefault("minOrderAmount", "0"))));
+        c.setMaxDiscountAmount(new BigDecimal(String.valueOf(body.getOrDefault("maxDiscountAmount", "200"))));
+        c.setExpiryDate(LocalDate.now().plusYears(1));
+        c.setActive(true);
+        Coupon saved = couponRepository.save(c);
+        recordAudit(adminEmail, "COUPON_SAVED", "Saved coupon " + saved.getCode());
+        return saved;
     }
 
     @Transactional(readOnly = true)
@@ -352,6 +473,7 @@ public class AdminService {
         tv.setStatus("VERIFIED");
         tv.setNotes(req.notes());
         ticketVerificationRepository.save(tv);
+        recordAudit(admin.getEmail(), "TICKET_VERIFIED", "Checked in " + b.getBookingReference() + " (" + b.getSeatSummary() + ")");
 
         return new QrVerifyResponse("VERIFIED", "Ticket verified! Guest checked in successfully.",
                 b.getBookingReference(), b.getShow().getMovie().getTitle(),

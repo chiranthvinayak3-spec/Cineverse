@@ -26,5 +26,8 @@ public interface SeatHoldRepository extends JpaRepository<SeatHold, Long> {
 
     void deleteByShowIdAndUserIdAndSeatIdIn(Long showId, Long userId, List<Long> seatIds);
 
+    @Query("SELECT sh FROM SeatHold sh JOIN FETCH sh.show s JOIN FETCH s.movie JOIN FETCH sh.seat JOIN FETCH sh.user WHERE sh.expiresAt > :now ORDER BY sh.expiresAt ASC")
+    List<SeatHold> findAllActiveDetailed(@Param("now") Instant now);
+
     long countByShowIdAndExpiresAtAfter(Long showId, Instant now);
 }

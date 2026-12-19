@@ -24,6 +24,8 @@ public class DataInitializer implements CommandLineRunner {
     private final ScreenRepository screenRepository;
     private final ShowRepository showRepository;
     private final ReviewRepository reviewRepository;
+    private final ConcessionItemRepository concessionItemRepository;
+    private final CouponRepository couponRepository;
     private final AdminService adminService;
     private final IndianMovieSyncService indianMovieSyncService;
     private final PasswordEncoder passwordEncoder;
@@ -43,6 +45,8 @@ public class DataInitializer implements CommandLineRunner {
                            ScreenRepository screenRepository,
                            ShowRepository showRepository,
                            ReviewRepository reviewRepository,
+                           ConcessionItemRepository concessionItemRepository,
+                           CouponRepository couponRepository,
                            AdminService adminService,
                            IndianMovieSyncService indianMovieSyncService,
                            PasswordEncoder passwordEncoder) {
@@ -52,6 +56,8 @@ public class DataInitializer implements CommandLineRunner {
         this.screenRepository = screenRepository;
         this.showRepository = showRepository;
         this.reviewRepository = reviewRepository;
+        this.concessionItemRepository = concessionItemRepository;
+        this.couponRepository = couponRepository;
         this.adminService = adminService;
         this.indianMovieSyncService = indianMovieSyncService;
         this.passwordEncoder = passwordEncoder;
@@ -84,6 +90,25 @@ public class DataInitializer implements CommandLineRunner {
             customer.setRole(Role.CUSTOMER);
             customer.setActive(true);
             userRepository.save(customer);
+        }
+
+        if (concessionItemRepository.count() == 0) {
+            concessionItemRepository.saveAll(List.of(
+                    createSnack("Classic Salted Popcorn (L)", "POPCORN", "Freshly popped golden buttered popcorn bucket", 260, "🍿"),
+                    createSnack("Caramel Cheese Mix (L)", "POPCORN", "Signature sweet & savory cinema crunch", 320, "🍿"),
+                    createSnack("Chilled Cola Duo (2x 500ml)", "BEVERAGE", "Ice-cold fountain cola combo for two", 180, "🥤"),
+                    createSnack("Loaded Nachos & Salsa", "SNACK", "Crispy tortilla chips with jalapeño cheese dip", 240, "🧀"),
+                    createSnack("IMAX Blockbuster Combo", "COMBO", "1 Large Popcorn + 2 Colas + 1 Nachos (Best Value)", 490, "🎬"),
+                    createSnack("Dark Chocolate Espresso", "BEVERAGE", "Rich iced mocha brewed for late-night shows", 160, "☕")
+            ));
+        }
+
+        if (couponRepository.count() == 0) {
+            couponRepository.saveAll(List.of(
+                    createCoupon("STUDENT20", "20% off up to ₹150 for college students", "PERCENT", 20, 200, 150, LocalDate.now().plusYears(1)),
+                    createCoupon("IMAX100", "Flat ₹100 off on orders above ₹500", "FLAT", 100, 500, 100, LocalDate.now().plusYears(1)),
+                    createCoupon("FIRST50", "Flat ₹50 welcome discount on any ticket", "FLAT", 50, 150, 50, LocalDate.now().plusYears(1))
+            ));
         }
 
         if (movieRepository.count() > 0) {
@@ -494,5 +519,29 @@ public class DataInitializer implements CommandLineRunner {
         show.setHoldDurationMinutes(5);
         show.setActive(true);
         showRepository.save(show);
+    }
+
+    private ConcessionItem createSnack(String name, String cat, String desc, double price, String emoji) {
+        ConcessionItem item = new ConcessionItem();
+        item.setName(name);
+        item.setCategory(cat);
+        item.setDescription(desc);
+        item.setPrice(BigDecimal.valueOf(price));
+        item.setIconEmoji(emoji);
+        item.setActive(true);
+        return item;
+    }
+
+    private Coupon createCoupon(String code, String desc, String type, double val, double minOrder, double maxDisc, LocalDate expiry) {
+        Coupon c = new Coupon();
+        c.setCode(code);
+        c.setDescription(desc);
+        c.setDiscountType(type);
+        c.setDiscountValue(BigDecimal.valueOf(val));
+        c.setMinOrderAmount(BigDecimal.valueOf(minOrder));
+        c.setMaxDiscountAmount(BigDecimal.valueOf(maxDisc));
+        c.setExpiryDate(expiry);
+        c.setActive(true);
+        return c;
     }
 }

@@ -6,6 +6,10 @@ let holdExpiresAt = null;
 let holdTimerInterval = null;
 let activeGroupId = null;
 let stompClient = null;
+let concessionsCatalog = [];
+let selectedSnacks = new Map(); // itemId -> qty
+let appliedCoupon = null; // { code, discountAmount }
+let activeGroupMemberCount = 1;
 
 document.addEventListener('DOMContentLoaded', async () => {
   await CineverseAPI.loadCurrentUser();
@@ -17,13 +21,22 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   engine3D = new CineverseAuditorium3D(document.getElementById('three-canvas-container'), {
     onSeatClick: handleSeatClick,
-    onSeatHover: handleSeatHover
+    onSeatHover: handleSeatHover,
+    onSnackStandClick: () => openSnacksModal()
   });
 
-  await loadAuditorium(true);
+  await Promise.all([loadAuditorium(true), loadConcessions()]);
   connectWebSocket();
   bindUIEvents();
+  window.addEventListener('cineverse:currency', () => { renderSelectionPanel(); renderSnacksModal(); });
 });
+
+async function loadConcessions() {
+  try {
+    concessionsCatalog = await CineverseAPI.request('/api/concessions');
+    renderSnacksModal();
+  } catch {}
+}
 
 async function loadAuditorium(initial = false) {
   try {
@@ -67,7 +80,13 @@ function connectWebSocket() {
     stompClient = Stomp.over(socket);
     stompClient.debug = null;
     stompClient.connect({}, () => {
-      stompClient.subscribe(`/topic/shows/${showId}/seats`, () => {
+      stompClient.subscribe(`/topic/shows/${showId}/seats`, (msg) => {
+        try {
+          const evt = JSON.parse(msg.body || '{}');
+          if (evt.event === 'WAITLIST_SEATS_OPEN') {
+            CineverseAPI.toast('🔔 Seats just opened up from a cancellation!', 'success');
+          }
+        } catch {}
         loadAuditorium(false);
       });
     });
@@ -130,7 +149,7 @@ async function syncSeatHolds(seatIds) {
   }
 }
 
-function handleSeatHover(seat, clientX, clientY) {
+function handleSeatHover(seat, clientX, clientY, acousticScore) {
   const tip = document.getElementById('seat-tooltip');
   if (!seat) {
     tip.style.display = 'none';
@@ -143,9 +162,10 @@ function handleSeatHover(seat, clientX, clientY) {
     BOOKED: 'Booked',
     BLOCKED: seat.blockReason ? `Blocked (${seat.blockReason})` : 'Blocked'
   };
+  const scoreHtml = acousticScore != null ? ` • Atmos Score: <strong style="color:#38bdf8;">${acousticScore}%</strong>` : '';
   tip.innerHTML = `
     <div style="font-weight:700;color:#fff;">Seat ${seat.seatCode} (${seat.category})</div>
-    <div style="color:#94a3b8;">Row ${seat.rowLabel} • Serial: ${seat.seatSerial || seat.id} • ₹${seat.price}</div>
+    <div style="color:#94a3b8;">Row ${seat.rowLabel} • ${CineverseAPI.formatPrice(seat.price)}${scoreHtml}</div>
     <div style="color:#4ade80;font-size:0.76rem;margin-top:2px;">${statusLabels[seat.status] || seat.status}</div>
   `;
   tip.style.left = `${clientX + 14}px`;
@@ -181,12 +201,14 @@ function renderSelectionPanel() {
   const subtotal = selectedSeats.reduce((acc, s) => acc + Number(s.price), 0);
   const fee = selectedSeats.length * Number(layout.convenienceFeePerTicket);
   const tax = (subtotal + fee) * Number(layout.taxRate);
-  const total = subtotal + fee + tax;
+  const snackTotal = computeSnackTotal();
+  const discount = appliedCoupon ? Number(appliedCoupon.discountAmount || 0) : 0;
+  const total = Math.max(0, subtotal + fee + tax + snackTotal - discount);
 
-  document.getElementById('sum-subtotal').textContent = `₹${subtotal.toFixed(2)}`;
-  document.getElementById('sum-fee').textContent = `₹${fee.toFixed(2)}`;
-  document.getElementById('sum-tax').textContent = `₹${tax.toFixed(2)}`;
-  document.getElementById('sum-total').textContent = `₹${total.toFixed(2)}`;
+  document.getElementById('sum-subtotal').textContent = CineverseAPI.formatPrice(subtotal);
+  document.getElementById('sum-fee').textContent = CineverseAPI.formatPrice(fee);
+  document.getElementById('sum-tax').textContent = CineverseAPI.formatPrice(tax);
+  document.getElementById('sum-total').textContent = CineverseAPI.formatPrice(total);
   priceBox.style.display = 'block';
 
   checkoutBtn.disabled = false;
@@ -287,6 +309,27 @@ function bindUIEvents() {
       lightsBtn.textContent = lightsOn ? '💡 Lights: ON' : '🌙 Lights: OFF';
     });
   }
+
+  const heatmapBtn = document.getElementById('heatmap-toggle-btn');
+  let heatmapOn = false;
+  if (heatmapBtn) {
+    heatmapBtn.addEventListener('click', () => {
+      heatmapOn = !heatmapOn;
+      engine3D.setHeatmapMode(heatmapOn);
+      heatmapBtn.className = heatmapOn ? 'btn btn-sm btn-primary' : 'btn btn-sm btn-outline';
+      heatmapBtn.textContent = heatmapOn ? '🎧 Atmos Map: ON' : '🎧 Atmos Map';
+      CineverseAPI.toast(heatmapOn ? 'Amber = Standard • Green = Great • Cyan = Dolby Atmos Sweet Spot' : 'Standard seat colors restored', 'info');
+    });
+  }
+
+  document.getElementById('snacks-open-btn')?.addEventListener('click', openSnacksModal);
+  document.getElementById('checkout-snacks-btn')?.addEventListener('click', openSnacksModal);
+  document.getElementById('close-snacks-btn')?.addEventListener('click', () => {
+    document.getElementById('snacks-modal').classList.remove('open');
+    updateCheckoutSummary();
+  });
+  document.getElementById('apply-coupon-btn')?.addEventListener('click', applyCouponCode);
+  document.getElementById('join-waitlist-btn')?.addEventListener('click', joinWaitlist);
 
   const screenTrailerBtn = document.getElementById('screen-trailer-btn');
   let trailerPlayingOnScreen = false;
@@ -462,30 +505,161 @@ async function refreshActiveGroup() {
 
 function renderGroupPanel(grp) {
   const panel = document.getElementById('active-group-panel');
+  activeGroupMemberCount = Math.max(1, grp.members.length);
   panel.style.display = 'block';
+  const estTotal = layout ? layout.seats.filter(s => selectedSeatIds.includes(s.id)).reduce((a, s) => a + Number(s.price), 0) : 0;
+  const perPerson = activeGroupMemberCount > 0 ? estTotal / activeGroupMemberCount : estTotal;
   panel.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;">
-      <strong>Invite Code: <span id="active-group-code" style="color:#93c5fd;">${grp.inviteCode}</span></strong>
-      <span class="badge">${grp.status}</span>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;gap:0.4rem;">
+      <strong>Invite: <span id="active-group-code" style="color:var(--accent-cyan);">${grp.inviteCode}</span></strong>
+      <button type="button" class="btn btn-outline btn-sm" style="padding:0.18rem 0.5rem;font-size:0.72rem;" onclick="navigator.clipboard?.writeText('${grp.inviteCode}');CineverseAPI.toast('Invite code copied!','success');">Copy</button>
     </div>
-    <div style="color:var(--text-secondary);margin-bottom:0.35rem;">
+    <div style="color:var(--text-secondary);margin-bottom:0.3rem;">
       Members (${grp.members.length}/${grp.maxMembers}): ${grp.members.map(m => CineverseAPI.escapeHtml(m.fullName)).join(', ')}
     </div>
-    <div style="color:var(--text-secondary);">
+    <div style="color:var(--text-secondary);margin-bottom:0.25rem;">
       Group Held Seats: <strong>${grp.heldSeatCodes.length ? grp.heldSeatCodes.join(', ') : 'None yet'}</strong>
     </div>
+    ${estTotal > 0 ? `<div style="color:#86efac;font-weight:700;">Split-Pay Estimate: ${CineverseAPI.formatPrice(perPerson)} / person</div>` : ''}
   `;
 }
 
-function openCheckoutModal() {
+function computeSnackTotal() {
+  let sum = 0;
+  for (const item of concessionsCatalog) {
+    sum += Number(item.price) * (selectedSnacks.get(item.id) || 0);
+  }
+  return sum;
+}
+
+function openSnacksModal() {
+  renderSnacksModal();
+  document.getElementById('snacks-modal').classList.add('open');
+}
+
+function renderSnacksModal() {
+  const list = document.getElementById('snacks-list');
+  if (!list) return;
+  if (!concessionsCatalog.length) {
+    list.innerHTML = `<div style="color:var(--text-secondary);">Concessions menu loading...</div>`;
+    return;
+  }
+  list.innerHTML = concessionsCatalog.map(item => {
+    const qty = selectedSnacks.get(item.id) || 0;
+    return `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:0.8rem;padding:0.75rem;border-radius:10px;background:var(--bg-glass);border:1px solid var(--border-glass);">
+        <div style="min-width:0;">
+          <div style="font-weight:700;">${item.iconEmoji || '🍿'} ${CineverseAPI.escapeHtml(item.name)}</div>
+          <div style="font-size:0.78rem;color:var(--text-secondary);">${CineverseAPI.escapeHtml(item.description || '')}</div>
+          <div style="font-size:0.84rem;color:var(--accent-cyan);font-weight:700;margin-top:0.15rem;">${CineverseAPI.formatPrice(item.price)}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.45rem;flex-shrink:0;">
+          <button type="button" class="btn btn-outline btn-sm" style="padding:0.2rem 0.6rem;" onclick="adjustSnack(${item.id}, -1)">−</button>
+          <strong style="min-width:18px;text-align:center;">${qty}</strong>
+          <button type="button" class="btn btn-primary btn-sm" style="padding:0.2rem 0.6rem;" onclick="adjustSnack(${item.id}, 1)">+</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+window.adjustSnack = function(itemId, delta) {
+  const cur = selectedSnacks.get(itemId) || 0;
+  const next = Math.max(0, Math.min(10, cur + delta));
+  if (next === 0) selectedSnacks.delete(itemId);
+  else selectedSnacks.set(itemId, next);
+  renderSnacksModal();
+  renderSelectionPanel();
+  updateCheckoutSummary();
+};
+
+async function applyCouponCode() {
+  const code = document.getElementById('coupon-input').value.trim().toUpperCase();
+  const fb = document.getElementById('coupon-feedback');
+  if (!code) {
+    appliedCoupon = null;
+    fb.textContent = '';
+    updateCheckoutSummary();
+    return;
+  }
   const selectedSeats = layout.seats.filter(s => selectedSeatIds.includes(s.id));
+  const sub = selectedSeats.reduce((a, s) => a + Number(s.price), 0);
+  const fee = selectedSeats.length * Number(layout.convenienceFeePerTicket);
+  const tax = (sub + fee) * Number(layout.taxRate);
+  const preTotal = sub + fee + tax + computeSnackTotal();
+  try {
+    const res = await CineverseAPI.request('/api/coupons/validate', {
+      method: 'POST',
+      body: JSON.stringify({ code, orderAmount: preTotal })
+    });
+    appliedCoupon = res;
+    fb.style.color = '#86efac';
+    fb.textContent = `✓ ${res.code} applied! Saved ${CineverseAPI.formatPrice(res.discountAmount)}`;
+    updateCheckoutSummary();
+  } catch (err) {
+    appliedCoupon = null;
+    fb.style.color = '#fca5a5';
+    fb.textContent = err.message;
+    updateCheckoutSummary();
+  }
+}
+
+async function joinWaitlist() {
+  if (!CineverseAPI.currentUser) {
+    return CineverseAPI.toast('Please sign in to join the waitlist.', 'info');
+  }
+  try {
+    const res = await CineverseAPI.request(`/api/shows/${showId}/waitlist`, {
+      method: 'POST',
+      body: JSON.stringify({ requestedSeats: Math.max(1, selectedSeatIds.length || 2) })
+    });
+    CineverseAPI.toast(res.message, 'success');
+  } catch (err) {
+    CineverseAPI.toast(err.message, 'error');
+  }
+}
+
+function updateCheckoutSummary() {
+  if (!layout) return;
+  const selectedSeats = layout.seats.filter(s => selectedSeatIds.includes(s.id));
+  const sub = selectedSeats.reduce((a, s) => a + Number(s.price), 0);
+  const fee = selectedSeats.length * Number(layout.convenienceFeePerTicket);
+  const tax = (sub + fee) * Number(layout.taxRate);
+  const snackTotal = computeSnackTotal();
+  const discount = appliedCoupon ? Number(appliedCoupon.discountAmount || 0) : 0;
+  const total = Math.max(0, sub + fee + tax + snackTotal - discount);
+
+  const snackParts = [];
+  for (const item of concessionsCatalog) {
+    const q = selectedSnacks.get(item.id) || 0;
+    if (q > 0) snackParts.push(`${q}x ${item.name}`);
+  }
+  const snackSumEl = document.getElementById('checkout-snacks-summary');
+  if (snackSumEl) {
+    snackSumEl.textContent = snackParts.length ? `${snackParts.join(', ')} (${CineverseAPI.formatPrice(snackTotal)})` : 'No snacks added.';
+  }
+
+  const walletOpt = document.getElementById('wallet-option');
+  if (walletOpt && CineverseAPI.currentUser) {
+    walletOpt.textContent = `Cineverse Wallet (${CineverseAPI.formatPrice(CineverseAPI.currentUser.walletBalance || 0)} available)`;
+  }
+
   document.getElementById('checkout-summary').innerHTML = `
     <div><strong>Movie:</strong> ${CineverseAPI.escapeHtml(layout.movie.title)}</div>
     <div><strong>Theatre:</strong> ${CineverseAPI.escapeHtml(layout.theatreName)} — ${CineverseAPI.escapeHtml(layout.screenName)}</div>
     <div><strong>Date &amp; Time:</strong> ${layout.showDate} at ${layout.startTime.slice(0, 5)}</div>
     <div><strong>Seats:</strong> ${selectedSeats.map(s => s.seatCode).join(', ')}</div>
-    <div><strong>Total Payable:</strong> ${document.getElementById('sum-total').textContent}</div>
+    ${snackTotal > 0 ? `<div><strong>Snacks:</strong> ${CineverseAPI.formatPrice(snackTotal)}</div>` : ''}
+    ${discount > 0 ? `<div style="color:#86efac;"><strong>Coupon (${appliedCoupon.code}):</strong> −${CineverseAPI.formatPrice(discount)}</div>` : ''}
   `;
+  const payableEl = document.getElementById('checkout-payable');
+  if (payableEl) {
+    payableEl.textContent = `Total Payable: ${CineverseAPI.formatPrice(total)}`;
+  }
+}
+
+function openCheckoutModal() {
+  updateCheckoutSummary();
   document.getElementById('checkout-modal').classList.add('open');
 }
 
@@ -493,6 +667,10 @@ async function confirmPaymentAndBook() {
   const btn = document.getElementById('confirm-pay-btn');
   btn.disabled = true;
   btn.textContent = 'Processing Simulated Payment...';
+  const snackItems = [];
+  for (const [itemId, quantity] of selectedSnacks.entries()) {
+    snackItems.push({ itemId, quantity });
+  }
   try {
     const booking = await CineverseAPI.request('/api/bookings/confirm', {
       method: 'POST',
@@ -500,7 +678,9 @@ async function confirmPaymentAndBook() {
         showId: Number(showId),
         seatIds: selectedSeatIds,
         paymentMethod: document.getElementById('payment-method').value,
-        groupBookingId: activeGroupId
+        groupBookingId: activeGroupId,
+        snackItems: snackItems.length ? snackItems : null,
+        couponCode: appliedCoupon ? appliedCoupon.code : null
       })
     });
     stopHoldCountdown();

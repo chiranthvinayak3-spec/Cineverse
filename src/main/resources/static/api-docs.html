@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>REST API Explorer — CINEVERSE 3D</title>
+  <link rel="icon" type="image/svg+xml" href="/images/cineverse-logo.svg" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/" class="brand"><img src="/images/cineverse-logo.svg" alt="Cineverse Logo" class="brand-logo" /><span>CINEVERSE API</span></a>
+    <div class="nav-right">
+      <a href="/v3/api-docs" target="_blank" class="btn btn-outline btn-sm">OpenAPI JSON ↗</a>
+      <a href="/" class="btn btn-primary btn-sm">Back to App</a>
+    </div>
+  </nav>
+
+  <main class="container" style="max-width:980px;">
+    <section class="glass-card" style="margin-bottom:1.5rem;">
+      <span class="hero-tag" style="margin-bottom:0.5rem;">OPENAPI 3.0.3 SPECIFICATION</span>
+      <h1 id="api-title" style="font-size:1.7rem;margin-bottom:0.3rem;">CINEVERSE 3D REST API</h1>
+      <p id="api-desc" style="color:var(--text-secondary);">Interactive endpoint reference powered by Spring Boot 3.3.5 &amp; Java 21.</p>
+    </section>
+    <div id="api-endpoints" style="display:flex;flex-direction:column;gap:0.75rem;"></div>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const spec = await CineverseAPI.request('/v3/api-docs');
+        document.getElementById('api-title').textContent = spec.info.title + ' v' + spec.info.version;
+        document.getElementById('api-desc').textContent = spec.info.description;
+        const colors = { get: '#10b981', post: '#3b82f6', put: '#f59e0b', delete: '#ef4444' };
+        const html = [];
+        for (const [path, methods] of Object.entries(spec.paths)) {
+          for (const [method, meta] of Object.entries(methods)) {
+            const c = colors[method] || '#94a3b8';
+            html.push(`
+              <div class="glass-card" style="padding:0.9rem 1.15rem;display:flex;align-items:center;gap:0.9rem;flex-wrap:wrap;">
+                <span class="badge" style="background:${c}22;border-color:${c};color:${c};min-width:68px;justify-content:center;font-weight:800;">${method.toUpperCase()}</span>
+                <code style="font-family:monospace;font-size:0.92rem;color:#f8fafc;">${CineverseAPI.escapeHtml(path)}</code>
+                <span style="color:var(--text-secondary);font-size:0.86rem;margin-left:auto;">${CineverseAPI.escapeHtml(meta.summary || '')}</span>
+              </div>
+            `);
+          }
+        }
+        document.getElementById('api-endpoints').innerHTML = html.join('');
+      } catch (err) {
+        document.getElementById('api-endpoints').innerHTML = `<div class="glass-card">Failed to load OpenAPI spec: ${err.message}</div>`;
+      }
+    });
+  </script>
+</body>
+</html>

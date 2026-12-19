@@ -130,6 +130,31 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('close-trailer-btn').addEventListener('click', closeTrailer);
   trailerModal.addEventListener('click', (e) => { if (e.target === trailerModal) closeTrailer(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && trailerModal.classList.contains('open')) closeTrailer(); });
+
+  const wlBtn = document.getElementById('watchlist-toggle-btn');
+  if (wlBtn) {
+    if (CineverseAPI.currentUser) {
+      CineverseAPI.request('/api/watchlist').then(list => {
+        if (list.some(m => String(m.id) === String(id))) {
+          wlBtn.textContent = '♥ In Watchlist';
+          wlBtn.className = 'btn btn-primary';
+        }
+      }).catch(() => {});
+    }
+    wlBtn.addEventListener('click', async () => {
+      if (!CineverseAPI.currentUser) {
+        return CineverseAPI.toast('Please sign in to save movies to your watchlist.', 'info');
+      }
+      try {
+        const res = await CineverseAPI.request(`/api/watchlist/${id}`, { method: 'POST' });
+        wlBtn.textContent = res.saved ? '♥ In Watchlist' : '♡ Save to Watchlist';
+        wlBtn.className = res.saved ? 'btn btn-primary' : 'btn btn-outline';
+        CineverseAPI.toast(res.message, 'success');
+      } catch (err) {
+        CineverseAPI.toast(err.message, 'error');
+      }
+    });
+  }
 });
 
 function playTheatreBassChime() {
@@ -311,20 +336,26 @@ function initMovieLeafletMap(theatres) {
   if (!container || typeof L === 'undefined') return;
   container.innerHTML = '';
   const map = L.map(container, { scrollWheelZoom: false }).setView([theatres[0].latitude, theatres[0].longitude], theatres.length === 1 ? 13 : 3);
-  const darkTiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-    attribution: '&copy; OpenStreetMap &copy; CARTO',
+  // Real OpenStreetMap tiles (no API key ever required) with crisp dark-mode filter
+  const osmTiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors',
     maxZoom: 19
   });
-  let switchedOsm = false;
-  darkTiles.on('tileerror', () => {
-    if (switchedOsm) return;
-    switchedOsm = true;
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap contributors',
-      maxZoom: 19
+  let fallbackUsed = false;
+  osmTiles.on('tileerror', () => {
+    if (fallbackUsed) return;
+    fallbackUsed = true;
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+      attribution: 'Tiles &copy; Esri',
+      maxZoom: 16
     }).addTo(map);
+    const tilePane = map.getPane('tilePane');
+    if (tilePane) tilePane.classList.remove('cineverse-dark-map');
   });
-  darkTiles.addTo(map);
+  osmTiles.addTo(map);
+  const tilePane = map.getPane('tilePane');
+  if (tilePane) tilePane.classList.add('cineverse-dark-map');
+
   const bounds = [];
   theatres.forEach(t => {
     bounds.push([t.latitude, t.longitude]);

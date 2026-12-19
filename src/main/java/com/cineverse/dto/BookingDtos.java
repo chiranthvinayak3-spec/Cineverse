@@ -32,11 +32,18 @@ public final class BookingDtos {
             BigDecimal totalAmount
     ) {}
 
+    public record SnackSelectionItem(
+            @NotNull Long itemId,
+            int quantity
+    ) {}
+
     public record ConfirmBookingRequest(
             @NotNull Long showId,
             @NotEmpty List<Long> seatIds,
             @NotBlank String paymentMethod,
-            Long groupBookingId
+            Long groupBookingId,
+            List<SnackSelectionItem> snackItems,
+            String couponCode
     ) {}
 
     public record BookingResponse(
@@ -55,6 +62,10 @@ public final class BookingDtos {
             BigDecimal subtotalAmount,
             BigDecimal convenienceFee,
             BigDecimal taxAmount,
+            BigDecimal snackAmount,
+            String snackSummary,
+            String couponCode,
+            BigDecimal discountAmount,
             BigDecimal totalAmount,
             String qrPayload,
             String qrCodeBase64,

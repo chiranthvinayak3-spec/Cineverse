@@ -32,7 +32,9 @@
             <button class="btn btn-sm btn-outline" data-cam="reset">Reset</button>
             <button class="btn btn-sm btn-outline" data-cam="front">Front</button>
             <button class="btn btn-sm btn-outline" data-cam="top">Top</button>
-            <button class="btn btn-sm btn-outline" data-cam="iso">Isometric</button>
+            <button class="btn btn-sm btn-outline" data-cam="iso">Iso</button>
+            <button id="heatmap-toggle-btn" class="btn btn-sm btn-outline" title="Dolby Atmos viewing quality heatmap">🎧 Atmos Map</button>
+            <button id="snacks-open-btn" class="btn btn-sm btn-outline" title="Pre-order popcorn & combos">🍿 Snacks</button>
             <button id="lights-toggle-btn" class="btn btn-sm btn-outline">💡 Lights: ON</button>
             <button id="screen-trailer-btn" class="btn btn-sm btn-primary">▶ Dolby Atmos Trailer</button>
           </div>
@@ -136,6 +138,13 @@
         </div>
         <div id="active-group-panel" style="display:none;margin-top:0.8rem;padding-top:0.75rem;border-top:1px solid var(--border-glass);font-size:0.82rem;"></div>
       </div>
+
+      <!-- Waitlist Alert -->
+      <div class="glass-card" id="waitlist-card">
+        <h3 style="font-size:0.98rem;font-weight:700;margin-bottom:0.35rem;">Instant Seat Alert (Waitlist)</h3>
+        <p style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:0.6rem;">Want a specific row or full showtime? Get alerted the instant seats open from cancellations or expired holds.</p>
+        <button id="join-waitlist-btn" class="btn btn-outline btn-sm" style="width:100%;">🔔 Notify Me When Seats Open</button>
+      </div>
     </aside>
   </div>
 
@@ -165,13 +174,45 @@
         <strong>SIMULATED PAYMENT GATEWAY (College Project Demo):</strong> No real financial transaction occurs.
       </div>
       <div id="checkout-summary" style="font-size:0.88rem;margin-bottom:1rem;display:flex;flex-direction:column;gap:0.35rem;"></div>
-      <label style="font-size:0.82rem;color:var(--text-secondary);display:block;margin-bottom:0.35rem;">Simulated Payment Method</label>
-      <select id="payment-method" class="select" style="margin-bottom:1.1rem;">
+
+      <div style="border-top:1px solid var(--border-glass);padding-top:0.85rem;margin-bottom:0.9rem;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.45rem;">
+          <label style="font-size:0.82rem;color:var(--text-secondary);font-weight:700;">🍿 Snacks &amp; Combos (Optional)</label>
+          <button type="button" id="checkout-snacks-btn" class="btn btn-outline btn-sm">Add / Edit Snacks</button>
+        </div>
+        <div id="checkout-snacks-summary" style="font-size:0.8rem;color:var(--text-secondary);">No snacks added.</div>
+      </div>
+
+      <div style="margin-bottom:0.9rem;">
+        <label style="font-size:0.82rem;color:var(--text-secondary);display:block;margin-bottom:0.3rem;">Promo Coupon (Try: STUDENT20, IMAX100, FIRST50)</label>
+        <div style="display:flex;gap:0.4rem;">
+          <input id="coupon-input" class="input" placeholder="Enter code..." style="text-transform:uppercase;padding:0.45rem 0.7rem;font-size:0.85rem;" />
+          <button type="button" id="apply-coupon-btn" class="btn btn-outline btn-sm">Apply</button>
+        </div>
+        <div id="coupon-feedback" style="font-size:0.78rem;margin-top:0.3rem;"></div>
+      </div>
+
+      <label style="font-size:0.82rem;color:var(--text-secondary);display:block;margin-bottom:0.35rem;">Payment Method</label>
+      <select id="payment-method" class="select" style="margin-bottom:1rem;">
         <option value="SIMULATED_UPI">Simulated UPI / QR</option>
+        <option value="SIMULATED_WALLET" id="wallet-option">Cineverse Wallet</option>
         <option value="SIMULATED_CARD">Simulated Credit / Debit Card</option>
         <option value="SIMULATED_NETBANKING">Simulated NetBanking</option>
       </select>
+      <div id="checkout-payable" style="font-size:1.05rem;font-weight:800;margin-bottom:0.8rem;text-align:right;color:var(--accent-cyan);"></div>
       <button id="confirm-pay-btn" class="btn btn-primary" style="width:100%;">Complete Simulated Payment &amp; Generate QR Ticket</button>
+    </div>
+  </div>
+
+  <!-- Snacks & Concessions Modal -->
+  <div id="snacks-modal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:600px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.9rem;">
+        <h3>🍿 Popcorn &amp; Concession Stand</h3>
+        <button type="button" id="close-snacks-btn" class="btn btn-sm btn-outline">Done</button>
+      </div>
+      <p style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:0.9rem;">Pre-order combos for in-seat delivery or quick counter pickup — added straight to your digital QR pass.</p>
+      <div id="snacks-list" style="display:flex;flex-direction:column;gap:0.65rem;"></div>
     </div>
   </div>
 

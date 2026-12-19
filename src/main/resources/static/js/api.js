@@ -164,9 +164,21 @@ function injectSidebarDrawer() {
       <a href="/#trending" class="drawer-link">⭐ Trending Now</a>
       <a href="/#upcoming" class="drawer-link">🗓 Upcoming Releases</a>
       <a href="/#theatres" class="drawer-link">🗺 Theatres &amp; Live Map</a>
-      <a href="/profile.html" class="drawer-link">🎟 My Bookings &amp; Passes</a>
+      <a href="/profile.html" class="drawer-link">🎟 My Bookings &amp; Wallet</a>
+      <a href="/api-docs.html" class="drawer-link">⚙ REST API Explorer</a>
       <a href="/login.html" class="drawer-link" id="drawer-account-link">👤 Sign In / Register</a>
     </nav>
+
+    <div class="drawer-section">
+      <span class="drawer-label">Currency Display</span>
+      <select id="drawer-currency-selector" class="select">
+        <option value="INR">₹ INR (Indian Rupee)</option>
+        <option value="USD">$ USD (US Dollar)</option>
+        <option value="GBP">£ GBP (British Pound)</option>
+        <option value="AED">AED (UAE Dirham)</option>
+        <option value="JPY">¥ JPY (Japanese Yen)</option>
+      </select>
+    </div>
 
     <div class="drawer-section">
       <span class="drawer-label">Visual Theme</span>
@@ -227,6 +239,16 @@ function injectSidebarDrawer() {
       else document.documentElement.setAttribute('data-theme', val);
       const navTheme = document.getElementById('theme-selector');
       if (navTheme) navTheme.value = val;
+    });
+  }
+
+  const dCurr = document.getElementById('drawer-currency-selector');
+  if (dCurr) {
+    dCurr.value = localStorage.getItem('cineverse_currency') || 'INR';
+    dCurr.addEventListener('change', () => {
+      localStorage.setItem('cineverse_currency', dCurr.value);
+      window.dispatchEvent(new CustomEvent('cineverse:currency', { detail: dCurr.value }));
+      CineverseAPI.toast(`Display currency switched to ${dCurr.value}`, 'info');
     });
   }
 
@@ -343,5 +365,20 @@ const CineverseAPI = {
 
   fallbackPoster() {
     return '/images/poster-fallback.svg';
+  },
+
+  currencyRates: {
+    INR: { symbol: '₹', rate: 1 },
+    USD: { symbol: '$', rate: 0.012 },
+    GBP: { symbol: '£', rate: 0.0094 },
+    AED: { symbol: 'AED ', rate: 0.044 },
+    JPY: { symbol: '¥', rate: 1.82 }
+  },
+
+  formatPrice(inrAmount) {
+    const code = localStorage.getItem('cineverse_currency') || 'INR';
+    const meta = this.currencyRates[code] || this.currencyRates.INR;
+    const val = Number(inrAmount || 0) * meta.rate;
+    return code === 'JPY' ? `${meta.symbol}${Math.round(val)}` : `${meta.symbol}${val.toFixed(2)}`;
   }
 };

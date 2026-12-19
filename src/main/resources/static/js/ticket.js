@@ -19,7 +19,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('t-screen').textContent = b.screenName;
     document.getElementById('t-datetime').textContent = `${b.showDate} at ${b.startTime.slice(0, 5)}`;
     document.getElementById('t-seats').textContent = b.seatSummary;
-    document.getElementById('t-total').textContent = `₹${b.totalAmount}`;
+    if (b.snackSummary) {
+      document.getElementById('t-snacks-row').style.display = 'block';
+      document.getElementById('t-snacks').textContent = `${b.snackSummary} (${CineverseAPI.formatPrice(b.snackAmount)})`;
+    }
+    if (b.couponCode && Number(b.discountAmount) > 0) {
+      document.getElementById('t-coupon-row').style.display = 'block';
+      document.getElementById('t-coupon').textContent = `${b.couponCode} (−${CineverseAPI.formatPrice(b.discountAmount)})`;
+    }
+    document.getElementById('t-total').textContent = CineverseAPI.formatPrice(b.totalAmount);
     document.getElementById('t-status').textContent = b.status;
     document.getElementById('t-used').textContent = b.used ? 'Checked In (Used)' : 'Valid for Entry';
     document.getElementById('t-qr-caption').textContent = b.bookingReference;

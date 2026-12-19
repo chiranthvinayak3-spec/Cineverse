@@ -26,8 +26,13 @@
       <button class="btn btn-outline btn-sm admin-tab" data-tab="theatres">Theatres &amp; Screens</button>
       <button class="btn btn-outline btn-sm admin-tab" data-tab="seats">Seat Configurator</button>
       <button class="btn btn-outline btn-sm admin-tab" data-tab="shows">Showtimes &amp; Occupancy</button>
+      <button class="btn btn-outline btn-sm admin-tab" data-tab="analytics">Analytics</button>
+      <button class="btn btn-outline btn-sm admin-tab" data-tab="holds">Live Holds</button>
+      <button class="btn btn-outline btn-sm admin-tab" data-tab="coupons">Coupons</button>
       <button class="btn btn-outline btn-sm admin-tab" data-tab="bookings">Bookings &amp; Users</button>
-      <button class="btn btn-outline btn-sm admin-tab" data-tab="verify">QR Ticket Verification</button>
+      <button class="btn btn-outline btn-sm admin-tab" data-tab="audit">Audit Logs</button>
+      <button class="btn btn-outline btn-sm admin-tab" data-tab="verify">QR Scanner</button>
+      <a href="/api-docs.html" class="btn btn-outline btn-sm" style="margin-left:auto;">API Docs ↗</a>
     </div>
 
     <!-- Movies Tab -->
@@ -127,16 +132,72 @@
 
     <!-- Bookings & Users Tab -->
     <section id="tab-bookings" class="admin-panel glass-card" style="display:none;">
-      <h2 style="margin-bottom:0.8rem;">All Bookings</h2>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.8rem;flex-wrap:wrap;gap:0.5rem;">
+        <h2>All Bookings</h2>
+        <a href="/api/admin/bookings/export.csv" class="btn btn-primary btn-sm">⬇ Export Bookings CSV</a>
+      </div>
       <div class="table-wrap" style="margin-bottom:2rem;"><table id="admin-bookings-table"></table></div>
       <h2 style="margin-bottom:0.8rem;">Registered Users</h2>
       <div class="table-wrap"><table id="admin-users-table"></table></div>
     </section>
 
-    <!-- QR Verification Tab -->
-    <section id="tab-verify" class="admin-panel glass-card" style="display:none;max-width:620px;">
-      <h2 style="margin-bottom:0.5rem;">Digital QR Ticket Check-In</h2>
-      <p style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:1rem;">Enter a Booking Reference (e.g. <code>CV3D-XXXXXXXX</code>) or full scanned QR payload to verify entry.</p>
+    <!-- Analytics Tab -->
+    <section id="tab-analytics" class="admin-panel glass-card" style="display:none;">
+      <h2 style="margin-bottom:1rem;">Revenue &amp; Occupancy Analytics</h2>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:1.5rem;">
+        <div>
+          <h3 style="font-size:1rem;margin-bottom:0.75rem;color:var(--accent-cyan);">Revenue by Movie</h3>
+          <div id="chart-revenue-movie" style="display:flex;flex-direction:column;gap:0.65rem;"></div>
+        </div>
+        <div>
+          <h3 style="font-size:1rem;margin-bottom:0.75rem;color:#60a5fa;">Confirmed Bookings by Theatre</h3>
+          <div id="chart-bookings-theatre" style="display:flex;flex-direction:column;gap:0.65rem;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Seat Holds Tab -->
+    <section id="tab-holds" class="admin-panel glass-card" style="display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.8rem;flex-wrap:wrap;gap:0.5rem;">
+        <h2>Live Temporary Seat Holds</h2>
+        <button type="button" id="refresh-holds-btn" class="btn btn-outline btn-sm">↻ Refresh</button>
+      </div>
+      <div class="table-wrap"><table id="admin-holds-table"></table></div>
+    </section>
+
+    <!-- Coupons Tab -->
+    <section id="tab-coupons" class="admin-panel glass-card" style="display:none;">
+      <h2 style="margin-bottom:0.8rem;">Promo Coupons</h2>
+      <form id="coupon-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0.6rem;margin-bottom:1.25rem;">
+        <input id="cp-code" class="input" placeholder="Code (e.g. FEST25)" required />
+        <select id="cp-type" class="select"><option value="FLAT">Flat Discount</option><option value="PERCENT">Percentage (%)</option></select>
+        <input id="cp-val" class="input" type="number" min="1" placeholder="Value" required />
+        <input id="cp-min" class="input" type="number" min="0" value="200" placeholder="Min Order" />
+        <input id="cp-max" class="input" type="number" min="0" value="200" placeholder="Max Discount" />
+        <input id="cp-desc" class="input" placeholder="Description" />
+        <button type="submit" class="btn btn-primary btn-sm">Save Coupon</button>
+      </form>
+      <div class="table-wrap"><table id="admin-coupons-table"></table></div>
+    </section>
+
+    <!-- Audit Logs Tab -->
+    <section id="tab-audit" class="admin-panel glass-card" style="display:none;">
+      <h2 style="margin-bottom:0.8rem;">Admin &amp; Verification Audit Log</h2>
+      <div class="table-wrap"><table id="admin-audit-table"></table></div>
+    </section>
+
+    <!-- QR Verification Tab with Live Camera Scanner -->
+    <section id="tab-verify" class="admin-panel glass-card" style="display:none;max-width:680px;">
+      <h2 style="margin-bottom:0.5rem;">Digital QR Ticket Scanner &amp; Check-In</h2>
+      <p style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:1rem;">Scan a guest's phone QR code live using your camera, or paste the Booking Reference (<code>CV3D-XXXXXXXX</code>).</p>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.9rem;">
+        <button type="button" id="start-qr-cam-btn" class="btn btn-primary btn-sm">📷 Start Camera Scanner</button>
+        <button type="button" id="stop-qr-cam-btn" class="btn btn-danger btn-sm" style="display:none;">⏹ Stop Camera</button>
+      </div>
+      <div id="qr-cam-wrap" style="display:none;position:relative;border-radius:12px;overflow:hidden;border:2px solid var(--accent-cyan);margin-bottom:1rem;background:#000;">
+        <video id="qr-video" autoplay playsinline muted style="width:100%;max-height:300px;object-fit:cover;display:block;"></video>
+        <div id="qr-cam-status" style="position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,0.72);padding:0.35rem;font-size:0.78rem;text-align:center;color:#6ee7b7;">Point camera at ticket QR code...</div>
+      </div>
       <form id="verify-form" style="display:flex;gap:0.6rem;margin-bottom:1rem;">
         <input id="verify-input" class="input" placeholder="CV3D-XXXXXXXX or CINEVERSE3D|..." required />
         <button type="submit" class="btn btn-primary">Verify &amp; Check In</button>

@@ -16,7 +16,10 @@ import org.springframework.stereotype.Component;
 public class DtoMapper {
 
     public UserDto toUserDto(User u) {
-        return new UserDto(u.getId(), u.getFullName(), u.getEmail(), u.getPhone(), u.getRole(), u.isActive());
+        return new UserDto(
+                u.getId(), u.getFullName(), u.getEmail(), u.getPhone(),
+                u.getRole(), u.isActive(), u.getWalletBalance(), u.getLoyaltyPoints()
+        );
     }
 
     public MovieDto toMovieDto(Movie m) {
@@ -102,6 +105,10 @@ public class DtoMapper {
                 b.getSubtotalAmount(),
                 b.getConvenienceFee(),
                 b.getTaxAmount(),
+                b.getSnackAmount(),
+                b.getSnackSummary(),
+                b.getCouponCode(),
+                b.getDiscountAmount(),
                 b.getTotalAmount(),
                 b.getQrPayload(),
                 b.getQrCodeBase64(),

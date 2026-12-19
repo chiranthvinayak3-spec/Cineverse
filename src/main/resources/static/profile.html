@@ -17,29 +17,48 @@
   </nav>
 
   <main class="container profile-grid">
-    <section class="glass-card">
-      <h2 style="font-size:1.2rem;margin-bottom:1rem;">My Profile</h2>
-      <form id="profile-form" style="display:flex;flex-direction:column;gap:0.8rem;">
-        <div>
-          <label style="font-size:0.8rem;color:var(--text-secondary);">Full Name</label>
-          <input id="prof-name" class="input" required />
-        </div>
-        <div>
-          <label style="font-size:0.8rem;color:var(--text-secondary);">Email</label>
-          <input id="prof-email" class="input" disabled />
-        </div>
-        <div>
-          <label style="font-size:0.8rem;color:var(--text-secondary);">Phone</label>
-          <input id="prof-phone" class="input" />
-        </div>
-        <button type="submit" class="btn btn-primary btn-sm">Save Profile</button>
-      </form>
+    <section style="display:flex;flex-direction:column;gap:1.25rem;">
+      <div class="glass-card" style="background:linear-gradient(135deg, rgba(16,185,129,0.16), rgba(6,182,212,0.1));border-color:rgba(16,185,129,0.38);">
+        <div style="font-size:0.75rem;color:var(--accent-cyan);font-weight:700;letter-spacing:0.1em;margin-bottom:0.35rem;">CINEVERSE WALLET &amp; REWARDS</div>
+        <div id="wallet-balance" style="font-size:1.85rem;font-weight:800;font-family:'Orbitron',sans-serif;">₹0.00</div>
+        <div id="loyalty-points" style="font-size:0.86rem;color:var(--text-secondary);margin-top:0.25rem;">0 Loyalty Points</div>
+        <div style="font-size:0.76rem;color:var(--text-muted);margin-top:0.45rem;">Cancelled tickets are refunded instantly to your Cineverse Wallet.</div>
+      </div>
+
+      <div class="glass-card">
+        <h2 style="font-size:1.2rem;margin-bottom:1rem;">My Profile</h2>
+        <form id="profile-form" style="display:flex;flex-direction:column;gap:0.8rem;">
+          <div>
+            <label style="font-size:0.8rem;color:var(--text-secondary);">Full Name</label>
+            <input id="prof-name" class="input" required />
+          </div>
+          <div>
+            <label style="font-size:0.8rem;color:var(--text-secondary);">Email</label>
+            <input id="prof-email" class="input" disabled />
+          </div>
+          <div>
+            <label style="font-size:0.8rem;color:var(--text-secondary);">Phone</label>
+            <input id="prof-phone" class="input" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm">Save Profile</button>
+        </form>
+      </div>
     </section>
 
     <div style="display:flex;flex-direction:column;gap:1.5rem;">
       <section class="glass-card">
         <h2 style="font-size:1.25rem;margin-bottom:1rem;">Booking History</h2>
         <div id="bookings-list" style="display:flex;flex-direction:column;gap:0.9rem;"></div>
+      </section>
+
+      <section class="glass-card">
+        <h2 style="font-size:1.25rem;margin-bottom:1rem;">Saved Watchlist</h2>
+        <div id="watchlist-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:0.9rem;"></div>
+      </section>
+
+      <section class="glass-card">
+        <h2 style="font-size:1.25rem;margin-bottom:1rem;">Seat Waitlist Alerts</h2>
+        <div id="waitlist-list" style="display:flex;flex-direction:column;gap:0.65rem;"></div>
       </section>
 
       <section class="glass-card">

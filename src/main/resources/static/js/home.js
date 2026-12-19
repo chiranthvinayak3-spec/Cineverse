@@ -648,30 +648,36 @@ function renderLeafletMap(theatres) {
     theatres.length === 1 ? 13 : 3
   );
 
-  const darkTiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-    attribution: '&copy; OpenStreetMap &copy; CARTO',
+  // Use real OpenStreetMap tiles (zero API key required!) with sleek dark-mode CSS filter
+  const osmTiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors',
     maxZoom: 19
   });
-  let switchedToOsm = false;
-  darkTiles.on('tileerror', () => {
-    if (switchedToOsm) return;
-    switchedToOsm = true;
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap contributors',
-      maxZoom: 19
+  let fallbackUsed = false;
+  osmTiles.on('tileerror', () => {
+    if (fallbackUsed) return;
+    fallbackUsed = true;
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+      attribution: 'Tiles &copy; Esri',
+      maxZoom: 16
     }).addTo(leafletMap);
+    const tilePane = leafletMap.getPane('tilePane');
+    if (tilePane) tilePane.classList.remove('cineverse-dark-map');
   });
-  darkTiles.addTo(leafletMap);
+  osmTiles.addTo(leafletMap);
+  const tilePane = leafletMap.getPane('tilePane');
+  if (tilePane) tilePane.classList.add('cineverse-dark-map');
 
   const bounds = [];
   theatres.forEach(t => {
     bounds.push([t.latitude, t.longitude]);
     const dirUrl = `https://www.google.com/maps/dir/?api=1&destination=${t.latitude},${t.longitude}`;
+    const distLine = t.distanceKm != null ? `<br/><span style="color:#86efac;">${t.distanceKm.toFixed(1)} km away</span>` : '';
     L.marker([t.latitude, t.longitude])
       .addTo(leafletMap)
-      .bindPopup(`<strong>${CineverseAPI.escapeHtml(t.name)}</strong><br/>${CineverseAPI.escapeHtml(t.city)}<br/><a href="${dirUrl}" target="_blank" rel="noopener noreferrer">Directions (Google Maps) ↗</a>`);
+      .bindPopup(`<strong>${CineverseAPI.escapeHtml(t.name)}</strong><br/>${CineverseAPI.escapeHtml(t.city)}${distLine}<br/><a href="${dirUrl}" target="_blank" rel="noopener noreferrer">Directions (Google Maps) ↗</a>`);
   });
-  if (bounds.length > 1) leafletMap.fitBounds(bounds, { padding: [32, 32] });
+  if (bounds.length > 1) leafletMap.fitBounds(bounds, { padding: [34, 34] });
   setTimeout(() => leafletMap && leafletMap.invalidateSize(), 280);
 }
 

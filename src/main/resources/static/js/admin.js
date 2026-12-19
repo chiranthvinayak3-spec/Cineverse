@@ -25,7 +25,121 @@ function setupTabs() {
 }
 
 async function refreshAllAdminData() {
-  await Promise.all([loadStats(), loadAdminMovies(), loadAdminTheatresAndScreens(), loadAdminShows(), loadAdminBookingsAndUsers()]);
+  await Promise.all([
+    loadStats(), loadAdminMovies(), loadAdminTheatresAndScreens(),
+    loadAdminShows(), loadAdminBookingsAndUsers(),
+    loadAnalytics(), loadActiveHolds(), loadCoupons(), loadAuditLogs()
+  ]);
+}
+
+function renderBarChart(containerId, items, formatter) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  if (!items || !items.length) {
+    el.innerHTML = `<div style="color:var(--text-secondary);font-size:0.86rem;">No confirmed bookings yet — book a ticket to populate analytics.</div>`;
+    return;
+  }
+  const max = Math.max(...items.map(i => Number(i.value)), 1);
+  el.innerHTML = items.map(item => {
+    const pct = Math.max(4, Math.round((Number(item.value) / max) * 100));
+    return `
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:0.2rem;">
+          <span>${CineverseAPI.escapeHtml(item.label)}</span>
+          <strong>${formatter(item.value)}</strong>
+        </div>
+        <div style="height:10px;border-radius:999px;background:rgba(255,255,255,0.08);overflow:hidden;">
+          <div style="height:100%;width:${pct}%;border-radius:999px;background:var(--gradient-brand);transition:width 0.5s ease;"></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+async function loadAnalytics() {
+  try {
+    const data = await CineverseAPI.request('/api/admin/analytics');
+    renderBarChart('chart-revenue-movie', data.revenueByMovie, v => CineverseAPI.formatPrice(v));
+    renderBarChart('chart-bookings-theatre', data.bookingsByTheatre, v => `${v} booking${v > 1 ? 's' : ''}`);
+  } catch {}
+}
+
+async function loadActiveHolds() {
+  try {
+    const holds = await CineverseAPI.request('/api/admin/holds');
+    const tbl = document.getElementById('admin-holds-table');
+    if (!tbl) return;
+    if (!holds.length) {
+      tbl.innerHTML = `<tbody><tr><td style="color:var(--text-secondary);">No active temporary seat holds right now.</td></tr></tbody>`;
+      return;
+    }
+    tbl.innerHTML = `
+      <thead><tr><th>Movie</th><th>Seat</th><th>User</th><th>Expires At</th><th>Action</th></tr></thead>
+      <tbody>${holds.map(h => `
+        <tr>
+          <td>${CineverseAPI.escapeHtml(h.movieTitle)}</td>
+          <td><strong>${h.seatCode}</strong></td>
+          <td>${CineverseAPI.escapeHtml(h.userEmail)}</td>
+          <td>${new Date(h.expiresAt).toLocaleTimeString()}</td>
+          <td><button class="btn btn-danger btn-sm" onclick="forceReleaseHold(${h.id})">Force Release</button></td>
+        </tr>
+      `).join('')}</tbody>
+    `;
+  } catch {}
+}
+
+window.forceReleaseHold = async function(holdId) {
+  try {
+    await CineverseAPI.request(`/api/admin/holds/${holdId}`, { method: 'DELETE' });
+    CineverseAPI.toast('Seat hold released & broadcast live!', 'success');
+    loadActiveHolds();
+    loadAuditLogs();
+  } catch (err) {
+    CineverseAPI.toast(err.message, 'error');
+  }
+};
+
+async function loadCoupons() {
+  try {
+    const list = await CineverseAPI.request('/api/admin/coupons');
+    const tbl = document.getElementById('admin-coupons-table');
+    if (!tbl) return;
+    tbl.innerHTML = `
+      <thead><tr><th>Code</th><th>Type</th><th>Value</th><th>Min Order</th><th>Description</th></tr></thead>
+      <tbody>${list.map(c => `
+        <tr>
+          <td><strong style="color:var(--accent-cyan);">${CineverseAPI.escapeHtml(c.code)}</strong></td>
+          <td>${c.discountType}</td>
+          <td>${c.discountType === 'PERCENT' ? c.discountValue + '%' : '₹' + c.discountValue}</td>
+          <td>₹${c.minOrderAmount || 0}</td>
+          <td>${CineverseAPI.escapeHtml(c.description || '')}</td>
+        </tr>
+      `).join('')}</tbody>
+    `;
+  } catch {}
+}
+
+async function loadAuditLogs() {
+  try {
+    const logs = await CineverseAPI.request('/api/admin/audit-logs');
+    const tbl = document.getElementById('admin-audit-table');
+    if (!tbl) return;
+    if (!logs.length) {
+      tbl.innerHTML = `<tbody><tr><td style="color:var(--text-secondary);">No audit entries recorded yet.</td></tr></tbody>`;
+      return;
+    }
+    tbl.innerHTML = `
+      <thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Details</th></tr></thead>
+      <tbody>${logs.map(l => `
+        <tr>
+          <td style="white-space:nowrap;">${new Date(l.createdAt).toLocaleString()}</td>
+          <td>${CineverseAPI.escapeHtml(l.actorEmail)}</td>
+          <td><span class="badge">${CineverseAPI.escapeHtml(l.action)}</span></td>
+          <td>${CineverseAPI.escapeHtml(l.details || '')}</td>
+        </tr>
+      `).join('')}</tbody>
+    `;
+  } catch {}
 }
 
 async function loadStats() {
@@ -375,8 +489,86 @@ function bindForms() {
         </div>
       `;
       loadAdminBookingsAndUsers();
+      loadAuditLogs();
     } catch (err) {
       CineverseAPI.toast(err.message, 'error');
     }
   });
+
+  document.getElementById('refresh-holds-btn')?.addEventListener('click', loadActiveHolds);
+
+  document.getElementById('coupon-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      await CineverseAPI.request('/api/admin/coupons', {
+        method: 'POST',
+        body: JSON.stringify({
+          code: document.getElementById('cp-code').value,
+          discountType: document.getElementById('cp-type').value,
+          discountValue: Number(document.getElementById('cp-val').value),
+          minOrderAmount: Number(document.getElementById('cp-min').value),
+          maxDiscountAmount: Number(document.getElementById('cp-max').value),
+          description: document.getElementById('cp-desc').value
+        })
+      });
+      CineverseAPI.toast('Coupon saved!', 'success');
+      e.target.reset();
+      loadCoupons();
+      loadAuditLogs();
+    } catch (err) {
+      CineverseAPI.toast(err.message, 'error');
+    }
+  });
+
+  // Live Camera QR Scanner (BarcodeDetector + getUserMedia)
+  let qrStream = null;
+  let qrTimer = null;
+  const startCamBtn = document.getElementById('start-qr-cam-btn');
+  const stopCamBtn = document.getElementById('stop-qr-cam-btn');
+  const camWrap = document.getElementById('qr-cam-wrap');
+  const video = document.getElementById('qr-video');
+  const statusEl = document.getElementById('qr-cam-status');
+
+  const stopScanner = () => {
+    if (qrTimer) clearInterval(qrTimer);
+    qrTimer = null;
+    if (qrStream) qrStream.getTracks().forEach(t => t.stop());
+    qrStream = null;
+    if (camWrap) camWrap.style.display = 'none';
+    if (startCamBtn) startCamBtn.style.display = 'inline-flex';
+    if (stopCamBtn) stopCamBtn.style.display = 'none';
+  };
+
+  startCamBtn?.addEventListener('click', async () => {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      return CineverseAPI.toast('Camera not available in this browser context. Paste booking reference below.', 'error');
+    }
+    try {
+      qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      video.srcObject = qrStream;
+      camWrap.style.display = 'block';
+      startCamBtn.style.display = 'none';
+      stopCamBtn.style.display = 'inline-flex';
+
+      if ('BarcodeDetector' in window) {
+        const detector = new BarcodeDetector({ formats: ['qr_code'] });
+        qrTimer = setInterval(async () => {
+          try {
+            const codes = await detector.detect(video);
+            if (codes.length > 0 && codes[0].rawValue) {
+              document.getElementById('verify-input').value = codes[0].rawValue;
+              statusEl.textContent = 'QR Detected! Verifying...';
+              stopScanner();
+              document.getElementById('verify-form').dispatchEvent(new Event('submit'));
+            }
+          } catch {}
+        }, 450);
+      } else {
+        statusEl.textContent = 'Live preview active — browser lacks native BarcodeDetector; type reference below.';
+      }
+    } catch {
+      CineverseAPI.toast('Camera permission denied. Enter booking reference manually.', 'error');
+    }
+  });
+  stopCamBtn?.addEventListener('click', stopScanner);
 }

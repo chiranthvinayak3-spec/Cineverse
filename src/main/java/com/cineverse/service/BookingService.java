@@ -2,17 +2,20 @@ package com.cineverse.service;
 
 import com.cineverse.dto.BookingDtos.BookingResponse;
 import com.cineverse.dto.BookingDtos.ConfirmBookingRequest;
+import com.cineverse.dto.BookingDtos.SnackSelectionItem;
 import com.cineverse.entity.*;
 import com.cineverse.exception.ApiException;
 import com.cineverse.repository.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.*;
 
 @Service
@@ -26,6 +29,10 @@ public class BookingService {
     private final SeatHoldRepository seatHoldRepository;
     private final PaymentRepository paymentRepository;
     private final GroupBookingRepository groupBookingRepository;
+    private final ConcessionItemRepository concessionItemRepository;
+    private final CouponRepository couponRepository;
+    private final WaitlistEntryRepository waitlistEntryRepository;
+    private final SimpMessagingTemplate messagingTemplate;
     private final QrCodeService qrCodeService;
     private final SeatLockService seatLockService;
     private final DtoMapper mapper;
@@ -44,6 +51,10 @@ public class BookingService {
                           SeatHoldRepository seatHoldRepository,
                           PaymentRepository paymentRepository,
                           GroupBookingRepository groupBookingRepository,
+                          ConcessionItemRepository concessionItemRepository,
+                          CouponRepository couponRepository,
+                          WaitlistEntryRepository waitlistEntryRepository,
+                          SimpMessagingTemplate messagingTemplate,
                           QrCodeService qrCodeService,
                           SeatLockService seatLockService,
                           DtoMapper mapper) {
@@ -55,6 +66,10 @@ public class BookingService {
         this.seatHoldRepository = seatHoldRepository;
         this.paymentRepository = paymentRepository;
         this.groupBookingRepository = groupBookingRepository;
+        this.concessionItemRepository = concessionItemRepository;
+        this.couponRepository = couponRepository;
+        this.waitlistEntryRepository = waitlistEntryRepository;
+        this.messagingTemplate = messagingTemplate;
         this.qrCodeService = qrCodeService;
         this.seatLockService = seatLockService;
         this.mapper = mapper;
@@ -110,10 +125,72 @@ public class BookingService {
         subtotal = subtotal.setScale(2, RoundingMode.HALF_UP);
         BigDecimal convenienceFee = convenienceFeePerTicket.multiply(BigDecimal.valueOf(seats.size())).setScale(2, RoundingMode.HALF_UP);
         BigDecimal taxAmount = subtotal.add(convenienceFee).multiply(taxRate).setScale(2, RoundingMode.HALF_UP);
-        BigDecimal totalAmount = subtotal.add(convenienceFee).add(taxAmount).setScale(2, RoundingMode.HALF_UP);
+
+        // Optional snacks & combos
+        BigDecimal snackAmount = BigDecimal.ZERO;
+        List<String> snackParts = new ArrayList<>();
+        if (req.snackItems() != null) {
+            for (SnackSelectionItem si : req.snackItems()) {
+                if (si.quantity() <= 0) continue;
+                int qty = Math.min(si.quantity(), 10);
+                ConcessionItem item = concessionItemRepository.findById(si.itemId())
+                        .orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "Snack item not found"));
+                BigDecimal lineTotal = item.getPrice().multiply(BigDecimal.valueOf(qty));
+                snackAmount = snackAmount.add(lineTotal);
+                snackParts.add(qty + "x " + item.getName());
+            }
+        }
+        snackAmount = snackAmount.setScale(2, RoundingMode.HALF_UP);
+        String snackSummary = snackParts.isEmpty() ? null : String.join(", ", snackParts);
+
+        BigDecimal preDiscountTotal = subtotal.add(convenienceFee).add(taxAmount).add(snackAmount);
+
+        // Optional promo coupon
+        BigDecimal discountAmount = BigDecimal.ZERO;
+        String appliedCoupon = null;
+        if (req.couponCode() != null && !req.couponCode().isBlank()) {
+            Coupon coupon = couponRepository.findByCodeIgnoreCaseAndActiveTrue(req.couponCode().trim())
+                    .orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "Invalid or inactive coupon code."));
+            if (coupon.getExpiryDate() != null && coupon.getExpiryDate().isBefore(LocalDate.now())) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "Coupon " + coupon.getCode() + " has expired.");
+            }
+            if (coupon.getMinOrderAmount() != null && preDiscountTotal.compareTo(coupon.getMinOrderAmount()) < 0) {
+                throw new ApiException(HttpStatus.BAD_REQUEST,
+                        "Minimum order ₹" + coupon.getMinOrderAmount() + " required for " + coupon.getCode() + ".");
+            }
+            if ("PERCENT".equalsIgnoreCase(coupon.getDiscountType())) {
+                discountAmount = preDiscountTotal.multiply(coupon.getDiscountValue())
+                        .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
+                if (coupon.getMaxDiscountAmount() != null && discountAmount.compareTo(coupon.getMaxDiscountAmount()) > 0) {
+                    discountAmount = coupon.getMaxDiscountAmount();
+                }
+            } else {
+                discountAmount = coupon.getDiscountValue();
+            }
+            if (discountAmount.compareTo(preDiscountTotal) > 0) {
+                discountAmount = preDiscountTotal;
+            }
+            appliedCoupon = coupon.getCode().toUpperCase();
+        }
+        discountAmount = discountAmount.setScale(2, RoundingMode.HALF_UP);
+        BigDecimal totalAmount = preDiscountTotal.subtract(discountAmount).max(BigDecimal.ZERO).setScale(2, RoundingMode.HALF_UP);
+
+        // Wallet payment deduction if selected
+        if ("SIMULATED_WALLET".equalsIgnoreCase(req.paymentMethod())) {
+            if (user.getWalletBalance().compareTo(totalAmount) < 0) {
+                throw new ApiException(HttpStatus.BAD_REQUEST,
+                        "Insufficient Cineverse Wallet balance (₹" + user.getWalletBalance() + "). Choose another payment method.");
+            }
+            user.setWalletBalance(user.getWalletBalance().subtract(totalAmount).setScale(2, RoundingMode.HALF_UP));
+        }
+        // Earn 1 loyalty point per ₹20 spent
+        int earnedPoints = totalAmount.divide(BigDecimal.valueOf(20), 0, RoundingMode.FLOOR).intValue();
+        user.setLoyaltyPoints(user.getLoyaltyPoints() + earnedPoints);
+        userRepository.save(user);
 
         String bookingRef = "CV3D-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
-        String qrPayload = "CINEVERSE3D|" + bookingRef + "|SHOW:" + show.getId() + "|SEATS:" + String.join(",", seatCodes);
+        String qrPayload = "CINEVERSE3D|" + bookingRef + "|SHOW:" + show.getId() + "|SEATS:" + String.join(",", seatCodes)
+                + (snackSummary != null ? "|SNACKS:YES" : "");
         String qrBase64 = qrCodeService.generateQrBase64Png(qrPayload, 280, 280);
 
         Booking booking = new Booking();
@@ -132,6 +209,10 @@ public class BookingService {
         booking.setSubtotalAmount(subtotal);
         booking.setConvenienceFee(convenienceFee);
         booking.setTaxAmount(taxAmount);
+        booking.setSnackAmount(snackAmount);
+        booking.setSnackSummary(snackSummary);
+        booking.setCouponCode(appliedCoupon);
+        booking.setDiscountAmount(discountAmount);
         booking.setTotalAmount(totalAmount);
         booking.setQrPayload(qrPayload);
         booking.setQrCodeBase64(qrBase64);
@@ -202,11 +283,29 @@ public class BookingService {
         bookingRepository.save(b);
 
         paymentRepository.findByBookingId(b.getId()).ifPresent(p -> {
-            p.setStatus("REFUNDED");
+            p.setStatus("REFUNDED_TO_WALLET");
             paymentRepository.save(p);
         });
 
-        seatLockService.broadcastSeatUpdate(b.getShow().getId(), "BOOKING_CANCELLED");
+        // Refund total amount to user's Cineverse Wallet immediately
+        User owner = b.getUser();
+        owner.setWalletBalance(owner.getWalletBalance().add(b.getTotalAmount()).setScale(2, RoundingMode.HALF_UP));
+        userRepository.save(owner);
+
+        // Notify any waitlisted users for this show via WebSocket
+        Long showId = b.getShow().getId();
+        List<WaitlistEntry> waiting = waitlistEntryRepository.findPendingByShowId(showId);
+        if (!waiting.isEmpty()) {
+            waiting.forEach(w -> {
+                w.setNotified(true);
+                waitlistEntryRepository.save(w);
+            });
+            messagingTemplate.convertAndSend("/topic/shows/" + showId + "/seats",
+                    Map.of("showId", showId, "event", "WAITLIST_SEATS_OPEN",
+                            "message", "Seats just opened up from a cancellation!", "timestamp", Instant.now().toString()));
+        }
+
+        seatLockService.broadcastSeatUpdate(showId, "BOOKING_CANCELLED");
         return mapper.toBookingResponse(b, paymentRepository.findByBookingId(b.getId()).orElse(null));
     }
 }

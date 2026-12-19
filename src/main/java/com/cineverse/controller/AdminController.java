@@ -113,4 +113,46 @@ public class AdminController {
             @AuthenticationPrincipal CineverseUserPrincipal principal) {
         return ResponseEntity.ok(adminService.verifyTicket(req, principal.getId()));
     }
+
+    @GetMapping("/analytics")
+    public ResponseEntity<Map<String, Object>> analytics() {
+        return ResponseEntity.ok(adminService.getAnalytics());
+    }
+
+    @GetMapping("/holds")
+    public ResponseEntity<List<Map<String, Object>>> activeHolds() {
+        return ResponseEntity.ok(adminService.listActiveHolds());
+    }
+
+    @DeleteMapping("/holds/{holdId}")
+    public ResponseEntity<Map<String, String>> forceReleaseHold(
+            @PathVariable Long holdId,
+            @AuthenticationPrincipal CineverseUserPrincipal principal) {
+        adminService.forceReleaseHold(holdId, principal.getUsername());
+        return ResponseEntity.ok(Map.of("message", "Seat hold force-released"));
+    }
+
+    @GetMapping("/audit-logs")
+    public ResponseEntity<?> auditLogs() {
+        return ResponseEntity.ok(adminService.getAuditLogs());
+    }
+
+    @GetMapping(value = "/bookings/export.csv", produces = "text/csv")
+    public ResponseEntity<String> exportBookingsCsv() {
+        return ResponseEntity.ok()
+                .header("Content-Disposition", "attachment; filename=cineverse-bookings.csv")
+                .body(adminService.exportBookingsCsv());
+    }
+
+    @GetMapping("/coupons")
+    public ResponseEntity<?> listCoupons() {
+        return ResponseEntity.ok(adminService.listCoupons());
+    }
+
+    @PostMapping("/coupons")
+    public ResponseEntity<?> saveCoupon(
+            @RequestBody Map<String, Object> body,
+            @AuthenticationPrincipal CineverseUserPrincipal principal) {
+        return ResponseEntity.ok(adminService.saveCoupon(body, principal.getUsername()));
+    }
 }
