@@ -526,19 +526,55 @@ class CineverseAuditorium3D {
     }
 
     for (let r = 0; r < layout.totalRows; r++) {
-      const stepY = 0.25 + r * 0.28;
-      const stepZ = layout.screenDistanceMeters + seatZOffset + r * layout.rowSpacingMeters;
-      const step = new THREE.Mesh(new THREE.BoxGeometry(hallWidth - 1.5, stepY, layout.rowSpacingMeters), stepMat);
-      step.position.set(0, stepY / 2, stepZ);
+      const isBalcony = layout.totalRows >= 8 && r >= layout.totalRows - 2;
+      const stepY = isBalcony ? (0.35 + r * 0.34 + 2.4) : (0.28 + r * 0.34);
+      const stepZ = isBalcony ? (layout.screenDistanceMeters + seatZOffset + r * layout.rowSpacingMeters + 1.8)
+                              : (layout.screenDistanceMeters + seatZOffset + r * layout.rowSpacingMeters);
+      const step = new THREE.Mesh(new THREE.BoxGeometry(hallWidth - 1.4, isBalcony ? 0.5 : stepY, layout.rowSpacingMeters + 0.05), stepMat);
+      step.position.set(0, isBalcony ? (stepY - 0.25) : (stepY / 2), stepZ);
       this.auditoriumGroup.add(step);
+
+      // Twin stepped cinema aisles dividing Left Wing | Center Block | Right Wing + amber LED risers
+      [-hallWidth * 0.22, hallWidth * 0.22].forEach(ax => {
+        const stairLight = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.05, 0.05), new THREE.MeshBasicMaterial({ color: 0xf59e0b }));
+        stairLight.position.set(ax, stepY + 0.02, stepZ - layout.rowSpacingMeters * 0.48);
+        this.auditoriumGroup.add(stairLight);
+      });
 
       // Grey carpeted right-side step riser + bright red rectangular step light
       const rightStepX = (hallWidth / 2) - 1.4;
-      const carpetStep = new THREE.Mesh(new THREE.BoxGeometry(1.1, stepY + 0.02, layout.rowSpacingMeters), this.materials.STEP_CARPET);
-      carpetStep.position.set(rightStepX, stepY / 2, stepZ);
+      const carpetStep = new THREE.Mesh(new THREE.BoxGeometry(1.1, isBalcony ? 0.52 : (stepY + 0.02), layout.rowSpacingMeters), this.materials.STEP_CARPET);
+      carpetStep.position.set(rightStepX, isBalcony ? (stepY - 0.25) : (stepY / 2), stepZ);
       const redStepLight = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.06, 0.04), this.materials.STEP_LIGHT);
       redStepLight.position.set(rightStepX, stepY - 0.12, stepZ - layout.rowSpacingMeters * 0.5 - 0.02);
       this.auditoriumGroup.add(carpetStep, redStepLight);
+    }
+
+    // Balcony Mezzanine Glass Safety Railing & Side Staircases (for real multi-tier cinema feel!)
+    if (layout.totalRows >= 8) {
+      const balStartRow = layout.totalRows - 2;
+      const balY = 0.35 + balStartRow * 0.34 + 2.4;
+      const balZ = layout.screenDistanceMeters + seatZOffset + balStartRow * layout.rowSpacingMeters + 1.15;
+      const railGlass = new THREE.Mesh(
+        new THREE.BoxGeometry(hallWidth - 2.0, 0.95, 0.08),
+        new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.18 })
+      );
+      railGlass.position.set(0, balY + 0.5, balZ);
+      const topBar = new THREE.Mesh(
+        new THREE.BoxGeometry(hallWidth - 1.8, 0.08, 0.12),
+        new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.8, roughness: 0.25 })
+      );
+      topBar.position.set(0, balY + 1.0, balZ);
+      this.auditoriumGroup.add(railGlass, topBar);
+
+      // Left & right balcony access stairs connecting stalls up to balcony deck
+      [-hallWidth * 0.42, hallWidth * 0.42].forEach(sx => {
+        for (let s = 0; s < 6; s++) {
+          const st = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.28, 0.48), this.materials.STEP_CARPET);
+          st.position.set(sx, (balY - 2.2) + s * 0.38, balZ - 2.2 + s * 0.48);
+          this.auditoriumGroup.add(st);
+        }
+      });
     }
 
     for (const [label, b] of rowBounds.entries()) {
@@ -549,13 +585,13 @@ class CineverseAuditorium3D {
       this.auditoriumGroup.add(leftBadge, rightBadge);
     }
 
-    // 7. Individual 3D Plush Leather Seats (gently curved stadium arc toward the screen!)
+    // 7. Individual 3D Plush Leather Seats (authentic tight bolted cinema rows + balcony elevation!)
     const goldTrimMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.25, metalness: 0.85 });
     for (const seat of layout.seats) {
       const group = new THREE.Group();
-      const curveOffset = (seat.posX * seat.posX) * 0.018; // subtle amphitheatre wrap
+      const curveOffset = (seat.posX * seat.posX) * 0.012; // gentle amphitheatre arc
       group.position.set(seat.posX, seat.posY, seat.posZ + seatZOffset - curveOffset);
-      group.rotation.y = -Math.atan2(seat.posX, Math.max(12, seat.posZ + seatZOffset + 6)) * 0.55;
+      group.rotation.y = -Math.atan2(seat.posX, Math.max(14, seat.posZ + seatZOffset + 6)) * 0.42;
 
       const mat = this.materials[seat.status] || this.materials.AVAILABLE;
 

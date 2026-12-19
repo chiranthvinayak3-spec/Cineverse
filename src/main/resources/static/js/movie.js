@@ -68,6 +68,22 @@ document.addEventListener('DOMContentLoaded', async () => {
     publicConfig = cfg;
 
     renderMovie(currentMovie);
+    const showtimesSec = document.getElementById('showtimes-section');
+    if (currentMovie.status === 'UPCOMING') {
+      if (showtimesSec) {
+        showtimesSec.innerHTML = `
+          <div class="glass-card" style="text-align:center;padding:2.2rem 1.4rem;border-color:rgba(245,158,11,0.4);">
+            <span class="hero-tag" style="margin-bottom:0.75rem;">UPCOMING RELEASE • ${CineverseAPI.escapeHtml(currentMovie.releaseDate)}</span>
+            <h2 class="section-title" style="margin-bottom:0.45rem;">Bookings Not Open Yet — Trailer Available</h2>
+            <p class="section-subtitle" style="margin-bottom:1.2rem;">Save this movie to your watchlist to get ready for opening day showtimes.</p>
+            <button type="button" class="btn btn-primary" onclick="document.getElementById('watch-trailer-btn').click()">▶ Watch Official Trailer</button>
+          </div>
+        `;
+      }
+      await loadReviews(id);
+      return;
+    }
+
     populateShowFilters(allShows);
     renderShows(allShows);
 
@@ -409,27 +425,71 @@ function renderShows(shows) {
     return;
   }
 
-  list.innerHTML = shows.map(s => {
-    const cc = s.crowdComfort;
-    const badgeCls = CineverseAPI.comfortBadgeClass(cc.comfortLabel);
-    return `
-      <div class="glass-card" style="display:flex;flex-direction:column;gap:0.75rem;">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.5rem;">
-          <div>
-            <div style="font-weight:700;font-size:1.05rem;">${CineverseAPI.escapeHtml(s.theatreName)}</div>
-            <div style="color:var(--text-secondary);font-size:0.84rem;">${CineverseAPI.escapeHtml(s.city)} • ${CineverseAPI.escapeHtml(s.screenName)}</div>
+  // Group ALL timings into ONE sleek card per Theatre (never duplicate separate cards per showtime!)
+  const theatreMap = new Map();
+  for (const s of shows) {
+    const key = `${s.theatreId}`;
+    if (!theatreMap.has(key)) {
+      theatreMap.set(key, {
+        theatreId: s.theatreId,
+        theatreName: s.theatreName,
+        city: s.city,
+        screens: new Map()
+      });
+    }
+    const group = theatreMap.get(key);
+    const scKey = `${s.screenName}|${s.showDate}`;
+    if (!group.screens.has(scKey)) {
+      group.screens.set(scKey, { screenName: s.screenName, showDate: s.showDate, shows: [] });
+    }
+    group.screens.get(scKey).shows.push(s);
+  }
+
+  list.style.gridTemplateColumns = 'repeat(auto-fill, minmax(340px, 1fr))';
+  list.innerHTML = [...theatreMap.values()].map((t, idx) => {
+    const totalTimes = [...t.screens.values()].reduce((acc, sc) => acc + sc.shows.length, 0);
+    const screenBlocks = [...t.screens.values()].map(sc => {
+      const sorted = sc.shows.sort((a, b) => a.startTime.localeCompare(b.startTime));
+      const pills = sorted.map(s => {
+        const cc = s.crowdComfort;
+        const dotColor = cc.comfortLabel === 'Spacious' ? '#10b981' : cc.comfortLabel === 'Moderate' ? '#eab308' : '#ef4444';
+        return `
+          <a href="/auditorium.html?showId=${s.id}" class="showtime-pill" title="${cc.comfortLabel} (${cc.occupancyPercent}% filled) — Click to choose 3D seats">
+            <span style="width:7px;height:7px;border-radius:50%;background:${dotColor};display:inline-block;"></span>
+            <span>${s.startTime.slice(0, 5)}</span>
+            <small style="opacity:0.75;font-size:0.7rem;">${cc.comfortLabel}</small>
+          </a>
+        `;
+      }).join('');
+      return `
+        <div style="margin-top:0.65rem;padding-top:0.6rem;border-top:1px solid var(--border-glass);">
+          <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-secondary);margin-bottom:0.45rem;flex-wrap:wrap;gap:0.35rem;">
+            <span>🎞 ${CineverseAPI.escapeHtml(sc.screenName)}</span>
+            <span>📅 ${sc.showDate}</span>
           </div>
-          <span class="badge ${badgeCls}">${cc.comfortLabel} (${cc.occupancyPercent}%)</span>
+          <div style="display:flex;flex-wrap:wrap;gap:0.45rem;">${pills}</div>
         </div>
-        <div style="display:flex;gap:1rem;font-size:0.92rem;color:var(--text-primary);">
-          <span>📅 ${s.showDate}</span>
-          <span>🕒 ${s.startTime.slice(0, 5)}</span>
+      `;
+    }).join('');
+
+    return `
+      <div class="glass-card theatre-group-card ${idx === 0 ? 'expanded' : ''}" data-tid="${t.theatreId}" style="cursor:pointer;">
+        <div class="theatre-group-header" style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.6rem;">
+          <div>
+            <div style="font-weight:800;font-size:1.05rem;">${CineverseAPI.escapeHtml(t.theatreName)}</div>
+            <div style="color:var(--accent-cyan);font-size:0.84rem;font-weight:600;">${CineverseAPI.escapeHtml(t.city)}</div>
+          </div>
+          <span class="badge">${totalTimes} Show${totalTimes > 1 ? 's' : ''} ▾</span>
         </div>
-        <div style="font-size:0.8rem;color:var(--text-secondary);">${CineverseAPI.escapeHtml(cc.recommendationMessage)}</div>
-        <a href="/auditorium.html?showId=${s.id}" class="btn btn-primary btn-sm" style="margin-top:auto;">
-          Enter 3D Auditorium →
-        </a>
+        <div class="theatre-group-body">${screenBlocks}</div>
       </div>
     `;
   }).join('');
+
+  list.querySelectorAll('.theatre-group-card').forEach(card => {
+    card.addEventListener('click', (e) => {
+      if (e.target.closest('a.showtime-pill')) return;
+      card.classList.toggle('expanded');
+    });
+  });
 }

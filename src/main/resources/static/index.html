@@ -25,8 +25,7 @@
     <div class="nav-links">
       <span class="live-pill"><span class="live-dot"></span> <span id="live-clock">LIVE</span></span>
       <a href="#now-showing" class="nav-link active">Now Showing</a>
-      <a href="#trending" class="nav-link">Trending</a>
-      <a href="#upcoming" class="nav-link">Upcoming</a>
+      <a href="#upcoming" class="nav-link">Upcoming Trailers</a>
       <a href="#theatres" class="nav-link">Theatres &amp; Map</a>
       <a href="#demo-3d" class="nav-link">3D Experience</a>
     </div>
@@ -87,6 +86,9 @@
           <option value="Telugu">Telugu</option>
           <option value="Tamil">Tamil</option>
           <option value="Malayalam">Malayalam</option>
+          <option value="Marathi">Marathi</option>
+          <option value="Punjabi">Punjabi</option>
+          <option value="Bengali">Bengali</option>
           <option value="English">English</option>
         </select>
         <select id="filter-genre" class="select">
@@ -115,6 +117,9 @@
         <button type="button" class="chip-btn" data-lang="Telugu">Telugu</button>
         <button type="button" class="chip-btn" data-lang="Tamil">Tamil</button>
         <button type="button" class="chip-btn" data-lang="Malayalam">Malayalam</button>
+        <button type="button" class="chip-btn" data-lang="Marathi">Marathi</button>
+        <button type="button" class="chip-btn" data-lang="Punjabi">Punjabi</button>
+        <button type="button" class="chip-btn" data-lang="Bengali">Bengali</button>
         <button type="button" class="chip-btn" data-lang="English">English</button>
       </div>
     </section>
@@ -145,23 +150,12 @@
       <button type="button" id="launch-3d-demo-btn" class="btn btn-primary">Launch Live 3D Auditorium</button>
     </section>
 
-    <!-- Trending -->
-    <section id="trending" style="margin-bottom:2.8rem;">
-      <div class="section-header">
-        <div>
-          <h2 class="section-title">Trending Now</h2>
-          <p class="section-subtitle">Top-rated spectacles audiences are booking right now</p>
-        </div>
-      </div>
-      <div id="trending-grid" class="movie-grid"></div>
-    </section>
-
-    <!-- Upcoming -->
+    <!-- Upcoming (Trailers Only — no duplicate Trending grid) -->
     <section id="upcoming" style="margin-bottom:2.8rem;">
       <div class="section-header">
         <div>
-          <h2 class="section-title">Upcoming Releases</h2>
-          <p class="section-subtitle">Holiday &amp; 2027 blockbusters coming soon to Cineverse screens</p>
+          <h2 class="section-title">Upcoming — Trailers Only</h2>
+          <p class="section-subtitle">Announced holiday &amp; 2027 releases — tap to watch official trailer</p>
         </div>
       </div>
       <div id="upcoming-grid" class="movie-grid"></div>

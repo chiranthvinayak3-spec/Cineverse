@@ -210,15 +210,16 @@ async function applyFilters() {
   try {
     const filtered = await CineverseAPI.request(`/api/movies?${params.toString()}`);
     if (featuredMovies.length === 0 && filtered.length > 0) {
-      featuredMovies = filtered.filter(m => m.featured).length >= 3
-        ? filtered.filter(m => m.featured)
-        : filtered.slice(0, 8);
+      const nowOnly = filtered.filter(m => m.status === 'NOW_SHOWING');
+      const pool = nowOnly.length > 0 ? nowOnly : filtered;
+      featuredMovies = pool.filter(m => m.featured).length >= 3
+        ? pool.filter(m => m.featured)
+        : pool.slice(0, 8);
       renderHeroDots();
       renderHero(featuredMovies[0]);
     }
-    renderMovieGrid('now-showing-grid', filtered.filter(m => m.status === 'NOW_SHOWING'));
-    renderMovieGrid('trending-grid', filtered.filter(m => m.trending));
-    renderMovieGrid('upcoming-grid', filtered.filter(m => m.status === 'UPCOMING'));
+    renderMovieGrid('now-showing-grid', filtered.filter(m => m.status === 'NOW_SHOWING'), false);
+    renderMovieGrid('upcoming-grid', filtered.filter(m => m.status === 'UPCOMING'), true);
   } catch (err) {
     CineverseAPI.toast(err.message, 'error');
   }
@@ -403,8 +404,8 @@ function playTheatreBassIntro() {
   } catch {}
 }
 
-// Every movie card banner is fully clickable to open booking
-function renderMovieGrid(containerId, movies) {
+// Every movie card banner is fully clickable (Now Showing -> booking; Upcoming -> trailer modal)
+function renderMovieGrid(containerId, movies, trailersOnly = false) {
   const grid = document.getElementById(containerId);
   if (!grid) return;
   if (!movies || movies.length === 0) {
@@ -413,16 +414,16 @@ function renderMovieGrid(containerId, movies) {
   }
   grid.innerHTML = movies.map((m, idx) => {
     const delay = Math.min(idx * 40, 320);
-    const isUpcoming = m.status === 'UPCOMING';
+    const isUpcoming = trailersOnly || m.status === 'UPCOMING';
     const bookingUrl = `/movie.html?id=${m.id}`;
     return `
-      <article class="movie-card" style="animation-delay:${delay}ms;" role="link" tabindex="0" data-href="${bookingUrl}" aria-label="${CineverseAPI.escapeHtml(m.title)} — ${isUpcoming ? 'View details' : 'Book tickets'}">
+      <article class="movie-card" style="animation-delay:${delay}ms;" role="link" tabindex="0" data-id="${m.id}" data-upcoming="${isUpcoming}" data-href="${bookingUrl}" aria-label="${CineverseAPI.escapeHtml(m.title)}">
         <div class="movie-poster-wrap">
           <img src="${CineverseAPI.escapeHtml(m.posterUrl)}" alt="${CineverseAPI.escapeHtml(m.title)}" loading="lazy" onerror="this.onerror=null;this.src='/images/poster-fallback.svg';" />
-          <span class="status-ribbon ${isUpcoming ? 'upcoming' : ''}">${isUpcoming ? 'Upcoming' : 'Now Showing'}</span>
+          <span class="status-ribbon ${isUpcoming ? 'upcoming' : ''}">${isUpcoming ? 'Trailer Only' : 'Now Showing'}</span>
           <span class="rating-pill">★ ${m.rating}</span>
           <div class="poster-play-overlay">
-            <span class="poster-tap-hint">${isUpcoming ? 'Tap for Details →' : 'Tap to Book →'}</span>
+            <span class="poster-tap-hint">${isUpcoming ? '▶ Watch Trailer' : 'Tap to Book →'}</span>
           </div>
         </div>
         <div class="movie-body">
@@ -430,9 +431,9 @@ function renderMovieGrid(containerId, movies) {
           <div class="movie-meta">${CineverseAPI.escapeHtml(m.genre)} • ${CineverseAPI.escapeHtml(m.language)}</div>
           <div class="movie-meta">${m.durationMinutes} min • ${CineverseAPI.escapeHtml(m.certification)} • ${m.releaseDate}</div>
           <div class="movie-actions">
-            <a href="${bookingUrl}" class="btn btn-primary btn-sm" style="width:100%;">
-              ${isUpcoming ? 'View Details' : 'Book Tickets'}
-            </a>
+            ${isUpcoming
+              ? `<button type="button" class="btn btn-outline btn-sm upcoming-trailer-btn" data-id="${m.id}" style="width:100%;">▶ Watch Trailer</button>`
+              : `<a href="${bookingUrl}" class="btn btn-primary btn-sm" style="width:100%;">Book Tickets</a>`}
           </div>
         </div>
       </article>
@@ -440,15 +441,24 @@ function renderMovieGrid(containerId, movies) {
   }).join('');
 
   grid.querySelectorAll('.movie-card').forEach(card => {
-    const go = () => { window.location.href = card.dataset.href; };
+    const isUp = card.dataset.upcoming === 'true';
+    const movieObj = movies.find(x => String(x.id) === card.dataset.id);
+    const act = () => {
+      if (isUp && movieObj) openHomeCinemaModal(movieObj);
+      else window.location.href = card.dataset.href;
+    };
     card.addEventListener('click', (e) => {
-      if (e.target.closest('a, button')) return;
-      go();
+      if (e.target.closest('a')) return;
+      if (e.target.closest('.upcoming-trailer-btn')) {
+        if (movieObj) openHomeCinemaModal(movieObj);
+        return;
+      }
+      act();
     });
     card.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        go();
+        act();
       }
     });
   });
@@ -560,7 +570,7 @@ function loadGoogleMapsAndRender(theatres) {
   const fallbackToLeaflet = () => {
     if (fellBack) return;
     fellBack = true;
-    document.getElementById('map-subtitle').textContent = 'Public Live Map (OpenStreetMap / CARTO) — Click any pin for Google Maps Directions';
+    document.getElementById('map-subtitle').textContent = 'Interactive Worldwide Map (OpenStreetMap) — Click any pin for Google Maps Directions';
     renderLeafletMap(theatres);
   };
 

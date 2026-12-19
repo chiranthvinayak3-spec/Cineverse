@@ -94,12 +94,18 @@ public class DataInitializer implements CommandLineRunner {
 
         if (concessionItemRepository.count() == 0) {
             concessionItemRepository.saveAll(List.of(
-                    createSnack("Classic Salted Popcorn (L)", "POPCORN", "Freshly popped golden buttered popcorn bucket", 260, "🍿"),
-                    createSnack("Caramel Cheese Mix (L)", "POPCORN", "Signature sweet & savory cinema crunch", 320, "🍿"),
-                    createSnack("Chilled Cola Duo (2x 500ml)", "BEVERAGE", "Ice-cold fountain cola combo for two", 180, "🥤"),
-                    createSnack("Loaded Nachos & Salsa", "SNACK", "Crispy tortilla chips with jalapeño cheese dip", 240, "🧀"),
-                    createSnack("IMAX Blockbuster Combo", "COMBO", "1 Large Popcorn + 2 Colas + 1 Nachos (Best Value)", 490, "🎬"),
-                    createSnack("Dark Chocolate Espresso", "BEVERAGE", "Rich iced mocha brewed for late-night shows", 160, "☕")
+                    createSnack("Classic Salted Popcorn (L)", "POPCORN", "Freshly popped golden buttered cinema bucket", 260, "🍿",
+                            "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Popcorn_-_Studio_-_2011.jpg/330px-Popcorn_-_Studio_-_2011.jpg"),
+                    createSnack("Flame-Grilled Whopper Burger", "SNACK", "Burger King-style flame-grilled double cheeseburger", 290, "🍔",
+                            "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Cheeseburger.jpg/330px-Cheeseburger.jpg"),
+                    createSnack("Crispy Golden Fries (L)", "SNACK", "Hot salted thick-cut French fries with cheese dip", 170, "🍟",
+                            "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/French_Fries.JPG/330px-French_Fries.JPG"),
+                    createSnack("Loaded Nachos & Salsa", "SNACK", "Crispy tortilla chips with jalapeño cheese sauce", 240, "🧀",
+                            "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Nachos-cheese.jpg/330px-Nachos-cheese.jpg"),
+                    createSnack("Chilled Cola Duo (2x 500ml)", "BEVERAGE", "Ice-cold fountain cola combo for two", 180, "🥤",
+                            "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Glass_of_Cola.jpg/330px-Glass_of_Cola.jpg"),
+                    createSnack("Iced Mocha Espresso", "BEVERAGE", "Rich chilled espresso brewed for late-night IMAX", 160, "☕",
+                            "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Affogato_al_Caffe.jpg/330px-Affogato_al_Caffe.jpg")
             ));
         }
 
@@ -115,8 +121,30 @@ public class DataInitializer implements CommandLineRunner {
             return;
         }
 
-        // 24 Latest 2026/2027 Indian Regional & Global Cinema Releases with real posters & verified official trailers
+        // Current Dec 2026 Theatrical Releases (all active worldwide runs) + Upcoming (Trailers Only)
+        // Old 2025 / ended early-2026 runs removed.
         List<Movie> movies = movieRepository.saveAll(List.of(
+                // === NOW SHOWING (DEC 2026 WORLDWIDE & REGIONAL) ===
+                createMovie("Avengers: Doomsday",
+                        "Earth's Mightiest Heroes, Fantastic Four & X-Men unite across fractured realities to confront Doctor Doom in the biggest theatrical event of 2026.",
+                        "Robert Downey Jr. (Doctor Doom), Pedro Pascal (Reed Richards), Chris Evans (Steve Rogers), Anthony Mackie (Captain America), Alan Silvestri (Music), Kevin Feige (Producer)",
+                        "Anthony Russo, Joe Russo", 174, "Sci-Fi / Action", "English", "UA", 9.3,
+                        LocalDate.of(2026, 12, 17),
+                        "https://upload.wikimedia.org/wikipedia/en/e/ee/Avengers_Doomsday_poster.jpg",
+                        "https://i.ytimg.com/vi/Wb8Tq_HD4E8/maxresdefault.jpg",
+                        "https://www.youtube.com/embed/Wb8Tq_HD4E8",
+                        MovieStatus.NOW_SHOWING, true, true),
+
+                createMovie("Dune: Part Three",
+                        "Paul Atreides faces the consequences of his galactic empire as Fremen prophecy and political intrigue collide on Arrakis in IMAX 1.43:1.",
+                        "Timothée Chalamet (Paul Atreides), Zendaya (Chani), Florence Pugh (Princess Irulan), Jason Momoa (Duncan Idaho), Hans Zimmer (Music)",
+                        "Denis Villeneuve", 172, "Sci-Fi / Epic", "English", "UA", 9.4,
+                        LocalDate.of(2026, 12, 18),
+                        "https://upload.wikimedia.org/wikipedia/en/7/7b/Dune_Part_Three_poster.jpg",
+                        "https://i.ytimg.com/vi/uJqaGLmZpGo/maxresdefault.jpg",
+                        "https://www.youtube.com/embed/uJqaGLmZpGo",
+                        MovieStatus.NOW_SHOWING, true, true),
+
                 createMovie("Ramayana: Part 1",
                         "Nitesh Tiwari's epic mythological spectacle based on the Valmiki Ramayana, featuring music by A.R. Rahman and Hans Zimmer.",
                         "Ranbir Kapoor (Lord Rama), Yash (Ravana), Sai Pallavi (Sita), Sunny Deol (Hanuman), Ravi Dubey (Lakshmana), A. R. Rahman (Music), Hans Zimmer (Music)",
@@ -127,166 +155,6 @@ public class DataInitializer implements CommandLineRunner {
                         "https://www.youtube.com/embed/1zip1rNaNYs",
                         MovieStatus.NOW_SHOWING, true, true),
 
-                createMovie("Dhurandhar: The Revenge",
-                        "An undercover Indian intelligence operative returns deeper inside the underworld syndicate in this high-octane spy-action sequel.",
-                        "Ranveer Singh (Lead), Akshaye Khanna (Antagonist), Sanjay Dutt (Officer), R. Madhavan (Chief), Arjun Rampal (Agent), Shashwat Sachdev (Music)",
-                        "Aditya Dhar", 168, "Action / Spy Thriller", "Hindi", "UA", 9.1,
-                        LocalDate.of(2026, 3, 19),
-                        "https://upload.wikimedia.org/wikipedia/en/c/c8/Dhurandhar-_The_Revenge_poster.jpg",
-                        "https://i.ytimg.com/vi/NHk7scrb_9I/maxresdefault.jpg",
-                        "https://www.youtube.com/embed/NHk7scrb_9I",
-                        MovieStatus.NOW_SHOWING, true, true),
-
-                createMovie("Avengers: Doomsday",
-                        "Earth's Mightiest Heroes reunite across fractured realities to confront Doctor Doom in an unprecedented multiversal showdown.",
-                        "Robert Downey Jr. (Doctor Doom), Pedro Pascal (Reed Richards), Chris Evans (Steve Rogers), Anthony Mackie (Captain America), Alan Silvestri (Music), Kevin Feige (Producer)",
-                        "Anthony Russo, Joe Russo", 174, "Sci-Fi / Action", "English", "UA", 9.2,
-                        LocalDate.of(2026, 12, 4),
-                        "https://upload.wikimedia.org/wikipedia/en/e/ee/Avengers_Doomsday_poster.jpg",
-                        "https://i.ytimg.com/vi/Wb8Tq_HD4E8/maxresdefault.jpg",
-                        "https://www.youtube.com/embed/Wb8Tq_HD4E8",
-                        MovieStatus.NOW_SHOWING, true, true),
-
-                createMovie("Kantara: Chapter 1",
-                        "A prequel set during the Kadamba dynasty exploring the divine origins of Panjurli Daiva and the sacred coastal forests of Karnataka.",
-                        "Rishab Shetty (Lead), Jayaram (King), Rukmini Vasanth (Lead), Gulshan Devaiah (Antagonist), B. Ajaneesh Loknath (Music), Vijay Kiragandur (Producer)",
-                        "Rishab Shetty", 162, "Action / Folklore", "Kannada", "UA", 9.3,
-                        LocalDate.of(2026, 10, 2),
-                        "https://upload.wikimedia.org/wikipedia/en/6/69/Kantara-_Chapter_1_poster.jpg",
-                        "https://i.ytimg.com/vi/TMQUFhWm8C0/maxresdefault.jpg",
-                        "https://www.youtube.com/embed/TMQUFhWm8C0",
-                        MovieStatus.NOW_SHOWING, true, true),
-
-                createMovie("Toxic: A Fairy Tale for Grown-Ups",
-                        "A stylish psychological gangster drama set across the sun-drenched underworld of Goa.",
-                        "Yash (Lead), Kiara Advani (Lead), Nayanthara (Lead), Huma Qureshi (Cast), Tara Sutaria (Cast), Venkat K. Narayana (Producer)",
-                        "Geetu Mohandas", 160, "Crime / Action", "Kannada", "A", 9.0,
-                        LocalDate.of(2026, 8, 26),
-                        "https://upload.wikimedia.org/wikipedia/en/0/0b/Toxic-_A_Fairy_Tale_for_Grown-Ups_poster.jpg",
-                        "https://i.ytimg.com/vi/sJwaiRN-rvc/maxresdefault.jpg",
-                        "https://www.youtube.com/embed/sJwaiRN-rvc",
-                        MovieStatus.NOW_SHOWING, true, false),
-
-                createMovie("L2: Empuraan",
-                        "The high-stakes Malayalam action sequel following Stephen Nedumpally's global syndicate and political reckoning.",
-                        "Mohanlal (Stephen Nedumpally), Prithviraj Sukumaran (Zayed Masood), Tovino Thomas (Jathin), Manju Warrier (Priyadarshini), Deepak Dev (Music)",
-                        "Prithviraj Sukumaran", 179, "Action / Thriller", "Malayalam", "UA", 8.9,
-                        LocalDate.of(2026, 3, 27),
-                        "https://upload.wikimedia.org/wikipedia/en/3/35/L2_-_Empuraan_poster.jpg",
-                        "https://i.ytimg.com/vi/PGqltBCo6cU/maxresdefault.jpg",
-                        "https://www.youtube.com/embed/PGqltBCo6cU",
-                        MovieStatus.NOW_SHOWING, true, false),
-
-                createMovie("Coolie",
-                        "A retired port union leader confronts a ruthless gold-smuggling cartel in Lokesh Kanagaraj's high-voltage Tamil action thriller.",
-                        "Rajinikanth (Deva), Nagarjuna (Simon), Upendra (Cast), Shruti Haasan (Preethi), Anirudh Ravichander (Music)",
-                        "Lokesh Kanagaraj", 164, "Action / Thriller", "Tamil", "UA", 9.0,
-                        LocalDate.of(2026, 8, 14),
-                        "https://upload.wikimedia.org/wikipedia/en/a/a8/Coolie_%282025_film%29_poster.jpg",
-                        "https://i.ytimg.com/vi/l8qlUDRSaTU/maxresdefault.jpg",
-                        "https://www.youtube.com/embed/l8qlUDRSaTU",
-                        MovieStatus.NOW_SHOWING, true, false),
-
-                createMovie("The Odyssey",
-                        "Christopher Nolan's grand mythic action epic adapting Homer's Odyssey across treacherous ancient seas.",
-                        "Matt Damon (Odysseus), Tom Holland (Telemachus), Anne Hathaway (Penelope), Zendaya (Athena), Robert Pattinson (Cast), Ludwig Goransson (Music)",
-                        "Christopher Nolan", 178, "Epic / Adventure", "English", "UA", 9.3,
-                        LocalDate.of(2026, 7, 17),
-                        "https://upload.wikimedia.org/wikipedia/en/9/90/The_Odyssey_%282026_film%29_poster.jpg",
-                        "https://i.ytimg.com/vi/f_bKjZeJBBI/maxresdefault.jpg",
-                        "https://www.youtube.com/embed/f_bKjZeJBBI",
-                        MovieStatus.NOW_SHOWING, true, true),
-
-                createMovie("Peddi",
-                        "A fierce rural sports-action drama starring Ram Charan as a determined village champion fighting systemic odds.",
-                        "Ram Charan (Lead), Janhvi Kapoor (Lead), Shiva Rajkumar (Cast), Jagapathi Babu (Cast), A. R. Rahman (Music)",
-                        "Buchi Babu Sana", 162, "Action / Drama", "Telugu", "UA", 8.9,
-                        LocalDate.of(2026, 10, 16),
-                        "https://upload.wikimedia.org/wikipedia/en/2/26/Peddi_Poster.jpg",
-                        "https://i.ytimg.com/vi/mVrWxTTdnAQ/maxresdefault.jpg",
-                        "https://www.youtube.com/embed/mVrWxTTdnAQ",
-                        MovieStatus.NOW_SHOWING, true, false),
-
-                createMovie("The RajaSaab",
-                        "A horror-comedy fantasy entertainer set inside an ancestral haunted palace filled with royal secrets and spectral twists.",
-                        "Prabhas (Lead), Nidhhi Agerwal (Cast), Malavika Mohanan (Cast), Sanjay Dutt (Cast), Thaman S (Music)",
-                        "Maruthi", 156, "Horror / Fantasy", "Telugu", "UA", 8.5,
-                        LocalDate.of(2026, 1, 9),
-                        "https://upload.wikimedia.org/wikipedia/en/9/9e/The_RajaSaab_poster.jpg",
-                        "https://i.ytimg.com/vi/wT4HcYAeV5U/maxresdefault.jpg",
-                        "https://www.youtube.com/embed/wT4HcYAeV5U",
-                        MovieStatus.NOW_SHOWING, false, false),
-
-                createMovie("Border 2",
-                        "Inspired by true events of courage on the western front, celebrating brotherhood and sacrifice in the Indian armed forces.",
-                        "Sunny Deol (Lead), Varun Dhawan (Lead), Diljit Dosanjh (Lead), Ahan Shetty (Cast), Mithoon (Music)",
-                        "Anurag Singh", 165, "War / Action", "Hindi", "UA", 8.8,
-                        LocalDate.of(2026, 1, 23),
-                        "https://upload.wikimedia.org/wikipedia/en/2/26/Border_2_Poster.jpg",
-                        "https://i.ytimg.com/vi/nvmc2ECk8Lo/maxresdefault.jpg",
-                        "https://www.youtube.com/embed/nvmc2ECk8Lo",
-                        MovieStatus.NOW_SHOWING, true, false),
-
-                createMovie("Spider-Man: Brand New Day",
-                        "Peter Parker navigates a solitary new chapter in New York City while confronting a dangerous syndicate of street-level villains.",
-                        "Tom Holland (Spider-Man), Zendaya (MJ), Sadie Sink (Cast), Jon Bernthal (Punisher), Amy Pascal (Producer)",
-                        "Destin Daniel Cretton", 148, "Action / Sci-Fi", "English", "UA", 8.9,
-                        LocalDate.of(2026, 7, 31),
-                        "https://upload.wikimedia.org/wikipedia/en/9/9a/Spider-Man_Brand_New_Day_poster.jpg",
-                        "https://i.ytimg.com/vi/62bIsvRcPv0/maxresdefault.jpg",
-                        "https://www.youtube.com/embed/62bIsvRcPv0",
-                        MovieStatus.NOW_SHOWING, true, false),
-
-                createMovie("Supergirl",
-                        "Kara Zor-El embarks on a cosmic journey of vengeance and survival across the galaxy in this DC Studios 2026 spectacle.",
-                        "Milly Alcock (Supergirl), Matthias Schoenaerts (Krem), Jason Momoa (Lobo), James Gunn (Producer)",
-                        "Craig Gillespie", 140, "Sci-Fi / Action", "English", "UA", 8.6,
-                        LocalDate.of(2026, 6, 26),
-                        "https://upload.wikimedia.org/wikipedia/en/5/58/Supergirl_%282026_film%29_poster.jpg",
-                        "https://i.ytimg.com/vi/Wb8Tq_HD4E8/maxresdefault.jpg",
-                        "https://www.youtube.com/embed/Wb8Tq_HD4E8",
-                        MovieStatus.NOW_SHOWING, false, false),
-
-                createMovie("Dragon",
-                        "A reckless college dropout fakes his way into a high-paying corporate empire before a past rival forces him to confront everything.",
-                        "Pradeep Ranganathan (Ragavan), Anupama Parameswaran (Keerthi), Kayadu Lohar (Pallavi), Mysskin (Principal), Leon James (Music)",
-                        "Ashwath Marimuthu", 155, "Comedy / Drama", "Tamil", "UA", 8.8,
-                        LocalDate.of(2026, 2, 21),
-                        "https://upload.wikimedia.org/wikipedia/en/0/0f/Dragon_2025_poster.jpg",
-                        "https://i.ytimg.com/vi/Gca0IGBvzT4/maxresdefault.jpg",
-                        "https://www.youtube.com/embed/Gca0IGBvzT4",
-                        MovieStatus.NOW_SHOWING, true, false),
-
-                createMovie("Dune: Part Three",
-                        "Paul Atreides faces the consequences of his galactic empire as Fremen prophecy and political intrigue collide on Arrakis.",
-                        "Timothée Chalamet (Paul Atreides), Zendaya (Chani), Florence Pugh (Princess Irulan), Jason Momoa (Duncan Idaho), Hans Zimmer (Music)",
-                        "Denis Villeneuve", 172, "Sci-Fi / Epic", "English", "UA", 9.3,
-                        LocalDate.of(2026, 12, 18),
-                        "https://upload.wikimedia.org/wikipedia/en/7/7b/Dune_Part_Three_poster.jpg",
-                        "https://i.ytimg.com/vi/uJqaGLmZpGo/maxresdefault.jpg",
-                        "https://www.youtube.com/embed/uJqaGLmZpGo",
-                        MovieStatus.UPCOMING, true, false),
-
-                createMovie("King",
-                        "Shah Rukh Khan headlines Siddharth Anand's sleek underworld action thriller arriving this Christmas Eve.",
-                        "Shah Rukh Khan (Lead), Suhana Khan (Lead), Deepika Padukone (Cast), Abhishek Bachchan (Antagonist), Anirudh Ravichander (Music)",
-                        "Siddharth Anand", 160, "Action / Thriller", "Hindi", "UA", 9.0,
-                        LocalDate.of(2026, 12, 24),
-                        "https://upload.wikimedia.org/wikipedia/en/f/fd/King_%28Hindi_film%29.jpg",
-                        "https://i.ytimg.com/vi/Uu2QK9Z9X5E/maxresdefault.jpg",
-                        "https://www.youtube.com/embed/Uu2QK9Z9X5E",
-                        MovieStatus.UPCOMING, true, false),
-
-                createMovie("Varanasi",
-                        "S. S. Rajamouli's grand globe-trotting action-adventure epic set across ancient mysteries and modern frontiers.",
-                        "Mahesh Babu (Lead), Priyanka Chopra (Lead), Prithviraj Sukumaran (Antagonist), M. M. Keeravani (Music)",
-                        "S. S. Rajamouli", 180, "Action / Adventure", "Telugu", "UA", 9.5,
-                        LocalDate.of(2027, 4, 14),
-                        "https://upload.wikimedia.org/wikipedia/en/2/20/Varanasi_%282027_film%29_poster.jpg",
-                        "https://i.ytimg.com/vi/jtW9E0cm5WQ/maxresdefault.jpg",
-                        "https://www.youtube.com/embed/DMD2uthghWE",
-                        MovieStatus.UPCOMING, true, false),
-
                 createMovie("Maatrubhumi: May War Rest in Peace",
                         "A gripping military action-drama set in the freezing heights of the Galwan Valley, honoring courage and sacrifice on the frontier.",
                         "Salman Khan (Col. Bikkumalla), Chitrangda Singh (Lead), Apoorva Lakhia (Director)",
@@ -295,7 +163,7 @@ public class DataInitializer implements CommandLineRunner {
                         "https://upload.wikimedia.org/wikipedia/en/f/f0/Maatrubhumi_film_poster.jpg",
                         "https://i.ytimg.com/vi/fA8-gXDoAk8/hqdefault.jpg",
                         "https://www.youtube.com/embed/fA8-gXDoAk8",
-                        MovieStatus.NOW_SHOWING, true, true),
+                        MovieStatus.NOW_SHOWING, true, false),
 
                 createMovie("Eetha",
                         "Maddock Films' musical biographical drama chronicling the extraordinary life and resilience of legendary Lavani artist Vithabai Narayangaonkar.",
@@ -317,14 +185,24 @@ public class DataInitializer implements CommandLineRunner {
                         "https://www.youtube.com/embed/R3AzRsIqxb0",
                         MovieStatus.NOW_SHOWING, true, true),
 
-                createMovie("Drishyam 3",
-                        "Georgekutty faces his final, most perilous battle of wits to protect his family as old secrets resurface in Jeethu Joseph's thriller finale.",
-                        "Mohanlal (Georgekutty), Meena (Rani), Ansiba Hassan (Anju), Esther Anil (Anu), Murali Gopy (Cast), Siddique (Cast)",
-                        "Jeethu Joseph", 166, "Thriller / Crime", "Malayalam", "UA", 9.3,
-                        LocalDate.of(2026, 5, 21),
-                        "https://upload.wikimedia.org/wikipedia/en/a/a1/Drishyam_3_poster.jpg",
-                        "https://i.ytimg.com/vi/2Q79yYfGFEM/hqdefault.jpg",
-                        "https://www.youtube.com/embed/2Q79yYfGFEM",
+                createMovie("Kantara: Chapter 1",
+                        "A prequel set during the Kadamba dynasty exploring the divine origins of Panjurli Daiva and the sacred coastal forests of Karnataka.",
+                        "Rishab Shetty (Lead), Jayaram (King), Rukmini Vasanth (Lead), Gulshan Devaiah (Antagonist), B. Ajaneesh Loknath (Music), Vijay Kiragandur (Producer)",
+                        "Rishab Shetty", 162, "Action / Folklore", "Kannada", "UA", 9.3,
+                        LocalDate.of(2026, 10, 2),
+                        "https://upload.wikimedia.org/wikipedia/en/6/69/Kantara-_Chapter_1_poster.jpg",
+                        "https://i.ytimg.com/vi/TMQUFhWm8C0/maxresdefault.jpg",
+                        "https://www.youtube.com/embed/TMQUFhWm8C0",
+                        MovieStatus.NOW_SHOWING, true, false),
+
+                createMovie("Peddi",
+                        "A fierce rural sports-action drama starring Ram Charan as a determined village champion fighting systemic odds.",
+                        "Ram Charan (Lead), Janhvi Kapoor (Lead), Shiva Rajkumar (Cast), Jagapathi Babu (Cast), A. R. Rahman (Music)",
+                        "Buchi Babu Sana", 162, "Action / Drama", "Telugu", "UA", 8.9,
+                        LocalDate.of(2026, 10, 16),
+                        "https://upload.wikimedia.org/wikipedia/en/2/26/Peddi_Poster.jpg",
+                        "https://i.ytimg.com/vi/mVrWxTTdnAQ/maxresdefault.jpg",
+                        "https://www.youtube.com/embed/mVrWxTTdnAQ",
                         MovieStatus.NOW_SHOWING, true, false),
 
                 createMovie("Mookuthi Amman 2",
@@ -337,6 +215,66 @@ public class DataInitializer implements CommandLineRunner {
                         "https://www.youtube.com/embed/v263z3rTcLw",
                         MovieStatus.NOW_SHOWING, false, false),
 
+                createMovie("Drishyam 3",
+                        "Georgekutty faces his final, most perilous battle of wits to protect his family as old secrets resurface in Jeethu Joseph's thriller finale.",
+                        "Mohanlal (Georgekutty), Meena (Rani), Ansiba Hassan (Anju), Esther Anil (Anu), Murali Gopy (Cast), Siddique (Cast)",
+                        "Jeethu Joseph", 166, "Thriller / Crime", "Malayalam", "UA", 9.3,
+                        LocalDate.of(2026, 11, 1),
+                        "https://upload.wikimedia.org/wikipedia/en/a/a1/Drishyam_3_poster.jpg",
+                        "https://i.ytimg.com/vi/2Q79yYfGFEM/hqdefault.jpg",
+                        "https://www.youtube.com/embed/2Q79yYfGFEM",
+                        MovieStatus.NOW_SHOWING, true, false),
+
+                createMovie("The Hunger Games: Sunrise on the Reaping",
+                        "Return to Panem 24 years before Katniss Everdeen for the harrowing 50th Hunger Games — the Second Quarter Quell.",
+                        "Joseph Zada (Haymitch), Jesse Plemons (Plutarch), Ralph Fiennes (President Snow), Elle Fanning (Effie)",
+                        "Francis Lawrence", 156, "Sci-Fi / Thriller", "English", "UA", 8.8,
+                        LocalDate.of(2026, 11, 20),
+                        "https://upload.wikimedia.org/wikipedia/en/d/da/The_Hunger_Games_-_Sunrise_on_the_Reaping_poster.jpg",
+                        "https://i.ytimg.com/vi/fS35YSjopjE/hqdefault.jpg",
+                        "https://www.youtube.com/embed/fS35YSjopjE",
+                        MovieStatus.NOW_SHOWING, true, false),
+
+                createMovie("Patri Sarkar 1942",
+                        "An inspiring Marathi historical drama portraying the fearless underground freedom movement of Satara during the 1942 Quit India era.",
+                        "Pravin Tarde (Lead), Ramesh Pardeshi (Cast), Sayaji Shinde (Cast)",
+                        "Marathi Ensemble", 148, "Historical / Drama", "Marathi", "UA", 8.7,
+                        LocalDate.of(2026, 11, 27),
+                        "https://i.ytimg.com/vi/cB889yO9Ups/hqdefault.jpg",
+                        "https://i.ytimg.com/vi/cB889yO9Ups/hqdefault.jpg",
+                        "https://www.youtube.com/embed/cB889yO9Ups",
+                        MovieStatus.NOW_SHOWING, false, false),
+
+                createMovie("Sanjog",
+                        "A heartfelt Punjabi family drama starring Jassie Gill and Neha Sharma weaving destiny, love, and redemption.",
+                        "Jassie Gill (Lead), Neha Sharma (Lead), Happy Raikoti (Cast)",
+                        "Punjabi Ensemble", 144, "Drama / Romance", "Punjabi", "UA", 8.6,
+                        LocalDate.of(2026, 11, 27),
+                        "https://i.ytimg.com/vi/Xzn_71fpTS8/hqdefault.jpg",
+                        "https://i.ytimg.com/vi/Xzn_71fpTS8/hqdefault.jpg",
+                        "https://www.youtube.com/embed/Xzn_71fpTS8",
+                        MovieStatus.NOW_SHOWING, false, false),
+
+                // === UPCOMING (TRAILERS ONLY — NO BOOKING YET) ===
+                createMovie("Bike Ambulance Dada",
+                        "Inspired by a real-life hero from Bengal, Dev headlines this emotional Christmas theatrical release about selfless service.",
+                        "Dev (Lead), Vinay M Mudgil (Director), Nandy Movies (Producer)",
+                        "Vinay M Mudgil", 146, "Drama / Biopic", "Bengali", "U", 8.9,
+                        LocalDate.of(2026, 12, 24),
+                        "https://i.ytimg.com/vi/Wisw3aOnS4Q/hqdefault.jpg",
+                        "https://i.ytimg.com/vi/Wisw3aOnS4Q/hqdefault.jpg",
+                        "https://www.youtube.com/embed/Wisw3aOnS4Q",
+                        MovieStatus.UPCOMING, true, false),
+                createMovie("King",
+                        "Shah Rukh Khan headlines Siddharth Anand's sleek underworld action thriller arriving this Christmas Eve.",
+                        "Shah Rukh Khan (Lead), Suhana Khan (Lead), Deepika Padukone (Cast), Abhishek Bachchan (Antagonist), Anirudh Ravichander (Music)",
+                        "Siddharth Anand", 160, "Action / Thriller", "Hindi", "UA", 9.0,
+                        LocalDate.of(2026, 12, 24),
+                        "https://upload.wikimedia.org/wikipedia/en/f/fd/King_%28Hindi_film%29.jpg",
+                        "https://i.ytimg.com/vi/Uu2QK9Z9X5E/maxresdefault.jpg",
+                        "https://www.youtube.com/embed/Uu2QK9Z9X5E",
+                        MovieStatus.UPCOMING, true, false),
+
                 createMovie("Jumanji: Open World",
                         "The video game breaks free into the real world in the high-stakes, hilarious final chapter of the modern Jumanji adventure trilogy.",
                         "Dwayne Johnson (Dr. Bravestone), Kevin Hart (Mouse Finbar), Jack Black (Prof. Oberon), Karen Gillan (Ruby Roundhouse)",
@@ -345,7 +283,7 @@ public class DataInitializer implements CommandLineRunner {
                         "https://upload.wikimedia.org/wikipedia/en/1/1d/Jumanji_Open_World_poster.jpg",
                         "https://i.ytimg.com/vi/zhApeaHMvfs/hqdefault.jpg",
                         "https://www.youtube.com/embed/zhApeaHMvfs",
-                        MovieStatus.UPCOMING, true, true),
+                        MovieStatus.UPCOMING, true, false),
 
                 createMovie("Athimanoharam",
                         "Tharun Moorthy directs Mohanlal and Meera Jasmine in a heartfelt, gripping Christmas holiday Malayalam drama.",
@@ -355,6 +293,16 @@ public class DataInitializer implements CommandLineRunner {
                         "https://upload.wikimedia.org/wikipedia/en/1/14/Athimanoharam_Movie_Official_Poster.jpg",
                         "https://i.ytimg.com/vi/OE0tIlx6smE/hqdefault.jpg",
                         "https://www.youtube.com/embed/OE0tIlx6smE",
+                        MovieStatus.UPCOMING, true, false),
+
+                createMovie("Varanasi",
+                        "S. S. Rajamouli's grand globe-trotting action-adventure epic set across ancient mysteries and modern frontiers.",
+                        "Mahesh Babu (Lead), Priyanka Chopra (Lead), Prithviraj Sukumaran (Antagonist), M. M. Keeravani (Music)",
+                        "S. S. Rajamouli", 180, "Action / Adventure", "Telugu", "UA", 9.5,
+                        LocalDate.of(2027, 4, 14),
+                        "https://upload.wikimedia.org/wikipedia/en/2/20/Varanasi_%282027_film%29_poster.jpg",
+                        "https://i.ytimg.com/vi/jtW9E0cm5WQ/maxresdefault.jpg",
+                        "https://www.youtube.com/embed/DMD2uthghWE",
                         MovieStatus.UPCOMING, true, false)
         ));
 
@@ -388,21 +336,42 @@ public class DataInitializer implements CommandLineRunner {
                 "Mall of the Emirates, Sheikh Zayed Rd, Dubai, UAE", 25.1181, 55.2006);
         Theatre tyo = createTheatre("TOHO Cinemas Shinjuku", "Tokyo, Japan",
                 "1-19-1 Kabukicho, Shinjuku-ku, Tokyo 160-0021, Japan", 35.6956, 139.7020);
+        Theatre pun = createTheatre("PVR ICON Pavillion Mall", "Pune, India",
+                "Senapati Bapat Rd, Shivajinagar, Pune, Maharashtra", 18.5335, 73.8299);
+        Theatre kol = createTheatre("INOX South City Mall", "Kolkata, India",
+                "375 Prince Anwar Shah Rd, Jadavpur, Kolkata, West Bengal", 22.5015, 88.3618);
+        Theatre koc = createTheatre("PVR Lulu Mall Kochi", "Kochi, India",
+                "Edappally Junction, Kochi, Kerala", 10.0273, 76.3081);
+        Theatre chd = createTheatre("PVR Elante Mall", "Chandigarh, India",
+                "Industrial Area Phase I, Chandigarh", 30.7055, 76.8012);
+        Theatre ahm = createTheatre("PVR Acropolis Mall", "Ahmedabad, India",
+                "SG Highway, Thaltej, Ahmedabad, Gujarat", 23.0589, 72.5177);
+        Theatre sin = createTheatre("Shaw Theatres Lido IMAX", "Singapore",
+                "350 Orchard Rd, Shaw House, Singapore 238868", 1.3054, 103.8318);
+        Theatre syd = createTheatre("IMAX Sydney Darling Harbour", "Sydney, Australia",
+                "31 Wheat Rd, Sydney NSW 2000, Australia", -33.8736, 151.1984);
 
         List<Screen> screens = List.of(
-                createScreen(mys1, "PVR Laser 3D - Audi 1 (216 Seats)", 12, 18, 16.0, 5.5, 1.25, 0.85, BigDecimal.valueOf(480), BigDecimal.valueOf(340), BigDecimal.valueOf(240), BigDecimal.valueOf(170)),
-                createScreen(mys2, "INOX Insignia - Audi 2 (160 Seats)", 10, 16, 14.5, 5.2, 1.25, 0.85, BigDecimal.valueOf(450), BigDecimal.valueOf(320), BigDecimal.valueOf(230), BigDecimal.valueOf(160)),
-                createScreen(mys3, "DRC Atmos - Screen 1 (176 Seats)", 11, 16, 15.0, 5.4, 1.25, 0.85, BigDecimal.valueOf(420), BigDecimal.valueOf(300), BigDecimal.valueOf(210), BigDecimal.valueOf(150)),
-                createScreen(blr, "IMAX 3D Laser - Audi 1 (216 Seats)", 12, 18, 16.5, 5.5, 1.3, 0.88, BigDecimal.valueOf(550), BigDecimal.valueOf(380), BigDecimal.valueOf(270), BigDecimal.valueOf(190)),
-                createScreen(mum, "Luxe Gold 3D - Audi 1 (160 Seats)", 10, 16, 15.0, 5.5, 1.3, 0.88, BigDecimal.valueOf(580), BigDecimal.valueOf(410), BigDecimal.valueOf(290), BigDecimal.valueOf(210)),
-                createScreen(del, "Director's Cut 3D - Audi 1 (140 Seats)", 10, 14, 14.0, 5.0, 1.25, 0.85, BigDecimal.valueOf(520), BigDecimal.valueOf(360), BigDecimal.valueOf(260), BigDecimal.valueOf(180)),
-                createScreen(hyd, "Dolby Atmos Laser - Audi 1 (216 Seats)", 12, 18, 16.0, 5.5, 1.3, 0.88, BigDecimal.valueOf(460), BigDecimal.valueOf(330), BigDecimal.valueOf(240), BigDecimal.valueOf(170)),
-                createScreen(chn, "RTHX 3D - Audi 1 (160 Seats)", 10, 16, 14.0, 5.2, 1.25, 0.85, BigDecimal.valueOf(420), BigDecimal.valueOf(300), BigDecimal.valueOf(210), BigDecimal.valueOf(150)),
-                createScreen(nyc, "IMAX GT Laser - Screen 1 (216 Seats)", 12, 18, 18.0, 6.0, 1.35, 0.9, BigDecimal.valueOf(680), BigDecimal.valueOf(490), BigDecimal.valueOf(360), BigDecimal.valueOf(260)),
-                createScreen(lax, "Chinese IMAX - Screen 1 (192 Seats)", 12, 16, 16.5, 5.5, 1.3, 0.88, BigDecimal.valueOf(640), BigDecimal.valueOf(460), BigDecimal.valueOf(330), BigDecimal.valueOf(240)),
-                createScreen(lon, "BFI IMAX - Screen 1 (216 Seats)", 12, 18, 17.0, 5.8, 1.3, 0.88, BigDecimal.valueOf(620), BigDecimal.valueOf(450), BigDecimal.valueOf(320), BigDecimal.valueOf(230)),
-                createScreen(dxb, "VOX MAX 3D - Screen 1 (160 Seats)", 10, 16, 15.5, 5.5, 1.3, 0.88, BigDecimal.valueOf(590), BigDecimal.valueOf(430), BigDecimal.valueOf(310), BigDecimal.valueOf(220)),
-                createScreen(tyo, "TOHO IMAX 3D - Screen 1 (160 Seats)", 10, 16, 15.0, 5.5, 1.3, 0.88, BigDecimal.valueOf(560), BigDecimal.valueOf(400), BigDecimal.valueOf(290), BigDecimal.valueOf(200))
+                createScreen(mys1, "PVR Laser 3D - Audi 1 (216 Seats)", 12, 18, 16.0, 5.5, 1.25, 0.72, BigDecimal.valueOf(480), BigDecimal.valueOf(340), BigDecimal.valueOf(240), BigDecimal.valueOf(170)),
+                createScreen(mys2, "INOX Insignia - Audi 2 (160 Seats)", 10, 16, 14.5, 5.2, 1.25, 0.72, BigDecimal.valueOf(450), BigDecimal.valueOf(320), BigDecimal.valueOf(230), BigDecimal.valueOf(160)),
+                createScreen(mys3, "DRC Atmos - Screen 1 (176 Seats)", 11, 16, 15.0, 5.4, 1.25, 0.72, BigDecimal.valueOf(420), BigDecimal.valueOf(300), BigDecimal.valueOf(210), BigDecimal.valueOf(150)),
+                createScreen(blr, "IMAX 3D Laser - Audi 1 (216 Seats)", 12, 18, 16.5, 5.5, 1.3, 0.72, BigDecimal.valueOf(550), BigDecimal.valueOf(380), BigDecimal.valueOf(270), BigDecimal.valueOf(190)),
+                createScreen(mum, "Luxe Gold 3D - Audi 1 (160 Seats)", 10, 16, 15.0, 5.5, 1.3, 0.72, BigDecimal.valueOf(580), BigDecimal.valueOf(410), BigDecimal.valueOf(290), BigDecimal.valueOf(210)),
+                createScreen(del, "Director's Cut 3D - Audi 1 (140 Seats)", 10, 14, 14.0, 5.0, 1.25, 0.72, BigDecimal.valueOf(520), BigDecimal.valueOf(360), BigDecimal.valueOf(260), BigDecimal.valueOf(180)),
+                createScreen(hyd, "Dolby Atmos Laser - Audi 1 (216 Seats)", 12, 18, 16.0, 5.5, 1.3, 0.72, BigDecimal.valueOf(460), BigDecimal.valueOf(330), BigDecimal.valueOf(240), BigDecimal.valueOf(170)),
+                createScreen(chn, "RTHX 3D - Audi 1 (160 Seats)", 10, 16, 14.0, 5.2, 1.25, 0.72, BigDecimal.valueOf(420), BigDecimal.valueOf(300), BigDecimal.valueOf(210), BigDecimal.valueOf(150)),
+                createScreen(nyc, "IMAX GT Laser - Screen 1 (216 Seats)", 12, 18, 18.0, 6.0, 1.35, 0.72, BigDecimal.valueOf(680), BigDecimal.valueOf(490), BigDecimal.valueOf(360), BigDecimal.valueOf(260)),
+                createScreen(lax, "Chinese IMAX - Screen 1 (192 Seats)", 12, 16, 16.5, 5.5, 1.3, 0.72, BigDecimal.valueOf(640), BigDecimal.valueOf(460), BigDecimal.valueOf(330), BigDecimal.valueOf(240)),
+                createScreen(lon, "BFI IMAX - Screen 1 (216 Seats)", 12, 18, 17.0, 5.8, 1.3, 0.72, BigDecimal.valueOf(620), BigDecimal.valueOf(450), BigDecimal.valueOf(320), BigDecimal.valueOf(230)),
+                createScreen(dxb, "VOX MAX 3D - Screen 1 (160 Seats)", 10, 16, 15.5, 5.5, 1.3, 0.72, BigDecimal.valueOf(590), BigDecimal.valueOf(430), BigDecimal.valueOf(310), BigDecimal.valueOf(220)),
+                createScreen(tyo, "TOHO IMAX 3D - Screen 1 (160 Seats)", 10, 16, 15.0, 5.5, 1.3, 0.72, BigDecimal.valueOf(560), BigDecimal.valueOf(400), BigDecimal.valueOf(290), BigDecimal.valueOf(200)),
+                createScreen(pun, "ICON Laser Atmos - Audi 1 (176 Seats)", 11, 16, 15.0, 5.4, 1.25, 0.72, BigDecimal.valueOf(460), BigDecimal.valueOf(330), BigDecimal.valueOf(235), BigDecimal.valueOf(165)),
+                createScreen(kol, "INOX Insignia - Audi 1 (160 Seats)", 10, 16, 14.5, 5.2, 1.25, 0.72, BigDecimal.valueOf(430), BigDecimal.valueOf(310), BigDecimal.valueOf(220), BigDecimal.valueOf(155)),
+                createScreen(koc, "PVR PXL Atmos - Audi 1 (192 Seats)", 12, 16, 15.5, 5.4, 1.28, 0.72, BigDecimal.valueOf(440), BigDecimal.valueOf(315), BigDecimal.valueOf(225), BigDecimal.valueOf(160)),
+                createScreen(chd, "PVR Luxe 3D - Audi 1 (160 Seats)", 10, 16, 14.5, 5.2, 1.25, 0.72, BigDecimal.valueOf(450), BigDecimal.valueOf(325), BigDecimal.valueOf(230), BigDecimal.valueOf(160)),
+                createScreen(ahm, "PVR IMAX - Audi 1 (176 Seats)", 11, 16, 15.5, 5.4, 1.28, 0.72, BigDecimal.valueOf(470), BigDecimal.valueOf(340), BigDecimal.valueOf(240), BigDecimal.valueOf(170)),
+                createScreen(sin, "Lido IMAX Laser - Screen 1 (192 Seats)", 12, 16, 16.5, 5.5, 1.3, 0.72, BigDecimal.valueOf(610), BigDecimal.valueOf(440), BigDecimal.valueOf(315), BigDecimal.valueOf(225)),
+                createScreen(syd, "IMAX Sydney GT - Screen 1 (216 Seats)", 12, 18, 17.5, 5.8, 1.32, 0.72, BigDecimal.valueOf(650), BigDecimal.valueOf(470), BigDecimal.valueOf(340), BigDecimal.valueOf(240))
         );
 
         LocalDate today = LocalDate.now();
@@ -419,7 +388,9 @@ public class DataInitializer implements CommandLineRunner {
             Screen s1 = screens.get(scheduledIdx % screens.size());
             Screen s2 = screens.get((scheduledIdx + 3) % screens.size());
             Screen s3 = screens.get((scheduledIdx + 6) % screens.size());
-            Screen mysScreen = screens.get(scheduledIdx % 3); // Ensure Mysore always has live shows too!
+            Screen s4 = screens.get((scheduledIdx + 11) % screens.size());
+            Screen mysScreen = screens.get(scheduledIdx % 3); // Ensure Mysuru always has live shows!
+            Screen blrScreen = screens.get(3); // Ensure Bengaluru IMAX always has rich Dec 2026 slate!
             scheduledIdx++;
 
             createShow(m, s1, today, LocalTime.of(9, 45), BigDecimal.ONE);
@@ -427,6 +398,8 @@ public class DataInitializer implements CommandLineRunner {
             createShow(m, s1, today, LocalTime.of(20, 15), BigDecimal.valueOf(1.20));
             createShow(m, s2, today, LocalTime.of(13, 15), BigDecimal.ONE);
             createShow(m, s2, today, LocalTime.of(22, 45), BigDecimal.valueOf(1.15));
+            createShow(m, s4, today, LocalTime.of(15, 30), BigDecimal.ONE);
+            createShow(m, blrScreen, today, LocalTime.of(11, 15 + (scheduledIdx % 4) * 10), BigDecimal.ONE);
             createShow(m, mysScreen, today, LocalTime.of(18, 30), BigDecimal.ONE);
             createShow(m, mysScreen, tomorrow, LocalTime.of(14, 15), BigDecimal.ONE);
             createShow(m, s3, tomorrow, LocalTime.of(17, 0), BigDecimal.valueOf(1.10));
@@ -521,13 +494,14 @@ public class DataInitializer implements CommandLineRunner {
         showRepository.save(show);
     }
 
-    private ConcessionItem createSnack(String name, String cat, String desc, double price, String emoji) {
+    private ConcessionItem createSnack(String name, String cat, String desc, double price, String emoji, String imageUrl) {
         ConcessionItem item = new ConcessionItem();
         item.setName(name);
         item.setCategory(cat);
         item.setDescription(desc);
         item.setPrice(BigDecimal.valueOf(price));
         item.setIconEmoji(emoji);
+        item.setImageUrl(imageUrl);
         item.setActive(true);
         return item;
     }

@@ -342,6 +342,16 @@ function bindUIEvents() {
   document.getElementById('apply-coupon-btn')?.addEventListener('click', applyCouponCode);
   document.getElementById('join-waitlist-btn')?.addEventListener('click', joinWaitlist);
 
+  document.getElementById('fullscreen-3d-btn')?.addEventListener('click', () => {
+    const vp = document.querySelector('.viewport-panel');
+    const btn = document.getElementById('fullscreen-3d-btn');
+    if (!vp) return;
+    const isMax = vp.classList.toggle('maximized-3d');
+    document.body.style.overflow = isMax ? 'hidden' : '';
+    if (btn) btn.textContent = isMax ? '✕ Exit Fullscreen' : '⛶ Maximize';
+    setTimeout(() => window.dispatchEvent(new Event('resize')), 120);
+  });
+
   document.getElementById('tour-btn')?.addEventListener('click', () => {
     document.getElementById('pov-banner').style.display = 'none';
     CineverseAPI.toast('Entering from Popcorn Concourse → Entry Gate → Center Seat...', 'info');
@@ -584,17 +594,21 @@ function renderSnacksModal() {
   }
   list.innerHTML = concessionsCatalog.map(item => {
     const qty = selectedSnacks.get(item.id) || 0;
+    const thumb = item.imageUrl
+      ? `<img src="${CineverseAPI.escapeHtml(item.imageUrl)}" alt="${CineverseAPI.escapeHtml(item.name)}" style="width:68px;height:68px;object-fit:cover;border-radius:10px;border:1px solid var(--border-glass);flex-shrink:0;background:#111;" onerror="this.style.display='none'" />`
+      : `<div style="width:68px;height:68px;display:flex;align-items:center;justify-content:center;font-size:1.8rem;border-radius:10px;background:rgba(255,255,255,0.05);flex-shrink:0;">${item.iconEmoji || '🍿'}</div>`;
     return `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:0.8rem;padding:0.75rem;border-radius:10px;background:var(--bg-glass);border:1px solid var(--border-glass);">
-        <div style="min-width:0;">
-          <div style="font-weight:700;">${item.iconEmoji || '🍿'} ${CineverseAPI.escapeHtml(item.name)}</div>
-          <div style="font-size:0.78rem;color:var(--text-secondary);">${CineverseAPI.escapeHtml(item.description || '')}</div>
-          <div style="font-size:0.84rem;color:var(--accent-cyan);font-weight:700;margin-top:0.15rem;">${CineverseAPI.formatPrice(item.price)}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;padding:0.7rem;border-radius:12px;background:var(--bg-glass);border:1px solid var(--border-glass);">
+        ${thumb}
+        <div style="min-width:0;flex:1;">
+          <div style="font-weight:700;font-size:0.95rem;">${CineverseAPI.escapeHtml(item.name)}</div>
+          <div style="font-size:0.76rem;color:var(--text-secondary);line-height:1.25;">${CineverseAPI.escapeHtml(item.description || '')}</div>
+          <div style="font-size:0.86rem;color:var(--accent-cyan);font-weight:800;margin-top:0.2rem;">${CineverseAPI.formatPrice(item.price)}</div>
         </div>
-        <div style="display:flex;align-items:center;gap:0.45rem;flex-shrink:0;">
-          <button type="button" class="btn btn-outline btn-sm" style="padding:0.2rem 0.6rem;" onclick="adjustSnack(${item.id}, -1)">−</button>
+        <div style="display:flex;align-items:center;gap:0.4rem;flex-shrink:0;">
+          <button type="button" class="btn btn-outline btn-sm" style="padding:0.22rem 0.62rem;" onclick="adjustSnack(${item.id}, -1)">−</button>
           <strong style="min-width:18px;text-align:center;">${qty}</strong>
-          <button type="button" class="btn btn-primary btn-sm" style="padding:0.2rem 0.6rem;" onclick="adjustSnack(${item.id}, 1)">+</button>
+          <button type="button" class="btn btn-primary btn-sm" style="padding:0.22rem 0.62rem;" onclick="adjustSnack(${item.id}, 1)">+</button>
         </div>
       </div>
     `;

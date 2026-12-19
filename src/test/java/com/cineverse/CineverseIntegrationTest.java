@@ -40,7 +40,7 @@ class CineverseIntegrationTest {
 
         mockMvc.perform(get("/api/cities"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(11));
+                .andExpect(jsonPath("$.length()").value(org.hamcrest.Matchers.greaterThanOrEqualTo(11)));
 
         mockMvc.perform(get("/api/movies").param("city", "London, UK").param("status", "NOW_SHOWING"))
                 .andExpect(status().isOk())

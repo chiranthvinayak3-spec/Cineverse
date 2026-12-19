@@ -25,6 +25,9 @@ public class ConcessionItem {
     @Column(name = "icon_emoji", length = 16)
     private String iconEmoji = "🍿";
 
+    @Column(name = "image_url", length = 500)
+    private String imageUrl;
+
     @Column(nullable = false)
     private boolean active = true;
 
@@ -40,6 +43,8 @@ public class ConcessionItem {
     public void setPrice(BigDecimal price) { this.price = price; }
     public String getIconEmoji() { return iconEmoji; }
     public void setIconEmoji(String iconEmoji) { this.iconEmoji = iconEmoji; }
+    public String getImageUrl() { return imageUrl; }
+    public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
     public boolean isActive() { return active; }
     public void setActive(boolean active) { this.active = active; }
 }

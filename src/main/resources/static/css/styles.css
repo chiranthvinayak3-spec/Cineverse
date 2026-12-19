@@ -1127,6 +1127,46 @@ th { color: var(--text-secondary); font-weight: 700; font-size: 0.78rem; text-tr
   .glass-card { border: 1px solid #ccc; background: #fff; color: #000; }
 }
 
+/* Showtime pills grouped inside one Theatre card */
+.theatre-group-card .theatre-group-body { display: none; }
+.theatre-group-card.expanded .theatre-group-body { display: block; animation: fadeSlideUp 0.25s var(--ease-smooth) both; }
+.showtime-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.42rem 0.78rem;
+  border-radius: 9px;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  background: rgba(245, 158, 11, 0.08);
+  color: var(--text-primary);
+  font-weight: 700;
+  font-size: 0.88rem;
+  transition: all 0.18s var(--ease-smooth);
+}
+.showtime-pill:hover {
+  background: var(--gradient-brand);
+  color: #111116;
+  border-color: transparent;
+  transform: translateY(-2px);
+}
+
+/* Maximized / Fullscreen 3D Seat Selection Mode for Mobile Phones */
+.viewport-panel.maximized-3d {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 600 !important;
+  border-radius: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  max-width: 100vw !important;
+  margin: 0 !important;
+}
+.viewport-panel.maximized-3d #three-canvas-container {
+  flex: 1 1 auto !important;
+  height: 100% !important;
+  min-height: 0 !important;
+}
+
 /* Responsive Breakpoints */
 @media (max-width: 1420px) {
   .live-pill { display: none; }

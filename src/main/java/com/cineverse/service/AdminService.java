@@ -283,18 +283,21 @@ public class AdminService {
                                        BigDecimal executivePrice, BigDecimal standardPrice) {
         int rows = screen.getTotalRows();
         int cols = screen.getSeatsPerRow();
-        double seatSpacing = screen.getSeatSpacingMeters();
+        double seatSpacing = Math.min(screen.getSeatSpacingMeters(), 0.72); // authentic tight bolted cinema rows
         double rowSpacing = screen.getRowSpacingMeters();
         double screenDist = screen.getScreenDistanceMeters();
-        double aisleGap = 1.1; // center aisle gap in meters
+        double wingAisleGap = 1.15; // twin stepped stair aisles dividing Left Wing | Center | Right Wing
 
         List<Seat> seats = new ArrayList<>(rows * cols);
         for (int r = 0; r < rows; r++) {
-            String rowLabel = String.valueOf((char) ('A' + r));
+            boolean isBalcony = rows >= 8 && r >= rows - 2;
+            String rowLabel = isBalcony
+                    ? (r == rows - 2 ? "BA" : "BB")
+                    : String.valueOf((char) ('A' + r));
             double ratio = (double) r / Math.max(1, rows - 1);
             SeatCategory category;
             BigDecimal price;
-            if (ratio >= 0.82) {
+            if (isBalcony || ratio >= 0.82) {
                 category = SeatCategory.VIP;
                 price = vipPrice;
             } else if (ratio >= 0.55) {
@@ -308,16 +311,22 @@ public class AdminService {
                 price = standardPrice;
             }
 
-            // Tiered stadium elevation: 0.28m rise per row
-            double posY = 0.25 + (r * 0.28);
-            double posZ = screenDist + (r * rowSpacing);
+            // Tiered stadium riser + elevated upper Balcony mezzanine tier
+            double posY = isBalcony ? (0.35 + (r * 0.34) + 2.4) : (0.28 + (r * 0.34));
+            double posZ = isBalcony ? (screenDist + (r * rowSpacing) + 1.8) : (screenDist + (r * rowSpacing));
+
+            int leftEnd = cols >= 10 ? Math.max(2, cols / 4) : 0;
+            int rightStart = cols >= 10 ? (cols - leftEnd + 1) : (cols + 1);
 
             for (int c = 1; c <= cols; c++) {
                 double half = (cols + 1) / 2.0;
                 double offsetFromCenter = c - half;
                 double posX = offsetFromCenter * seatSpacing;
-                if (cols >= 6) {
-                    posX += (c <= cols / 2) ? -(aisleGap / 2.0) : (aisleGap / 2.0);
+                if (cols >= 10) {
+                    if (c <= leftEnd) posX -= wingAisleGap;
+                    else if (c >= rightStart) posX += wingAisleGap;
+                } else if (cols >= 6) {
+                    posX += (c <= cols / 2) ? -(wingAisleGap * 0.5) : (wingAisleGap * 0.5);
                 }
 
                 Seat seat = new Seat();
@@ -325,7 +334,7 @@ public class AdminService {
                 seat.setRowLabel(rowLabel);
                 seat.setRowIndex(r);
                 seat.setSeatNumber(c);
-                seat.setSeatCode(rowLabel + c);
+                seat.setSeatCode(isBalcony ? (rowLabel + "-" + c) : (rowLabel + c));
                 int serialNum = (r * cols) + c;
                 seat.setSeatSerial(String.format("SCR%d-%03d", screen.getId(), serialNum));
                 seat.setCategory(category);
